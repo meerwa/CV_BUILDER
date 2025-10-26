@@ -1,0 +1,126 @@
+/* CVPreview.css */
+.cv-preview-wrapper {
+  width: 100%;
+  max-width: 800px;
+}
+
+.cv-preview {
+  background: #ffffff;
+  padding: 48px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  min-height: 1000px;
+}
+
+/* Header Section */
+.cv-header {
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+.cv-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  float: right;
+  margin-left: 20px;
+  margin-bottom: 10px;
+  border: 3px solid #f3f4f6;
+}
+
+.cv-name {
+  font-size: 36px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.5px;
+}
+
+.cv-professional-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: #6b7280;
+  margin: 0 0 16px 0;
+  font-style: italic;
+}
+
+.cv-contact-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #374151;
+}
+
+.contact-icon {
+  font-size: 16px;
+}
+
+.contact-text {
+  color: #111827;
+}
+
+.contact-link {
+  color: #667eea;
+  text-decoration: none;
+  transition: all 0.2s;
+  border-bottom: 1px solid transparent;
+}
+
+.contact-link:hover {
+  color: #5a67d8;
+  border-bottom-color: #5a67d8;
+}
+
+/* Section Styles */
+.cv-section {
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 12px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #111827;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.section-content {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #374151;
+}
+
+.education-placeholder,
+.experience-placeholder {
+  padding: 16px;
+  background-color: #f9fafb;
+  border-radius: 8px;
+  border: 1px dashed #d1d5db;
+  text-align: center;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* Empty State */
+.cv-preview:empty::before {
+  content: 'Your CV preview will appear here...';
+  display: block;
+  text-align: center;
+  color: #9ca3af;
+  font-style: italic;
+  padding: 48px 0;
+}
