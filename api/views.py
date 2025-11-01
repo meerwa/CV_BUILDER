@@ -406,6 +406,7 @@ class EducationEntryViewSet(viewsets.ModelViewSet):
         serializer.save(section=education_section)
 
 
+# api/views.py - Remplace ces deux classes
 class ExperienceEntryViewSet(viewsets.ModelViewSet):
     serializer_class = ExperienceEntrySerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -421,6 +422,33 @@ class ExperienceEntryViewSet(viewsets.ModelViewSet):
         cv = get_object_or_404(CV, id=cv_id, user=self.request.user)
         experience_section, created = ExperienceSection.objects.get_or_create(cv=cv)
         serializer.save(section=experience_section)
+    
+    def create(self, request, *args, **kwargs):
+        """Override create to add better error handling"""
+        try:
+            # Log incoming data
+            print(f"📥 Experience - Incoming data: {request.data}")
+            
+            # Validate serializer
+            serializer = self.get_serializer(data=request.data)
+            if not serializer.is_valid():
+                print(f"❌ Experience - Validation errors: {serializer.errors}")
+                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Create entry
+            self.perform_create(serializer)
+            headers = self.get_success_headers(serializer.data)
+            print(f"✅ Experience - Entry created successfully: {serializer.data}")
+            return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+            
+        except Exception as e:
+            print(f"❌ Experience - Error creating entry: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            return Response(
+                {"error": str(e)}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 class SkillEntryViewSet(viewsets.ModelViewSet):
@@ -438,8 +466,33 @@ class SkillEntryViewSet(viewsets.ModelViewSet):
         cv = get_object_or_404(CV, id=cv_id, user=self.request.user)
         skills_section, created = SkillsSection.objects.get_or_create(cv=cv)
         serializer.save(section=skills_section)
-
-
+    
+    def create(self, request, *args, **kwargs):
+        """Override create to add better error handling"""
+        try:
+            # Log incoming data
+            print(f"📥 Skill - Incoming data: {request.data}")
+            
+            # Validate serializer
+            serializer = self.get_serializer(data=request.data)
+            if not serializer.is_valid():
+                print(f"❌ Skill - Validation errors: {serializer.errors}")
+                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Create entry
+            self.perform_create(serializer)
+            headers = self.get_success_headers(serializer.data)
+            print(f"✅ Skill - Entry created successfully: {serializer.data}")
+            return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+            
+        except Exception as e:
+            print(f"❌ Skill - Error creating entry: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            return Response(
+                {"error": str(e)}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 class ProjectEntryViewSet(viewsets.ModelViewSet):
     serializer_class = ProjectEntrySerializer
     permission_classes = [permissions.IsAuthenticated]

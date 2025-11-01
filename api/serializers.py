@@ -73,6 +73,21 @@ class ExperienceEntrySerializer(serializers.ModelSerializer):
             'is_current', 'location', 'description', 'visible', 'order'
         ]
         read_only_fields = ['id']
+        extra_kwargs = {
+            'job_title': {'required': False, 'allow_blank': True, 'default': 'Job Title'},  # ✅
+            'employer': {'required': False, 'allow_blank': True, 'default': 'Company Name'},  # ✅
+        }
+    
+    def validate_job_title(self, value):
+        if not value or value.strip() == '':
+            return 'Job Title'
+        return value
+    
+    def validate_employer(self, value):
+        if not value or value.strip() == '':
+            return 'Company Name'
+        return value
+
 
 
 class SkillEntrySerializer(serializers.ModelSerializer):
@@ -80,6 +95,16 @@ class SkillEntrySerializer(serializers.ModelSerializer):
         model = SkillEntry
         fields = ['id', 'skill', 'information', 'skill_level', 'visible', 'order']
         read_only_fields = ['id']
+        extra_kwargs = {
+            'skill': {'required': False, 'allow_blank': True, 'default': 'Skill Name'},  # ✅ Ajouté
+        }
+    
+    def validate_skill(self, value):
+        """Si le skill est vide, retourne un placeholder"""
+        if not value or value.strip() == '':
+            return 'Skill Name'
+        return value
+
 
 
 class ProjectEntrySerializer(serializers.ModelSerializer):
@@ -90,6 +115,14 @@ class ProjectEntrySerializer(serializers.ModelSerializer):
             'is_ongoing', 'description', 'visible', 'order'
         ]
         read_only_fields = ['id']
+        extra_kwargs = {
+            'project_title': {'required': False, 'allow_blank': True, 'default': 'Project Title'},
+        }
+    
+    def validate_project_title(self, value):
+        if not value or value.strip() == '':
+            return 'Project Title'
+        return value
 
 
 class CertificateEntrySerializer(serializers.ModelSerializer):
@@ -97,6 +130,14 @@ class CertificateEntrySerializer(serializers.ModelSerializer):
         model = CertificateEntry
         fields = ['id', 'certificate', 'certificate_url', 'additional_info', 'visible', 'order']
         read_only_fields = ['id']
+        extra_kwargs = {
+            'certificate': {'required': False, 'allow_blank': True, 'default': 'Certificate Name'},
+        }
+    
+    def validate_certificate(self, value):
+        if not value or value.strip() == '':
+            return 'Certificate Name'
+        return value
 
 
 class InterestEntrySerializer(serializers.ModelSerializer):
@@ -104,6 +145,14 @@ class InterestEntrySerializer(serializers.ModelSerializer):
         model = InterestEntry
         fields = ['id', 'interest', 'interest_url', 'additional_info', 'visible', 'order']
         read_only_fields = ['id']
+        extra_kwargs = {
+            'interest': {'required': False, 'allow_blank': True, 'default': 'Interest Name'},
+        }
+    
+    def validate_interest(self, value):
+        if not value or value.strip() == '':
+            return 'Interest Name'
+        return value
 
 
 class LanguageEntrySerializer(serializers.ModelSerializer):
@@ -113,6 +162,14 @@ class LanguageEntrySerializer(serializers.ModelSerializer):
         model = LanguageEntry
         fields = ['id', 'language', 'additional_info', 'language_level', 'language_level_display', 'visible', 'order']
         read_only_fields = ['id', 'language_level_display']
+        extra_kwargs = {
+            'language': {'required': False, 'allow_blank': True, 'default': 'Language Name'},
+        }
+    
+    def validate_language(self, value):
+        if not value or value.strip() == '':
+            return 'Language Name'
+        return value
 
 
 # ==================== SECTION SERIALIZERS ====================

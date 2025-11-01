@@ -1,11 +1,159 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Download, User, MoreVertical, LogOut, Home, Grid3x3, FileText, Palette, Link2, ChevronDown, Check, X, Edit2 } from 'lucide-react';
+import { Download, User, MoreVertical, LogOut, Home, Grid3x3, FileText, Palette, Link2, ChevronDown, Check, X, Edit2, Plus, GraduationCap, Briefcase, Wrench, FolderKanban, Award, Heart, Globe, BookOpen } from 'lucide-react';
 import PersonalInfo from './PersonalInfo';
 import Profile from './Profile';
 import Education from './Education';
+import Experience from './Experience';
+import Skills from './Skills';
+import Projects from './Projects';
+import Certificates from './Certificates';
+import Interests from './Interests';
+import Languages from './Languages';
 import CVPreview from './CVPreview';
 import { cvAPI } from '../services/api';
+
+// ==================== ADD CONTENT MODAL ====================
+const AddContentModal = ({ isOpen, onClose, onAddSection, visibleSections }) => {
+  const sections = [
+    {
+      id: 'profile',
+      icon: FileText,
+      title: 'Profile',
+      description: 'A brief summary about yourself and your career goals.',
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-50'
+    },
+    {
+      id: 'education',
+      icon: GraduationCap,
+      title: 'Education',
+      description: 'Show off your primary education, college degrees & exchange semesters.',
+      color: 'text-indigo-600',
+      bgColor: 'bg-indigo-50'
+    },
+    {
+      id: 'experience',
+      icon: Briefcase,
+      title: 'Professional Experience',
+      description: 'A place to highlight your professional experience - including internships.',
+      color: 'text-purple-600',
+      bgColor: 'bg-purple-50'
+    },
+    {
+      id: 'skills',
+      icon: Wrench,
+      title: 'Skills',
+      description: 'List your technical, managerial or soft skills in this section.',
+      color: 'text-green-600',
+      bgColor: 'bg-green-50'
+    },
+    {
+      id: 'projects',
+      icon: FolderKanban,
+      title: 'Projects',
+      description: 'Worked on a particular challenging project in the past? Mention it here.',
+      color: 'text-orange-600',
+      bgColor: 'bg-orange-50'
+    },
+    {
+      id: 'certificates',
+      icon: Award,
+      title: 'Certificates',
+      description: 'Drivers licenses and other industry-specific certificates you have belong here.',
+      color: 'text-yellow-600',
+      bgColor: 'bg-yellow-50'
+    },
+    {
+      id: 'interests',
+      icon: Heart,
+      title: 'Interests',
+      description: 'Do you have interests that align with your career aspiration?',
+      color: 'text-pink-600',
+      bgColor: 'bg-pink-50'
+    },
+    {
+      id: 'languages',
+      icon: Globe,
+      title: 'Languages',
+      description: 'You speak more than one language? Make sure to list them here.',
+      color: 'text-cyan-600',
+      bgColor: 'bg-cyan-50'
+    }
+  ];
+
+  if (!isOpen) return null;
+
+  return (
+    <div 
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-[100]" 
+      onClick={onClose}
+    >
+      <div 
+        className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[85vh] overflow-y-auto" 
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="sticky top-0 bg-white border-b border-gray-200 p-6 z-10">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-800">Add content</h2>
+              <p className="text-sm text-gray-500 mt-1">Choose a section to add to your resume</p>
+            </div>
+            <button
+              className="w-10 h-10 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors"
+              onClick={onClose}
+            >
+              <X size={20} className="text-gray-400" />
+            </button>
+          </div>
+        </div>
+
+        {/* Content Grid */}
+        <div className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {sections.map((section) => {
+              const Icon = section.icon;
+              const isAdded = visibleSections.includes(section.id);
+              
+              return (
+                <button
+                  key={section.id}
+                  onClick={() => {
+                    if (!isAdded) {
+                      onAddSection(section.id);
+                    }
+                  }}
+                  disabled={isAdded}
+                  className={`flex items-start gap-4 p-5 rounded-xl transition-all text-left group border-2 ${
+                    isAdded 
+                      ? 'bg-gray-100 border-gray-200 cursor-not-allowed opacity-60' 
+                      : 'bg-gray-50 hover:bg-gray-100 border-transparent hover:border-pink-200 cursor-pointer'
+                  }`}
+                >
+                  <div className={`w-12 h-12 ${section.bgColor} rounded-lg flex items-center justify-center flex-shrink-0 ${!isAdded && 'group-hover:scale-110'} transition-transform`}>
+                    <Icon size={24} className={section.color} />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-800 mb-1 flex items-center gap-2">
+                      {section.title}
+                      {isAdded ? (
+                        <Check size={16} className="text-green-500" />
+                      ) : (
+                        <Plus size={16} className="text-pink-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      )}
+                    </h3>
+                    <p className="text-sm text-gray-600">{section.description}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 // ==================== CV NAME EDIT MODAL ====================
 const CVNameEditModal = ({ isOpen, onClose, currentName, onSave }) => {
@@ -38,7 +186,6 @@ const CVNameEditModal = ({ isOpen, onClose, currentName, onSave }) => {
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-[100]" onClick={onClose}>
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
           <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
             <Edit2 size={20} className="text-pink-500" />
@@ -52,7 +199,6 @@ const CVNameEditModal = ({ isOpen, onClose, currentName, onSave }) => {
           </button>
         </div>
         
-        {/* Body */}
         <div className="p-6">
           <input
             type="text"
@@ -65,7 +211,6 @@ const CVNameEditModal = ({ isOpen, onClose, currentName, onSave }) => {
           />
         </div>
 
-        {/* Footer */}
         <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-100">
           <button
             className="px-5 py-2.5 rounded-xl font-medium text-gray-700 hover:bg-gray-100 transition-colors"
@@ -109,11 +254,13 @@ function Dashboard({ setToken }) {
   const [saving, setSaving] = useState(false);
   const [showCVMenu, setShowCVMenu] = useState(false);
   const [showCVNameModal, setShowCVNameModal] = useState(false);
+  const [showAddContentModal, setShowAddContentModal] = useState(false);
   
   // CV Data
   const [currentCV, setCurrentCV] = useState(null);
   const [cvName, setCvName] = useState('Resume 1');
   const [template, setTemplate] = useState('atlantic-blue');
+  const [visibleSections, setVisibleSections] = useState([]);
   
   // Personal Info
   const [personalData, setPersonalData] = useState({
@@ -138,16 +285,51 @@ function Dashboard({ setToken }) {
     'email', 'phone', 'location', 'linkedin', 'website', 'github'
   ]);
   
-  // Profile Section
+  // All Sections Data
   const [profileData, setProfileData] = useState({
     heading: 'Profile',
     entries: [],
     entries_order: []
   });
   
-  // Education Section
   const [educationData, setEducationData] = useState({
     heading: 'Education',
+    entries: [],
+    entries_order: []
+  });
+
+  const [experienceData, setExperienceData] = useState({
+    heading: 'Professional Experience',
+    entries: [],
+    entries_order: []
+  });
+
+  const [skillsData, setSkillsData] = useState({
+    heading: 'Skills',
+    entries: [],
+    entries_order: []
+  });
+
+  const [projectsData, setProjectsData] = useState({
+    heading: 'Projects',
+    entries: [],
+    entries_order: []
+  });
+
+  const [certificatesData, setCertificatesData] = useState({
+    heading: 'Certificates',
+    entries: [],
+    entries_order: []
+  });
+
+  const [interestsData, setInterestsData] = useState({
+    heading: 'Interests',
+    entries: [],
+    entries_order: []
+  });
+
+  const [languagesData, setLanguagesData] = useState({
+    heading: 'Languages',
     entries: [],
     entries_order: []
   });
@@ -179,6 +361,10 @@ function Dashboard({ setToken }) {
       setCvName(cvDetails.title || 'Resume 1');
       setTemplate(cvDetails.template || 'atlantic-blue');
       
+      // Charger les sections visibles en fonction des données du backend
+      const loadedSections = [];
+      
+      // Personal Info
       if (cvDetails.personal_info) {
         const pi = cvDetails.personal_info;
         setPersonalData({
@@ -205,21 +391,104 @@ function Dashboard({ setToken }) {
         }
       }
       
+      // Profile Section
       if (cvDetails.profile_section) {
         setProfileData({
           heading: cvDetails.profile_section.heading || 'Profile',
           entries: cvDetails.profile_section.entries || [],
           entries_order: cvDetails.profile_section.entries_order || []
         });
+        if (cvDetails.profile_section.entries && cvDetails.profile_section.entries.length > 0) {
+          loadedSections.push('profile');
+        }
       }
       
+      // Education Section
       if (cvDetails.education_section) {
         setEducationData({
           heading: cvDetails.education_section.heading || 'Education',
           entries: cvDetails.education_section.entries || [],
           entries_order: cvDetails.education_section.entries_order || []
         });
+        if (cvDetails.education_section.entries && cvDetails.education_section.entries.length > 0) {
+          loadedSections.push('education');
+        }
       }
+
+      // Experience Section
+      if (cvDetails.experience_section) {
+        setExperienceData({
+          heading: cvDetails.experience_section.heading || 'Professional Experience',
+          entries: cvDetails.experience_section.entries || [],
+          entries_order: cvDetails.experience_section.entries_order || []
+        });
+        if (cvDetails.experience_section.entries && cvDetails.experience_section.entries.length > 0) {
+          loadedSections.push('experience');
+        }
+      }
+
+      // Skills Section
+      if (cvDetails.skills_section) {
+        setSkillsData({
+          heading: cvDetails.skills_section.heading || 'Skills',
+          entries: cvDetails.skills_section.entries || [],
+          entries_order: cvDetails.skills_section.entries_order || []
+        });
+        if (cvDetails.skills_section.entries && cvDetails.skills_section.entries.length > 0) {
+          loadedSections.push('skills');
+        }
+      }
+
+      // Projects Section
+      if (cvDetails.projects_section) {
+        setProjectsData({
+          heading: cvDetails.projects_section.heading || 'Projects',
+          entries: cvDetails.projects_section.entries || [],
+          entries_order: cvDetails.projects_section.entries_order || []
+        });
+        if (cvDetails.projects_section.entries && cvDetails.projects_section.entries.length > 0) {
+          loadedSections.push('projects');
+        }
+      }
+
+      // Certificates Section
+      if (cvDetails.certificates_section) {
+        setCertificatesData({
+          heading: cvDetails.certificates_section.heading || 'Certificates',
+          entries: cvDetails.certificates_section.entries || [],
+          entries_order: cvDetails.certificates_section.entries_order || []
+        });
+        if (cvDetails.certificates_section.entries && cvDetails.certificates_section.entries.length > 0) {
+          loadedSections.push('certificates');
+        }
+      }
+
+      // Interests Section
+      if (cvDetails.interests_section) {
+        setInterestsData({
+          heading: cvDetails.interests_section.heading || 'Interests',
+          entries: cvDetails.interests_section.entries || [],
+          entries_order: cvDetails.interests_section.entries_order || []
+        });
+        if (cvDetails.interests_section.entries && cvDetails.interests_section.entries.length > 0) {
+          loadedSections.push('interests');
+        }
+      }
+
+      // Languages Section
+      if (cvDetails.languages_section) {
+        setLanguagesData({
+          heading: cvDetails.languages_section.heading || 'Languages',
+          entries: cvDetails.languages_section.entries || [],
+          entries_order: cvDetails.languages_section.entries_order || []
+        });
+        if (cvDetails.languages_section.entries && cvDetails.languages_section.entries.length > 0) {
+          loadedSections.push('languages');
+        }
+      }
+
+      setVisibleSections(loadedSections);
+      
     } catch (error) {
       console.error('❌ Error loading CV:', error);
       if (error.response?.status === 404) {
@@ -271,7 +540,6 @@ function Dashboard({ setToken }) {
     }
   }, [currentCV, personalData, fieldsOrder]);
 
-  // ✅ Fonction pour sauvegarder le nom du CV
   const handleSaveCVName = async (newName) => {
     if (!currentCV || !newName.trim()) return;
     
@@ -285,6 +553,29 @@ function Dashboard({ setToken }) {
     }
   };
 
+  // Dans Dashboard.js
+
+const handleAddSection = (sectionId) => {
+  console.log('📝 Adding section:', sectionId);
+  if (!visibleSections.includes(sectionId)) {
+    const newVisibleSections = [...visibleSections, sectionId];
+    setVisibleSections(newVisibleSections);
+    
+    // ✅ Fermer le modal
+    setShowAddContentModal(false);
+    
+    // ✅ Scroll vers le bas pour voir la nouvelle section
+    setTimeout(() => {
+      window.scrollTo({ 
+        top: document.body.scrollHeight, 
+        behavior: 'smooth' 
+      });
+    }, 100);
+  } else {
+    // ✅ Si déjà ajoutée, juste fermer le modal
+    setShowAddContentModal(false);
+  }
+};
   const toggleProfile = () => setProfileOpen(!profileOpen);
 
   const handleLogout = () => {
@@ -341,10 +632,9 @@ function Dashboard({ setToken }) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top Navigation Bar - Modern Design */}
+      {/* Top Navigation Bar */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
         <div className="max-w-[1920px] mx-auto px-8 h-[72px] flex items-center justify-between">
-          {/* Left - Navigation Tabs */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/home')}
@@ -393,9 +683,7 @@ function Dashboard({ setToken }) {
             </button>
           </div>
 
-          {/* Right - Actions */}
           <div className="flex items-center gap-4">
-            {/* Saving Indicator */}
             {saving && (
               <div className="flex items-center gap-2 text-pink-600 text-sm font-medium">
                 <div className="w-4 h-4 border-2 border-pink-200 border-t-pink-500 rounded-full animate-spin"></div>
@@ -403,7 +691,6 @@ function Dashboard({ setToken }) {
               </div>
             )}
 
-            {/* CV Name - Clickable to Edit */}
             <button
               onClick={() => setShowCVNameModal(true)}
               className="px-5 py-2.5 bg-white border-2 border-gray-200 hover:border-pink-300 rounded-xl font-semibold text-gray-800 transition-all flex items-center gap-3 min-w-[180px] group"
@@ -412,7 +699,6 @@ function Dashboard({ setToken }) {
               <Edit2 size={16} className="text-gray-400 group-hover:text-pink-500 transition-colors" />
             </button>
 
-            {/* Download Button */}
             <button
               onClick={handleDownload}
               className="flex items-center gap-2.5 px-6 py-2.5 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-xl transition-all shadow-lg hover:shadow-xl"
@@ -421,7 +707,6 @@ function Dashboard({ setToken }) {
               <span>Download</span>
             </button>
 
-            {/* Profile Menu */}
             <div className="relative">
               <button
                 onClick={toggleProfile}
@@ -459,7 +744,7 @@ function Dashboard({ setToken }) {
         </div>
       </div>
 
-      {/* Main Content Area - Balanced Layout */}
+      {/* Main Content Area */}
       <div className="max-w-[1920px] mx-auto p-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Left Panel - Content Editor */}
@@ -472,17 +757,78 @@ function Dashboard({ setToken }) {
               cvId={currentCV?.id}
             />
             
-            <Profile
-              profileData={profileData}
-              setProfileData={setProfileData}
-              cvId={currentCV?.id}
-            />
+            {visibleSections.includes('profile') && (
+              <Profile
+                profileData={profileData}
+                setProfileData={setProfileData}
+                cvId={currentCV?.id}
+              />
+            )}
             
-            <Education
-              educationData={educationData}
-              setEducationData={setEducationData}
-              cvId={currentCV?.id}
-            />
+            {visibleSections.includes('education') && (
+              <Education
+                educationData={educationData}
+                setEducationData={setEducationData}
+                cvId={currentCV?.id}
+              />
+            )}
+
+            {visibleSections.includes('experience') && (
+              <Experience
+                experienceData={experienceData}
+                setExperienceData={setExperienceData}
+                cvId={currentCV?.id}
+              />
+            )}
+
+            {visibleSections.includes('skills') && (
+              <Skills
+                skillsData={skillsData}
+                setSkillsData={setSkillsData}
+                cvId={currentCV?.id}
+              />
+            )}
+
+            {visibleSections.includes('projects') && (
+              <Projects
+                projectsData={projectsData}
+                setProjectsData={setProjectsData}
+                cvId={currentCV?.id}
+              />
+            )}
+
+            {visibleSections.includes('certificates') && (
+              <Certificates
+                certificatesData={certificatesData}
+                setCertificatesData={setCertificatesData}
+                cvId={currentCV?.id}
+              />
+            )}
+
+            {visibleSections.includes('interests') && (
+              <Interests
+                interestsData={interestsData}
+                setInterestsData={setInterestsData}
+                cvId={currentCV?.id}
+              />
+            )}
+
+            {visibleSections.includes('languages') && (
+              <Languages
+                languagesData={languagesData}
+                setLanguagesData={setLanguagesData}
+                cvId={currentCV?.id}
+              />
+            )}
+
+            {/* Add Content Button */}
+            <button
+              onClick={() => setShowAddContentModal(true)}
+              className="w-full flex items-center justify-center gap-2.5 px-6 py-4 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold rounded-xl shadow-lg shadow-pink-500/30 hover:shadow-xl transition-all"
+            >
+              <Plus size={20} />
+              <span>Add Content</span>
+            </button>
           </div>
 
           {/* Right Panel - CV Preview */}
@@ -492,6 +838,12 @@ function Dashboard({ setToken }) {
               fieldsOrder={fieldsOrder}
               profileData={profileData}
               educationData={educationData}
+              experienceData={experienceData}
+              skillsData={skillsData}
+              projectsData={projectsData}
+              certificatesData={certificatesData}
+              interestsData={interestsData}
+              languagesData={languagesData}
               template={template}
               cvId={currentCV?.id}
             />
@@ -499,12 +851,19 @@ function Dashboard({ setToken }) {
         </div>
       </div>
 
-      {/* CV Name Edit Modal */}
+      {/* Modals */}
       <CVNameEditModal
         isOpen={showCVNameModal}
         onClose={() => setShowCVNameModal(false)}
         currentName={cvName}
         onSave={handleSaveCVName}
+      />
+
+      <AddContentModal
+        isOpen={showAddContentModal}
+        onClose={() => setShowAddContentModal(false)}
+        onAddSection={handleAddSection}
+        visibleSections={visibleSections}
       />
     </div>
   );

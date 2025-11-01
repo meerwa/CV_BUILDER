@@ -198,7 +198,18 @@ export const cvAPI = {
     });
     return response.data;
   },
-
+ /**
+   * Update visible sections for CV
+   * @param {number} id - CV ID
+   * @param {Array} visibleSections - Array of section IDs
+   * @returns {Promise<Object>} Updated CV
+   */
+  updateVisibleSections: async (id, visibleSections) => {
+    const response = await api.patch(`/cvs/${id}/`, {
+      visible_sections: visibleSections
+    });
+    return response.data;
+  },
   /**
    * Get personal info for CV
    * @param {number} cvId - CV ID
@@ -280,6 +291,122 @@ export const cvAPI = {
     const response = await api.patch(`/cvs/${cvId}/education/`, data);
     return response.data;
   },
+
+  /**
+ * Update experience section for CV
+ * @param {number} cvId - CV ID
+ * @param {Object} data - Experience section data
+ * @returns {Promise<Object>} Updated experience section
+ */
+updateExperience: async (cvId, data) => {
+  const response = await api.patch(`/cvs/${cvId}/experience/`, data);
+  return response.data;
+},
+
+/**
+ * Get skills section for CV
+ * @param {number} cvId - CV ID
+ * @returns {Promise<Object>} Skills section
+ */
+getSkills: async (cvId) => {
+  const response = await api.get(`/cvs/${cvId}/skills/`);
+  return response.data;
+},
+
+/**
+ * Update skills section for CV
+ * @param {number} cvId - CV ID
+ * @param {Object} data - Skills section data
+ * @returns {Promise<Object>} Updated skills section
+ */
+updateSkills: async (cvId, data) => {
+  const response = await api.patch(`/cvs/${cvId}/skills/`, data);
+  return response.data;
+},
+
+/**
+ * Get projects section for CV
+ * @param {number} cvId - CV ID
+ * @returns {Promise<Object>} Projects section
+ */
+getProjects: async (cvId) => {
+  const response = await api.get(`/cvs/${cvId}/projects/`);
+  return response.data;
+},
+
+/**
+ * Update projects section for CV
+ * @param {number} cvId - CV ID
+ * @param {Object} data - Projects section data
+ * @returns {Promise<Object>} Updated projects section
+ */
+updateProjects: async (cvId, data) => {
+  const response = await api.patch(`/cvs/${cvId}/projects/`, data);
+  return response.data;
+},
+
+/**
+ * Get certificates section for CV
+ * @param {number} cvId - CV ID
+ * @returns {Promise<Object>} Certificates section
+ */
+getCertificates: async (cvId) => {
+  const response = await api.get(`/cvs/${cvId}/certificates/`);
+  return response.data;
+},
+
+/**
+ * Update certificates section for CV
+ * @param {number} cvId - CV ID
+ * @param {Object} data - Certificates section data
+ * @returns {Promise<Object>} Updated certificates section
+ */
+updateCertificates: async (cvId, data) => {
+  const response = await api.patch(`/cvs/${cvId}/certificates/`, data);
+  return response.data;
+},
+
+/**
+ * Get interests section for CV
+ * @param {number} cvId - CV ID
+ * @returns {Promise<Object>} Interests section
+ */
+getInterests: async (cvId) => {
+  const response = await api.get(`/cvs/${cvId}/interests/`);
+  return response.data;
+},
+
+/**
+ * Update interests section for CV
+ * @param {number} cvId - CV ID
+ * @param {Object} data - Interests section data
+ * @returns {Promise<Object>} Updated interests section
+ */
+updateInterests: async (cvId, data) => {
+  const response = await api.patch(`/cvs/${cvId}/interests/`, data);
+  return response.data;
+},
+
+/**
+ * Get languages section for CV
+ * @param {number} cvId - CV ID
+ * @returns {Promise<Object>} Languages section
+ */
+getLanguages: async (cvId) => {
+  const response = await api.get(`/cvs/${cvId}/languages/`);
+  return response.data;
+},
+
+/**
+ * Update languages section for CV
+ * @param {number} cvId - CV ID
+ * @param {Object} data - Languages section data
+ * @returns {Promise<Object>} Updated languages section
+ */
+updateLanguages: async (cvId, data) => {
+  const response = await api.patch(`/cvs/${cvId}/languages/`, data);
+  return response.data;
+},
 
   /**
    * Get experience section for CV
