@@ -24,7 +24,7 @@
   background: white;
   border-radius: 12px;
   padding: 20px;
-  padding-right: 20px;
+  padding-right: 130px;
   border: 1px solid #e2e8f0;
   cursor: pointer;
   transition: all 0.2s;
@@ -38,28 +38,26 @@
 
 .edit-icon-btn-inside {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  background: #ec4899;
+  top: 16px;
+  right: 130px;
+  background: #fce7f3;
   border: none;
-  color: white;
+  color: #ec4899;
   cursor: pointer;
   padding: 8px;
-  border-radius: 50%;
+  border-radius: 8px;
   transition: all 0.2s;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10;
-  box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
+  z-index: 1;
 }
 
 .edit-icon-btn-inside:hover {
-  background-color: #db2777;
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
+  background-color: #ec4899;
+  color: white;
 }
 
 .edit-icon-btn-inside svg {
@@ -105,8 +103,8 @@
   border: 2px dashed #cbd5e0;
   overflow: hidden;
   position: absolute;
-  top: 50px;
-  right: 50px;
+  top: 20px;
+  right: 20px;
 }
 
 .collapsed-photo-img {
@@ -192,7 +190,6 @@
   color: #1a202c;
   transition: all 0.2s;
   outline: none;
-  box-sizing: border-box;
 }
 
 .field-group input::placeholder {
@@ -202,6 +199,45 @@
 .field-group input:focus {
   border-color: #667eea;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Input wrapper for static fields (phone) */
+.input-wrapper-static {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.input-wrapper-static:focus-within {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.input-wrapper-static .field-icon {
+  position: absolute;
+  left: 14px;
+  font-size: 18px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.input-wrapper-static input {
+  flex: 1;
+  padding: 12px 16px 12px 46px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  background-color: transparent;
+  color: #1a202c;
+  outline: none;
+}
+
+.input-wrapper-static input::placeholder {
+  color: #a0aec0;
 }
 
 /* Photo Circle */
@@ -355,6 +391,81 @@
   cursor: grabbing;
 }
 
+/* Add Details Section */
+.add-details-section {
+  margin: 24px 0;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.add-details-section h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 16px 0;
+}
+
+.field-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.field-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: white;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #4b5563;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.field-chip:hover {
+  border-color: #9ca3af;
+  background: #f9fafb;
+}
+
+.field-chip.selected {
+  background: #ede9fe;
+  border-color: #8b5cf6;
+  color: #6d28d9;
+}
+
+.field-chip.selected:hover {
+  background: #ddd6fe;
+}
+
+.chip-icon {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.collapsed-phone,
+.collapsed-email,
+.collapsed-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #4a5568;
+  margin: 8px 0;
+}
+
+.collapsed-phone span,
+.collapsed-email span,
+.collapsed-location span {
+  font-size: 16px;
+}
+
 /* Done Button */
 .done-btn {
   width: 100%;
@@ -411,15 +522,6 @@
 .modal-content-small {
   max-width: 380px;
   padding: 24px;
-}
-
-.modal-content-small .field-group {
-  margin-bottom: 20px;
-}
-
-.modal-content-small .field-group input {
-  width: 100%;
-  box-sizing: border-box;
 }
 
 .modal-header {

@@ -1,36 +1,110 @@
-// Profile.js
-import React, { useState } from 'react';
+//Profile.js - FIXED
+import React, { useState, useEffect } from 'react';
+import RichTextEditor from './RichTextEditor';
+import { profileAPI, cvAPI } from '../services/api';
 import '../css/Profile.css';
 
-function Profile({ profileData, setProfileData }) {
+function Profile({ profileData, setProfileData, cvId }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
   const [editText, setEditText] = useState('');
   const [editingHeading, setEditingHeading] = useState(false);
   const [headingText, setHeadingText] = useState('Profile');
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [entriesOrder, setEntriesOrder] = useState([]);
 
-  const handleAddEntry = () => {
-    const newEntry = {
-      id: Date.now(),
-      text: '',
-      visible: true
-    };
-    setProfileData(prev => ({
-      ...prev,
-      heading: headingText,
-      entries: [...(prev.entries || []), newEntry]
-    }));
-    setEditingEntry(newEntry.id);
-    setEditText('');
+  useEffect(() => {
+    if (profileData) {
+      setHeadingText(profileData.heading || 'Profile');
+      
+      // Initialize entries order
+      if (profileData.entries_order && profileData.entries_order.length > 0) {
+        setEntriesOrder(profileData.entries_order);
+      } else if (profileData.entries) {
+        setEntriesOrder(profileData.entries.map(e => e.id));
+      }
+    }
+  }, [profileData]);
+
+  // Get ordered entries based on entriesOrder
+  const getOrderedEntries = () => {
+    if (!profileData?.entries) return [];
+    
+    if (entriesOrder.length === 0) {
+      return profileData.entries;
+    }
+    
+    const entriesMap = {};
+    profileData.entries.forEach(entry => {
+      entriesMap[entry.id] = entry;
+    });
+    
+    const ordered = entriesOrder
+      .map(id => entriesMap[id])
+      .filter(entry => entry !== undefined);
+    
+    // Add any entries not in the order list
+    const orderedIds = new Set(entriesOrder);
+    const remaining = profileData.entries.filter(entry => !orderedIds.has(entry.id));
+    
+    return [...ordered, ...remaining];
+  };
+
+  const handleAddEntry = async () => {
+    if (!cvId) return;
+    
+    try {
+      // ✅ FIX: L'API renvoie directement l'objet, pas response.data
+      const newEntry = await profileAPI.create(cvId, {
+        text: '',
+        visible: true,
+        order: profileData?.entries?.length || 0
+      });
+      
+      console.log('✅ Profile entry created:', newEntry);
+      
+      const newEntries = [...(profileData?.entries || []), newEntry];
+      const newOrder = [...entriesOrder, newEntry.id];
+      
+      setProfileData(prev => ({
+        ...prev,
+        entries: newEntries
+      }));
+      
+      setEntriesOrder(newOrder);
+      
+      // Open modal immediately
+      setEditingEntry(newEntry.id);
+      setEditText('');
+      
+      // Save the new order
+      await saveEntriesOrder(newOrder);
+    } catch (error) {
+      console.error('❌ Error adding entry:', error);
+      if (error.response?.data) {
+        console.error('Error details:', error.response.data);
+      }
+      alert('Failed to add entry. Please try again.');
+    }
   };
 
   const handleEditEntry = (entry) => {
     setEditingEntry(entry.id);
-    setEditText(entry.text);
+    setEditText(entry.text || '');
   };
 
-  const handleSaveEntry = () => {
-    if (editingEntry) {
+  const handleSaveEntry = async () => {
+    if (!cvId || !editingEntry) return;
+    
+    try {
+      const entry = profileData.entries.find(e => e.id === editingEntry);
+      
+      await profileAPI.update(cvId, editingEntry, {
+        text: editText,
+        visible: entry?.visible ?? true,
+        order: entry?.order ?? 0
+      });
+      
       setProfileData(prev => ({
         ...prev,
         entries: prev.entries.map(entry =>
@@ -39,81 +113,149 @@ function Profile({ profileData, setProfileData }) {
             : entry
         )
       }));
+      
       setEditingEntry(null);
       setEditText('');
+      
+      console.log('✅ Profile entry saved');
+    } catch (error) {
+      console.error('❌ Error saving entry:', error);
+      alert('Failed to save entry. Please try again.');
     }
   };
 
-  const handleDeleteEntry = (entryId) => {
-    setProfileData(prev => ({
-      ...prev,
-      entries: prev.entries.filter(entry => entry.id !== entryId)
-    }));
-    if (editingEntry === entryId) {
-      setEditingEntry(null);
-      setEditText('');
+  const handleDeleteEntry = async (entryId) => {
+    if (!cvId) return;
+    
+    if (!window.confirm('Are you sure you want to delete this entry?')) {
+      return;
+    }
+    
+    try {
+      await profileAPI.delete(cvId, entryId);
+      
+      const newEntries = profileData.entries.filter(entry => entry.id !== entryId);
+      const newOrder = entriesOrder.filter(id => id !== entryId);
+      
+      setProfileData(prev => ({
+        ...prev,
+        entries: newEntries
+      }));
+      
+      setEntriesOrder(newOrder);
+      
+      if (editingEntry === entryId) {
+        setEditingEntry(null);
+        setEditText('');
+      }
+      
+      // Save the new order
+      await saveEntriesOrder(newOrder);
+      
+      console.log('✅ Profile entry deleted');
+    } catch (error) {
+      console.error('❌ Error deleting entry:', error);
+      alert('Failed to delete entry. Please try again.');
     }
   };
 
-  const toggleEntryVisibility = (entryId, e) => {
+  const toggleEntryVisibility = async (entryId, e) => {
     e.stopPropagation();
-    setProfileData(prev => ({
-      ...prev,
-      entries: prev.entries.map(entry =>
-        entry.id === entryId
-          ? { ...entry, visible: !entry.visible }
-          : entry
-      )
-    }));
-  };
-
-  const handleTextChange = (e) => {
-    setEditText(e.target.value);
-  };
-
-  const formatText = (type) => {
-    const textarea = document.querySelector('.profile-textarea');
-    if (!textarea) return;
-
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const selectedText = editText.substring(start, end);
+    if (!cvId) return;
     
-    let newText = editText;
+    const entry = profileData.entries.find(e => e.id === entryId);
+    if (!entry) return;
     
-    switch(type) {
-      case 'bold':
-        newText = editText.substring(0, start) + `**${selectedText}**` + editText.substring(end);
-        break;
-      case 'italic':
-        newText = editText.substring(0, start) + `*${selectedText}*` + editText.substring(end);
-        break;
-      case 'underline':
-        newText = editText.substring(0, start) + `__${selectedText}__` + editText.substring(end);
-        break;
-      default:
-        break;
+    try {
+      await profileAPI.update(cvId, entryId, {
+        text: entry.text,
+        visible: !entry.visible,
+        order: entry.order
+      });
+      
+      setProfileData(prev => ({
+        ...prev,
+        entries: prev.entries.map(e =>
+          e.id === entryId
+            ? { ...e, visible: !e.visible }
+            : e
+        )
+      }));
+    } catch (error) {
+      console.error('Error toggling visibility:', error);
     }
+  };
+
+  const handleSaveHeading = async () => {
+    if (!cvId) return;
     
-    setEditText(newText);
+    try {
+      await cvAPI.updateProfile(cvId, {
+        heading: headingText
+      });
+      
+      setProfileData(prev => ({
+        ...prev,
+        heading: headingText
+      }));
+      
+      setEditingHeading(false);
+    } catch (error) {
+      console.error('Error saving heading:', error);
+      alert('Failed to save heading');
+    }
   };
 
-  const handleSaveHeading = () => {
-    setProfileData(prev => ({
-      ...prev,
-      heading: headingText
-    }));
-    setEditingHeading(false);
+  const saveEntriesOrder = async (order) => {
+    if (!cvId) return;
+    
+    try {
+      await cvAPI.updateProfile(cvId, {
+        entries_order: order
+      });
+      
+      setProfileData(prev => ({
+        ...prev,
+        entries_order: order
+      }));
+    } catch (error) {
+      console.error('Error saving entries order:', error);
+    }
   };
 
-  const handleHeadingChange = (e) => {
-    setHeadingText(e.target.value);
+  const handleDragStart = (index) => {
+    setDraggedItem(index);
   };
+
+  const handleDragOver = (e, index) => {
+    e.preventDefault();
+    if (draggedItem === null || draggedItem === index) return;
+    
+    const newOrder = [...entriesOrder];
+    const draggedId = newOrder[draggedItem];
+    newOrder.splice(draggedItem, 1);
+    newOrder.splice(index, 0, draggedId);
+    
+    setEntriesOrder(newOrder);
+    setDraggedItem(index);
+  };
+
+  const handleDragEnd = async () => {
+    setDraggedItem(null);
+    await saveEntriesOrder(entriesOrder);
+  };
+
+  const stripHtml = (html) => {
+    const temp = document.createElement('div');
+    temp.innerHTML = html;
+    return temp.textContent || temp.innerText || '';
+  };
+
+  const orderedEntries = getOrderedEntries();
 
   return (
     <div className="profile-container">
       {!isExpanded ? (
-        // Collapsed View
         <div className="profile-collapsed" onClick={() => setIsExpanded(true)}>
           <div className="profile-header-collapsed">
             <div className="profile-icon-title">
@@ -134,7 +276,6 @@ function Profile({ profileData, setProfileData }) {
           </div>
         </div>
       ) : (
-        // Expanded View
         <div className="profile-expanded">
           <div className="profile-header-expanded">
             <div className="profile-icon-title">
@@ -157,13 +298,20 @@ function Profile({ profileData, setProfileData }) {
             </div>
           </div>
 
-          {/* Entries List */}
-          {profileData?.entries?.map((entry, index) => (
-            <div key={entry.id} className="profile-entry" onClick={() => handleEditEntry(entry)}>
+          {orderedEntries.map((entry, index) => (
+            <div 
+              key={entry.id} 
+              className="profile-entry" 
+              onClick={() => handleEditEntry(entry)}
+              draggable={true}
+              onDragStart={() => handleDragStart(index)}
+              onDragOver={(e) => handleDragOver(e, index)}
+              onDragEnd={handleDragEnd}
+            >
               <span className="drag-dots">⋮⋮</span>
               <div className="entry-content">
                 <p style={{ opacity: entry.visible ? 1 : 0.5 }}>
-                  {entry.text || 'Click to add description...'}
+                  {entry.text ? stripHtml(entry.text) : 'Click to add description...'}
                 </p>
               </div>
               <button 
@@ -186,7 +334,6 @@ function Profile({ profileData, setProfileData }) {
             </div>
           ))}
 
-          {/* Add Entry Button */}
           <button className="add-entry-btn" onClick={handleAddEntry}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -197,7 +344,7 @@ function Profile({ profileData, setProfileData }) {
         </div>
       )}
 
-      {/* Edit Heading Modal */}
+      {/* Heading Edit Modal */}
       {editingHeading && (
         <div className="edit-modal-overlay" onClick={() => setEditingHeading(false)}>
           <div className="edit-modal-small" onClick={(e) => e.stopPropagation()}>
@@ -216,7 +363,7 @@ function Profile({ profileData, setProfileData }) {
                 type="text"
                 className="heading-input"
                 value={headingText}
-                onChange={handleHeadingChange}
+                onChange={(e) => setHeadingText(e.target.value)}
                 placeholder="Profile"
               />
             </div>
@@ -230,8 +377,8 @@ function Profile({ profileData, setProfileData }) {
         </div>
       )}
 
-      {/* Edit Entry Modal */}
-      {editingEntry && (
+      {/* Entry Edit Modal */}
+      {editingEntry !== null && (
         <div className="edit-modal-overlay" onClick={() => setEditingEntry(null)}>
           <div className="edit-modal" onClick={(e) => e.stopPropagation()}>
             <div className="edit-modal-header">
@@ -272,69 +419,13 @@ function Profile({ profileData, setProfileData }) {
             <div className="edit-modal-content">
               <label>Professional Profile</label>
               
-              {/* Text Formatting Toolbar */}
-              <div className="formatting-toolbar">
-                <button onClick={() => formatText('bold')} title="Bold">
-                  <strong>B</strong>
-                </button>
-                <button onClick={() => formatText('italic')} title="Italic">
-                  <em>I</em>
-                </button>
-                <button onClick={() => formatText('underline')} title="Underline">
-                  <u>U</u>
-                </button>
-                <button title="Bullet List">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="8" y1="6" x2="21" y2="6"></line>
-                    <line x1="8" y1="12" x2="21" y2="12"></line>
-                    <line x1="8" y1="18" x2="21" y2="18"></line>
-                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                  </svg>
-                </button>
-                <button title="Link">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                  </svg>
-                </button>
-                <button className="align-btn active" title="Align Left">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="17" y1="10" x2="3" y2="10"></line>
-                    <line x1="21" y1="6" x2="3" y2="6"></line>
-                    <line x1="21" y1="14" x2="3" y2="14"></line>
-                    <line x1="17" y1="18" x2="3" y2="18"></line>
-                  </svg>
-                </button>
-                <button title="Align Center">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="18" y1="10" x2="6" y2="10"></line>
-                    <line x1="21" y1="6" x2="3" y2="6"></line>
-                    <line x1="21" y1="14" x2="3" y2="14"></line>
-                    <line x1="18" y1="18" x2="6" y2="18"></line>
-                  </svg>
-                </button>
-                <button title="Align Right">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="21" y1="10" x2="7" y2="10"></line>
-                    <line x1="21" y1="6" x2="3" y2="6"></line>
-                    <line x1="21" y1="14" x2="3" y2="14"></line>
-                    <line x1="21" y1="18" x2="7" y2="18"></line>
-                  </svg>
-                </button>
-              </div>
-
-              {/* Text Area */}
-              <textarea
-                className="profile-textarea"
+              <RichTextEditor
                 value={editText}
-                onChange={handleTextChange}
-                placeholder="Master's student in Intelligent Systems Engineering, passionate about technology and software development. Seeking an internship to apply my skills and grow in a collaborative environment."
+                onChange={setEditText}
+                placeholder="Write a professional summary or objective statement that highlights your key qualifications and career goals..."
               />
             </div>
 
-            {/* Done Button */}
             <button className="modal-done-btn" onClick={handleSaveEntry}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                 <polyline points="20 6 9 17 4 12"></polyline>
