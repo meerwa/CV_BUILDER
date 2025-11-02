@@ -13,6 +13,14 @@ from google.auth.transport import requests
 import io
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import cm
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+import textwrap
 
 from .models import (
     CV, PersonalInfo, ProfileSection, ProfileEntry,
@@ -194,6 +202,8 @@ class UserView(APIView):
 
 
 # ==================== CV VIEWSET ====================
+# api/views.py - SECTION CVViewSet CORRIGÉE
+
 class CVViewSet(viewsets.ModelViewSet):
     """Main CV ViewSet - handles all CV operations"""
     permission_classes = [permissions.IsAuthenticated]
@@ -297,79 +307,359 @@ class CVViewSet(viewsets.ModelViewSet):
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # ==================== DOWNLOAD ENDPOINT ====================
     @action(detail=True, methods=['get'])
     def download(self, request, pk=None):
-        """Download CV as PDF"""
+        """Download CV as PDF with proper formatting"""
         cv = self.get_object()
         
-        # Create PDF
+        # Create PDF buffer
         buffer = io.BytesIO()
-        p = canvas.Canvas(buffer, pagesize=A4)
-        width, height = A4
+        doc = SimpleDocTemplate(
+            buffer,
+            pagesize=A4,
+            rightMargin=2*cm,
+            leftMargin=2*cm,
+            topMargin=2*cm,
+            bottomMargin=2*cm
+        )
         
-        # Add CV content
-        y = height - 50
+        # Container for PDF elements
+        elements = []
         
-        # Personal Info
+        # Styles
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            'CustomTitle',
+            parent=styles['Heading1'],
+            fontSize=24,
+            textColor=colors.HexColor('#1e3a5f'),
+            spaceAfter=6,
+            fontName='Helvetica-Bold'
+        )
+        subtitle_style = ParagraphStyle(
+            'CustomSubtitle',
+            parent=styles['Normal'],
+            fontSize=14,
+            textColor=colors.HexColor('#666666'),
+            spaceAfter=12
+        )
+        heading_style = ParagraphStyle(
+            'CustomHeading',
+            parent=styles['Heading2'],
+            fontSize=16,
+            textColor=colors.HexColor('#1e3a5f'),
+            spaceAfter=8,
+            spaceBefore=12,
+            fontName='Helvetica-Bold',
+            borderColor=colors.HexColor('#1e3a5f'),
+            borderWidth=2,
+            borderPadding=4
+        )
+        normal_style = ParagraphStyle(
+            'CustomNormal',
+            parent=styles['Normal'],
+            fontSize=10,
+            leading=14
+        )
+        
+        # ===== PERSONAL INFO =====
         if hasattr(cv, 'personal_info'):
             pi = cv.personal_info
+            
+            # Name and Title
             if pi.full_name:
-                p.setFont("Helvetica-Bold", 24)
-                p.drawString(50, y, pi.full_name)
-                y -= 30
-            
+                elements.append(Paragraph(pi.full_name, title_style))
             if pi.professional_title:
-                p.setFont("Helvetica", 14)
-                p.drawString(50, y, pi.professional_title)
-                y -= 40
+                elements.append(Paragraph(pi.professional_title, subtitle_style))
             
-            p.setFont("Helvetica", 10)
-            for field, value in [
-                ('Phone', pi.phone), 
-                ('Email', pi.email), 
-                ('Location', pi.location)
-            ]:
-                if value:
-                    p.drawString(50, y, f"{field}: {value}")
-                    y -= 15
-        
-        y -= 20
-        
-        # Profile
-        if hasattr(cv, 'profile_section') and cv.profile_section.entries.exists():
-            p.setFont("Helvetica-Bold", 14)
-            p.drawString(50, y, cv.profile_section.heading)
-            y -= 20
+            # Contact Info
+            contact_data = []
+            if pi.email:
+                contact_data.append(['Email:', pi.email])
+            if pi.phone:
+                contact_data.append(['Phone:', pi.phone])
+            if pi.location:
+                contact_data.append(['Location:', pi.location])
             
-            p.setFont("Helvetica", 10)
+            if contact_data:
+                contact_table = Table(contact_data, colWidths=[3*cm, 12*cm])
+                contact_table.setStyle(TableStyle([
+                    ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 9),
+                    ('FONT', (1, 0), (1, -1), 'Helvetica', 9),
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#333333')),
+                    ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                ]))
+                elements.append(contact_table)
+                elements.append(Spacer(1, 0.3*cm))
+        
+        # ===== PROFILE SECTION =====
+        if hasattr(cv, 'profile_section') and cv.profile_section.entries.filter(visible=True).exists():
+            elements.append(Paragraph(cv.profile_section.heading or 'Profile', heading_style))
             for entry in cv.profile_section.entries.filter(visible=True):
                 if entry.text:
-                    # Wrap text
-                    words = entry.text.split()
-                    line = ""
-                    for word in words:
-                        test_line = line + word + " "
-                        if p.stringWidth(test_line, "Helvetica", 10) < width - 100:
-                            line = test_line
-                        else:
-                            p.drawString(50, y, line)
-                            y -= 15
-                            line = word + " "
-                            if y < 50:
-                                p.showPage()
-                                y = height - 50
-                    if line:
-                        p.drawString(50, y, line)
-                        y -= 15
+                    elements.append(Paragraph(entry.text, normal_style))
+                    elements.append(Spacer(1, 0.2*cm))
         
-        p.showPage()
-        p.save()
+        # ===== EXPERIENCE SECTION =====
+        if hasattr(cv, 'experience_section') and cv.experience_section.entries.filter(visible=True).exists():
+            elements.append(Paragraph(cv.experience_section.heading or 'Professional Experience', heading_style))
+            for entry in cv.experience_section.entries.filter(visible=True).order_by('-start_date'):
+                # Job title and dates
+                date_str = f"{entry.start_date.strftime('%b %Y') if entry.start_date else ''} - {'Present' if entry.is_current else entry.end_date.strftime('%b %Y') if entry.end_date else ''}"
+                job_info = f"<b>{entry.job_title}</b> | {date_str}"
+                elements.append(Paragraph(job_info, normal_style))
+                
+                # Company and location
+                company_info = entry.employer
+                if entry.location:
+                    company_info += f" • {entry.location}"
+                elements.append(Paragraph(company_info, normal_style))
+                
+                # Description
+                if entry.description:
+                    elements.append(Spacer(1, 0.1*cm))
+                    elements.append(Paragraph(entry.description, normal_style))
+                
+                elements.append(Spacer(1, 0.3*cm))
+        
+        # ===== EDUCATION SECTION =====
+        if hasattr(cv, 'education_section') and cv.education_section.entries.filter(visible=True).exists():
+            elements.append(Paragraph(cv.education_section.heading or 'Education', heading_style))
+            for entry in cv.education_section.entries.filter(visible=True).order_by('-start_date'):
+                date_str = f"{entry.start_date.strftime('%b %Y') if entry.start_date else ''} - {'Present' if entry.is_current else entry.end_date.strftime('%b %Y') if entry.end_date else ''}"
+                edu_info = f"<b>{entry.degree}</b> | {date_str}"
+                elements.append(Paragraph(edu_info, normal_style))
+                elements.append(Paragraph(entry.school, normal_style))
+                
+                if entry.description:
+                    elements.append(Spacer(1, 0.1*cm))
+                    elements.append(Paragraph(entry.description, normal_style))
+                
+                elements.append(Spacer(1, 0.3*cm))
+        
+        # ===== SKILLS SECTION =====
+        if hasattr(cv, 'skills_section') and cv.skills_section.entries.filter(visible=True).exists():
+            elements.append(Paragraph(cv.skills_section.heading or 'Skills', heading_style))
+            skills_text = ', '.join([entry.skill for entry in cv.skills_section.entries.filter(visible=True)])
+            elements.append(Paragraph(skills_text, normal_style))
+            elements.append(Spacer(1, 0.3*cm))
+        
+        # ===== PROJECTS SECTION =====
+        if hasattr(cv, 'projects_section') and cv.projects_section.entries.filter(visible=True).exists():
+            elements.append(Paragraph(cv.projects_section.heading or 'Projects', heading_style))
+            for entry in cv.projects_section.entries.filter(visible=True).order_by('-start_date'):
+                project_info = f"<b>{entry.project_title}</b>"
+                elements.append(Paragraph(project_info, normal_style))
+                
+                if entry.subtitle:
+                    elements.append(Paragraph(entry.subtitle, normal_style))
+                
+                if entry.description:
+                    elements.append(Spacer(1, 0.1*cm))
+                    elements.append(Paragraph(entry.description, normal_style))
+                
+                elements.append(Spacer(1, 0.3*cm))
+        
+        # ===== LANGUAGES SECTION =====
+        if hasattr(cv, 'languages_section') and cv.languages_section.entries.filter(visible=True).exists():
+            elements.append(Paragraph(cv.languages_section.heading or 'Languages', heading_style))
+            languages_data = [[entry.language, entry.get_language_level_display() or ''] 
+                             for entry in cv.languages_section.entries.filter(visible=True)]
+            if languages_data:
+                lang_table = Table(languages_data, colWidths=[8*cm, 7*cm])
+                lang_table.setStyle(TableStyle([
+                    ('FONT', (0, 0), (-1, -1), 'Helvetica', 9),
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#333333')),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                ]))
+                elements.append(lang_table)
+        
+        # Build PDF
+        doc.build(elements)
         buffer.seek(0)
         
+        # Return PDF response
         response = HttpResponse(buffer, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="{cv.title}.pdf"'
         return response
-
+@action(detail=True, methods=['get'])
+def download(self, request, pk=None):
+    """Download CV as PDF with proper formatting"""
+    cv = self.get_object()
+    
+    # Create PDF buffer
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=2*cm,
+        leftMargin=2*cm,
+        topMargin=2*cm,
+        bottomMargin=2*cm
+    )
+    
+    # Container for PDF elements
+    elements = []
+    
+    # Styles
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#1e3a5f'),
+        spaceAfter=6,
+        fontName='Helvetica-Bold'
+    )
+    subtitle_style = ParagraphStyle(
+        'CustomSubtitle',
+        parent=styles['Normal'],
+        fontSize=14,
+        textColor=colors.HexColor('#666666'),
+        spaceAfter=12
+    )
+    heading_style = ParagraphStyle(
+        'CustomHeading',
+        parent=styles['Heading2'],
+        fontSize=16,
+        textColor=colors.HexColor('#1e3a5f'),
+        spaceAfter=8,
+        spaceBefore=12,
+        fontName='Helvetica-Bold',
+        borderColor=colors.HexColor('#1e3a5f'),
+        borderWidth=2,
+        borderPadding=4
+    )
+    normal_style = ParagraphStyle(
+        'CustomNormal',
+        parent=styles['Normal'],
+        fontSize=10,
+        leading=14
+    )
+    
+    # ===== PERSONAL INFO =====
+    if hasattr(cv, 'personal_info'):
+        pi = cv.personal_info
+        
+        # Name and Title
+        if pi.full_name:
+            elements.append(Paragraph(pi.full_name, title_style))
+        if pi.professional_title:
+            elements.append(Paragraph(pi.professional_title, subtitle_style))
+        
+        # Contact Info
+        contact_data = []
+        if pi.email:
+            contact_data.append(['Email:', pi.email])
+        if pi.phone:
+            contact_data.append(['Phone:', pi.phone])
+        if pi.location:
+            contact_data.append(['Location:', pi.location])
+        
+        if contact_data:
+            contact_table = Table(contact_data, colWidths=[3*cm, 12*cm])
+            contact_table.setStyle(TableStyle([
+                ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 9),
+                ('FONT', (1, 0), (1, -1), 'Helvetica', 9),
+                ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#333333')),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ]))
+            elements.append(contact_table)
+            elements.append(Spacer(1, 0.3*cm))
+    
+    # ===== PROFILE SECTION =====
+    if hasattr(cv, 'profile_section') and cv.profile_section.entries.filter(visible=True).exists():
+        elements.append(Paragraph(cv.profile_section.heading or 'Profile', heading_style))
+        for entry in cv.profile_section.entries.filter(visible=True):
+            if entry.text:
+                elements.append(Paragraph(entry.text, normal_style))
+                elements.append(Spacer(1, 0.2*cm))
+    
+    # ===== EXPERIENCE SECTION =====
+    if hasattr(cv, 'experience_section') and cv.experience_section.entries.filter(visible=True).exists():
+        elements.append(Paragraph(cv.experience_section.heading or 'Professional Experience', heading_style))
+        for entry in cv.experience_section.entries.filter(visible=True).order_by('-start_date'):
+            # Job title and dates
+            date_str = f"{entry.start_date.strftime('%b %Y') if entry.start_date else ''} - {'Present' if entry.is_current else entry.end_date.strftime('%b %Y') if entry.end_date else ''}"
+            job_info = f"<b>{entry.job_title}</b> | {date_str}"
+            elements.append(Paragraph(job_info, normal_style))
+            
+            # Company and location
+            company_info = entry.employer
+            if entry.location:
+                company_info += f" • {entry.location}"
+            elements.append(Paragraph(company_info, normal_style))
+            
+            # Description
+            if entry.description:
+                elements.append(Spacer(1, 0.1*cm))
+                elements.append(Paragraph(entry.description, normal_style))
+            
+            elements.append(Spacer(1, 0.3*cm))
+    
+    # ===== EDUCATION SECTION =====
+    if hasattr(cv, 'education_section') and cv.education_section.entries.filter(visible=True).exists():
+        elements.append(Paragraph(cv.education_section.heading or 'Education', heading_style))
+        for entry in cv.education_section.entries.filter(visible=True).order_by('-start_date'):
+            date_str = f"{entry.start_date.strftime('%b %Y') if entry.start_date else ''} - {' Present' if entry.is_current else entry.end_date.strftime('%b %Y') if entry.end_date else ''}"
+            edu_info = f"<b>{entry.degree}</b> | {date_str}"
+            elements.append(Paragraph(edu_info, normal_style))
+            elements.append(Paragraph(entry.school, normal_style))
+            
+            if entry.description:
+                elements.append(Spacer(1, 0.1*cm))
+                elements.append(Paragraph(entry.description, normal_style))
+            
+            elements.append(Spacer(1, 0.3*cm))
+    
+    # ===== SKILLS SECTION =====
+    if hasattr(cv, 'skills_section') and cv.skills_section.entries.filter(visible=True).exists():
+        elements.append(Paragraph(cv.skills_section.heading or 'Skills', heading_style))
+        skills_text = ', '.join([entry.skill for entry in cv.skills_section.entries.filter(visible=True)])
+        elements.append(Paragraph(skills_text, normal_style))
+        elements.append(Spacer(1, 0.3*cm))
+    
+    # ===== PROJECTS SECTION =====
+    if hasattr(cv, 'projects_section') and cv.projects_section.entries.filter(visible=True).exists():
+        elements.append(Paragraph(cv.projects_section.heading or 'Projects', heading_style))
+        for entry in cv.projects_section.entries.filter(visible=True).order_by('-start_date'):
+            project_info = f"<b>{entry.project_title}</b>"
+            elements.append(Paragraph(project_info, normal_style))
+            
+            if entry.subtitle:
+                elements.append(Paragraph(entry.subtitle, normal_style))
+            
+            if entry.description:
+                elements.append(Spacer(1, 0.1*cm))
+                elements.append(Paragraph(entry.description, normal_style))
+            
+            elements.append(Spacer(1, 0.3*cm))
+    
+    # ===== LANGUAGES SECTION =====
+    if hasattr(cv, 'languages_section') and cv.languages_section.entries.filter(visible=True).exists():
+        elements.append(Paragraph(cv.languages_section.heading or 'Languages', heading_style))
+        languages_data = [[entry.language, entry.get_language_level_display() or ''] 
+                         for entry in cv.languages_section.entries.filter(visible=True)]
+        if languages_data:
+            lang_table = Table(languages_data, colWidths=[8*cm, 7*cm])
+            lang_table.setStyle(TableStyle([
+                ('FONT', (0, 0), (-1, -1), 'Helvetica', 9),
+                ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#333333')),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ]))
+            elements.append(lang_table)
+    
+    # Build PDF
+    doc.build(elements)
+    buffer.seek(0)
+    
+    # Return PDF response
+    response = HttpResponse(buffer, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="{cv.title}.pdf"'
+    return response
 
 # ==================== ENTRY VIEWSETS ====================
 class ProfileEntryViewSet(viewsets.ModelViewSet):

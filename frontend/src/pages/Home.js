@@ -1,7 +1,9 @@
+// Home.js
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, Plus, User, X, Check, MoreVertical, Edit2, Copy, Languages, Trash2, LogOut, Sparkles } from 'lucide-react';
 import { resumeAPI, authAPI } from '../services/api';
+import TemplatePreviewCard from './TemplatePreviewCard';
 
 // ==================== PROFILE INFO MODAL ====================
 const ProfileInfoModal = ({ isOpen, onClose, userInfo }) => {
@@ -109,7 +111,7 @@ const Sidebar = ({ activeItem, setActiveItem, onLogout, onShowProfile }) => {
   };
 
   return (
-    <div className="w-64 h-screen bg-white border-r border-gray-100 flex flex-col fixed left-0 top-0">
+    <div className="w-64 h-screen bg-white border-r border-gray-100 flex flex-col fixed left-0 top-0 z-40">
       {/* Logo */}
       <div className="p-6 border-b border-gray-100">
         <div className="flex items-center gap-3">
@@ -156,7 +158,7 @@ const Sidebar = ({ activeItem, setActiveItem, onLogout, onShowProfile }) => {
         </button>
 
         {showAccountMenu && (
-          <div className="absolute bottom-full left-4 right-4 mb-2 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+          <div className="absolute bottom-full left-4 right-4 mb-2 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden z-50">
             <button
               className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors text-gray-700 flex items-center gap-2"
               onClick={() => handleMenuClick('Profile')}
@@ -219,41 +221,16 @@ const TemplateSelectionModal = ({ isOpen, onClose, onSelectTemplate, isCreating 
           </button>
         </div>
         
-        {/* Templates Grid */}
+        {/* Templates Grid - AVEC TemplatePreviewCard */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {templates.map((template) => (
-              <div
+              <TemplatePreviewCard
                 key={template.id}
-                className={`group relative rounded-2xl border-2 cursor-pointer transition-all overflow-hidden ${
-                  selectedTemplate?.id === template.id
-                    ? 'border-pink-500 shadow-lg shadow-pink-500/20 scale-105'
-                    : 'border-gray-200 hover:border-pink-300 hover:shadow-md'
-                }`}
+                template={template}
+                isSelected={selectedTemplate?.id === template.id}
                 onClick={() => setSelectedTemplate(template)}
-              >
-                {/* Template Preview */}
-                <div className="aspect-[3/4] p-6 flex flex-col gap-2" style={{ backgroundColor: template.color }}>
-                  <div className="h-3 bg-white/30 rounded"></div>
-                  <div className="h-2 bg-white/20 rounded w-3/4"></div>
-                  <div className="h-2 bg-white/20 rounded w-1/2"></div>
-                  <div className="flex-1 bg-white/10 rounded mt-2"></div>
-                  <div className="h-16 bg-white/10 rounded"></div>
-                </div>
-                
-                {/* Template Info */}
-                <div className="p-4 bg-white">
-                  <h4 className="font-bold text-gray-800 text-sm">{template.name}</h4>
-                  <p className="text-xs text-gray-500 mt-1">{template.description}</p>
-                </div>
-
-                {/* Selected Badge */}
-                {selectedTemplate?.id === template.id && (
-                  <div className="absolute top-3 right-3 w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center shadow-lg">
-                    <Check size={18} className="text-white" />
-                  </div>
-                )}
-              </div>
+              />
             ))}
           </div>
         </div>
@@ -418,15 +395,53 @@ const ResumeCard = ({ resume, onClick, onMenuClick }) => {
     return colors[template] || '#1e3a5f';
   };
 
-  return (
-    <div className="group bg-white rounded-2xl border-2 border-gray-100 overflow-hidden hover:border-pink-200 hover:shadow-xl transition-all cursor-pointer">
-      {/* Preview */}
-      <div className="aspect-[3/4] p-6 flex flex-col gap-2" style={{ backgroundColor: getTemplateColor(resume.template) }} onClick={onClick}>
+  // Render preview based on template
+  const renderTemplatePreview = () => {
+    if (resume.template === 'atlantic-blue') {
+      return (
+        <div className="aspect-[3/4] p-4 flex gap-2" style={{ backgroundColor: getTemplateColor(resume.template) }}>
+          {/* Left sidebar simulation */}
+          <div className="w-[35%] flex flex-col gap-1">
+            <div className="w-10 h-10 bg-white/30 rounded-full mx-auto mb-2"></div>
+            <div className="h-1 bg-white/30 rounded mb-2"></div>
+            <div className="h-1 bg-white/20 rounded w-3/4"></div>
+            <div className="h-1 bg-white/20 rounded w-1/2 mb-2"></div>
+            <div className="h-1 bg-white/30 rounded mb-1"></div>
+            <div className="space-y-1 mt-2">
+              <div className="h-1 bg-white/20 rounded"></div>
+              <div className="h-1 bg-white/20 rounded w-4/5"></div>
+            </div>
+          </div>
+          {/* Right content simulation */}
+          <div className="w-[65%] bg-white rounded-sm p-2">
+            <div className="h-2 bg-gray-800 rounded w-3/4 mb-1"></div>
+            <div className="h-1 bg-gray-400 rounded w-1/2 mb-2"></div>
+            <div className="space-y-1">
+              <div className="h-1 bg-gray-300 rounded"></div>
+              <div className="h-1 bg-gray-300 rounded w-5/6"></div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Default preview
+    return (
+      <div className="aspect-[3/4] p-6 flex flex-col gap-2" style={{ backgroundColor: getTemplateColor(resume.template) }}>
         <div className="h-4 bg-white/30 rounded"></div>
         <div className="h-2 bg-white/20 rounded w-3/4"></div>
         <div className="h-2 bg-white/20 rounded w-1/2"></div>
         <div className="flex-1 bg-white/10 rounded mt-3"></div>
         <div className="h-20 bg-white/10 rounded"></div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="group bg-white rounded-2xl border-2 border-gray-100 overflow-hidden hover:border-pink-200 hover:shadow-xl transition-all cursor-pointer">
+      {/* Preview */}
+      <div onClick={onClick}>
+        {renderTemplatePreview()}
       </div>
       
       {/* Footer */}
@@ -484,14 +499,11 @@ const Home = () => {
       const data = await resumeAPI.getAll();
       console.log('✅ Resumes loaded:', data);
       
-      // ✅ Vérification robuste du format des données
       if (Array.isArray(data)) {
         setResumes(data);
       } else if (data && Array.isArray(data.results)) {
-        // Si l'API retourne un objet paginé {results: [...]}
         setResumes(data.results);
       } else if (data && typeof data === 'object') {
-        // Si c'est un objet, chercher la première propriété qui est un tableau
         const firstArray = Object.values(data).find(val => Array.isArray(val));
         setResumes(firstArray || []);
       } else {
@@ -500,7 +512,7 @@ const Home = () => {
       }
     } catch (error) {
       console.error('❌ Error loading resumes:', error);
-      setResumes([]); // ✅ Toujours définir un tableau vide en cas d'erreur
+      setResumes([]);
       
       if (error.response?.status === 401) {
         navigate('/login');
@@ -525,7 +537,6 @@ const Home = () => {
       const newResume = await resumeAPI.create({ template: template.id });
       console.log('✅ Resume created:', newResume);
       
-      // ✅ Validation robuste de la réponse
       if (!newResume) {
         throw new Error('No response from server');
       }
