@@ -661,6 +661,7 @@ def download(self, request, pk=None):
     response['Content-Disposition'] = f'attachment; filename="{cv.title}.pdf"'
     return response
 
+
 # ==================== ENTRY VIEWSETS ====================
 class ProfileEntryViewSet(viewsets.ModelViewSet):
     serializer_class = ProfileEntrySerializer
