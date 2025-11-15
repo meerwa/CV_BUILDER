@@ -1,8 +1,8 @@
-// Certificates.js
+// Certificates.js - FIXED VERSION
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { certificateAPI, cvAPI } from '../services/api';
-import '../css/Education.css'; // Reusing same CSS
+import '../css/Education.css';
 
 function Certificates({ certificatesData, setCertificatesData, cvId }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -12,7 +12,6 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
   const [draggedItem, setDraggedItem] = useState(null);
   const [entriesOrder, setEntriesOrder] = useState([]);
   
-  // Form state for editing entry
   const [formData, setFormData] = useState({
     certificate: '',
     certificateUrl: '',
@@ -65,14 +64,13 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
         order: certificatesData?.entries?.length || 0
       });
       
-      console.log('✅ Certificate entry created:', newEntry);
-      
       const newEntries = [...(certificatesData?.entries || []), newEntry];
       const newOrder = [...entriesOrder, newEntry.id];
       
       setCertificatesData(prev => ({
         ...prev,
-        entries: newEntries
+        entries: newEntries,
+        entries_order: newOrder
       }));
       
       setEntriesOrder(newOrder);
@@ -87,9 +85,6 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
       await saveEntriesOrder(newOrder);
     } catch (error) {
       console.error('❌ Error adding entry:', error);
-      if (error.response?.data) {
-        console.error('Error details:', error.response.data);
-      }
       alert('Failed to add entry. Please try again.');
     }
   };
@@ -137,8 +132,6 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
       }));
       
       setEditingEntry(null);
-      
-      console.log('✅ Certificate entry saved');
     } catch (error) {
       console.error('❌ Error saving entry:', error);
       alert('Failed to save entry. Please try again.');
@@ -160,7 +153,8 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
       
       setCertificatesData(prev => ({
         ...prev,
-        entries: newEntries
+        entries: newEntries,
+        entries_order: newOrder
       }));
       
       setEntriesOrder(newOrder);
@@ -170,8 +164,6 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
       }
       
       await saveEntriesOrder(newOrder);
-      
-      console.log('✅ Certificate entry deleted');
     } catch (error) {
       console.error('❌ Error deleting entry:', error);
       alert('Failed to delete entry. Please try again.');
@@ -187,8 +179,11 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
     
     try {
       await certificateAPI.update(cvId, entryId, {
-        ...entry,
-        visible: !entry.visible
+        certificate: entry.certificate,
+        certificate_url: entry.certificate_url || '',
+        additional_info: entry.additional_info || '',
+        visible: !entry.visible,
+        order: entry.order
       });
       
       setCertificatesData(prev => ({
@@ -241,12 +236,15 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
     }
   };
 
-  const handleDragStart = (index) => {
+  const handleDragStart = (e, index) => {
     setDraggedItem(index);
+    e.dataTransfer.effectAllowed = 'move';
   };
 
   const handleDragOver = (e, index) => {
     e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    
     if (draggedItem === null || draggedItem === index) return;
     
     const newOrder = [...entriesOrder];
@@ -259,8 +257,10 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
   };
 
   const handleDragEnd = async () => {
+    if (draggedItem !== null) {
+      await saveEntriesOrder(entriesOrder);
+    }
     setDraggedItem(null);
-    await saveEntriesOrder(entriesOrder);
   };
 
   const orderedEntries = getOrderedEntries();
@@ -316,9 +316,10 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
               className="education-entry" 
               onClick={() => handleEditEntry(entry)}
               draggable={true}
-              onDragStart={() => handleDragStart(index)}
+              onDragStart={(e) => handleDragStart(e, index)}
               onDragOver={(e) => handleDragOver(e, index)}
               onDragEnd={handleDragEnd}
+              style={{ cursor: 'move' }}
             >
               <span className="drag-dots">⋮⋮</span>
               <div className="entry-content">
@@ -356,7 +357,6 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
         </div>
       )}
 
-      {/* Heading Edit Modal */}
       {editingHeading && (
         <div className="edit-modal-overlay" onClick={() => setEditingHeading(false)}>
           <div className="edit-modal-small" onClick={(e) => e.stopPropagation()}>
@@ -389,7 +389,6 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
         </div>
       )}
 
-      {/* Entry Edit Modal */}
       {editingEntry !== null && (
         <div className="edit-modal-overlay" onClick={() => setEditingEntry(null)}>
           <div className="edit-modal" onClick={(e) => e.stopPropagation()}>
@@ -400,10 +399,7 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
                   className="modal-view-btn"
                   onClick={(e) => {
                     e.stopPropagation();
-                    const entry = certificatesData.entries.find(e => e.id === editingEntry);
-                    if (entry) {
-                      toggleEntryVisibility(editingEntry, e);
-                    }
+                    toggleEntryVisibility(editingEntry, e);
                   }}
                   title={certificatesData.entries.find(e => e.id === editingEntry)?.visible ? 'Hide from CV' : 'Show in CV'}
                 >

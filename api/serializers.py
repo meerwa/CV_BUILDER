@@ -1,4 +1,4 @@
-# api/serializers.py
+# api/serializers.py - CORRECTED VERSION
 from rest_framework import serializers
 from django.utils.timesince import timesince
 from django.contrib.auth.models import User
@@ -74,8 +74,8 @@ class ExperienceEntrySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id']
         extra_kwargs = {
-            'job_title': {'required': False, 'allow_blank': True, 'default': 'Job Title'},  # ✅
-            'employer': {'required': False, 'allow_blank': True, 'default': 'Company Name'},  # ✅
+            'job_title': {'required': False, 'allow_blank': True, 'default': 'Job Title'},
+            'employer': {'required': False, 'allow_blank': True, 'default': 'Company Name'},
         }
     
     def validate_job_title(self, value):
@@ -89,22 +89,19 @@ class ExperienceEntrySerializer(serializers.ModelSerializer):
         return value
 
 
-
 class SkillEntrySerializer(serializers.ModelSerializer):
     class Meta:
         model = SkillEntry
         fields = ['id', 'skill', 'information', 'skill_level', 'visible', 'order']
         read_only_fields = ['id']
         extra_kwargs = {
-            'skill': {'required': False, 'allow_blank': True, 'default': 'Skill Name'},  # ✅ Ajouté
+            'skill': {'required': False, 'allow_blank': True, 'default': 'Skill Name'},
         }
     
     def validate_skill(self, value):
-        """Si le skill est vide, retourne un placeholder"""
         if not value or value.strip() == '':
             return 'Skill Name'
         return value
-
 
 
 class ProjectEntrySerializer(serializers.ModelSerializer):
@@ -180,6 +177,14 @@ class ProfileSectionSerializer(serializers.ModelSerializer):
         model = ProfileSection
         fields = ['id', 'heading', 'order', 'entries', 'entries_order']
         read_only_fields = ['id']
+    
+    # ✅ FIX: Allow heading to be updated
+    def update(self, instance, validated_data):
+        instance.heading = validated_data.get('heading', instance.heading)
+        instance.order = validated_data.get('order', instance.order)
+        instance.entries_order = validated_data.get('entries_order', instance.entries_order)
+        instance.save()
+        return instance
 
 
 class EducationSectionSerializer(serializers.ModelSerializer):
@@ -189,6 +194,13 @@ class EducationSectionSerializer(serializers.ModelSerializer):
         model = EducationSection
         fields = ['id', 'heading', 'order', 'entries', 'entries_order']
         read_only_fields = ['id']
+    
+    def update(self, instance, validated_data):
+        instance.heading = validated_data.get('heading', instance.heading)
+        instance.order = validated_data.get('order', instance.order)
+        instance.entries_order = validated_data.get('entries_order', instance.entries_order)
+        instance.save()
+        return instance
 
 
 class ExperienceSectionSerializer(serializers.ModelSerializer):
@@ -198,6 +210,13 @@ class ExperienceSectionSerializer(serializers.ModelSerializer):
         model = ExperienceSection
         fields = ['id', 'heading', 'order', 'entries', 'entries_order']
         read_only_fields = ['id']
+    
+    def update(self, instance, validated_data):
+        instance.heading = validated_data.get('heading', instance.heading)
+        instance.order = validated_data.get('order', instance.order)
+        instance.entries_order = validated_data.get('entries_order', instance.entries_order)
+        instance.save()
+        return instance
 
 
 class SkillsSectionSerializer(serializers.ModelSerializer):
@@ -207,6 +226,13 @@ class SkillsSectionSerializer(serializers.ModelSerializer):
         model = SkillsSection
         fields = ['id', 'heading', 'order', 'entries', 'entries_order']
         read_only_fields = ['id']
+    
+    def update(self, instance, validated_data):
+        instance.heading = validated_data.get('heading', instance.heading)
+        instance.order = validated_data.get('order', instance.order)
+        instance.entries_order = validated_data.get('entries_order', instance.entries_order)
+        instance.save()
+        return instance
 
 
 class ProjectsSectionSerializer(serializers.ModelSerializer):
@@ -216,6 +242,13 @@ class ProjectsSectionSerializer(serializers.ModelSerializer):
         model = ProjectsSection
         fields = ['id', 'heading', 'order', 'entries', 'entries_order']
         read_only_fields = ['id']
+    
+    def update(self, instance, validated_data):
+        instance.heading = validated_data.get('heading', instance.heading)
+        instance.order = validated_data.get('order', instance.order)
+        instance.entries_order = validated_data.get('entries_order', instance.entries_order)
+        instance.save()
+        return instance
 
 
 class CertificatesSectionSerializer(serializers.ModelSerializer):
@@ -225,6 +258,13 @@ class CertificatesSectionSerializer(serializers.ModelSerializer):
         model = CertificatesSection
         fields = ['id', 'heading', 'order', 'entries', 'entries_order']
         read_only_fields = ['id']
+    
+    def update(self, instance, validated_data):
+        instance.heading = validated_data.get('heading', instance.heading)
+        instance.order = validated_data.get('order', instance.order)
+        instance.entries_order = validated_data.get('entries_order', instance.entries_order)
+        instance.save()
+        return instance
 
 
 class InterestsSectionSerializer(serializers.ModelSerializer):
@@ -234,6 +274,13 @@ class InterestsSectionSerializer(serializers.ModelSerializer):
         model = InterestsSection
         fields = ['id', 'heading', 'order', 'entries', 'entries_order']
         read_only_fields = ['id']
+    
+    def update(self, instance, validated_data):
+        instance.heading = validated_data.get('heading', instance.heading)
+        instance.order = validated_data.get('order', instance.order)
+        instance.entries_order = validated_data.get('entries_order', instance.entries_order)
+        instance.save()
+        return instance
 
 
 class LanguagesSectionSerializer(serializers.ModelSerializer):
@@ -243,6 +290,13 @@ class LanguagesSectionSerializer(serializers.ModelSerializer):
         model = LanguagesSection
         fields = ['id', 'heading', 'order', 'entries', 'entries_order']
         read_only_fields = ['id']
+    
+    def update(self, instance, validated_data):
+        instance.heading = validated_data.get('heading', instance.heading)
+        instance.order = validated_data.get('order', instance.order)
+        instance.entries_order = validated_data.get('entries_order', instance.entries_order)
+        instance.save()
+        return instance
 
 
 # ==================== PERSONAL INFO SERIALIZER ====================
@@ -259,7 +313,7 @@ class PersonalInfoSerializer(serializers.ModelSerializer):
 
 # ==================== CV SERIALIZERS ====================
 class CVListSerializer(serializers.ModelSerializer):
-    """Serializer for CV list (Home page) - Compatible with frontend"""
+    """Serializer for CV list (Home page)"""
     last_edited = serializers.SerializerMethodField()
     template_display = serializers.CharField(source='get_template_display', read_only=True)
     
@@ -285,15 +339,12 @@ class CVCreateSerializer(serializers.ModelSerializer):
         return value
     
     def create(self, validated_data):
-        # Add user from context
         validated_data['user'] = self.context['request'].user
         
-        # Auto-generate title if not provided
         if not validated_data.get('title'):
             user_cvs_count = CV.objects.filter(user=validated_data['user']).count()
             validated_data['title'] = f"Resume {user_cvs_count + 1}"
         
-        # Create CV
         cv = CV.objects.create(**validated_data)
         
         # Create all sections automatically
@@ -310,12 +361,11 @@ class CVCreateSerializer(serializers.ModelSerializer):
         return cv
     
     def to_representation(self, instance):
-        """Return full CV details after creation"""
         return CVListSerializer(instance, context=self.context).data
 
 
 class CVDetailSerializer(serializers.ModelSerializer):
-    """Serializer for full CV details (Dashboard) - Compatible with frontend"""
+    """Serializer for full CV details"""
     personal_info = PersonalInfoSerializer(read_only=True)
     profile_section = ProfileSectionSerializer(read_only=True)
     education_section = EducationSectionSerializer(read_only=True)

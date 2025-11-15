@@ -1,7 +1,7 @@
-// Home.js
+// Home.js - Complete Updated with Cobalt Edge & Flower Templates
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Plus, User, X, Check, MoreVertical, Edit2, Copy, Languages, Trash2, LogOut, Sparkles } from 'lucide-react';
+import { FileText, Plus, User, X, MoreVertical, Edit2, Copy, Languages, Trash2, LogOut, Sparkles } from 'lucide-react';
 import { resumeAPI, authAPI } from '../services/api';
 import TemplatePreviewCard from './TemplatePreviewCard';
 
@@ -185,12 +185,72 @@ const TemplateSelectionModal = ({ isOpen, onClose, onSelectTemplate, isCreating 
   const [selectedTemplate, setSelectedTemplate] = useState(null);
 
   const templates = [
-    { id: 'atlantic-blue', name: 'ATLANTIC BLUE', color: '#1e3a5f', description: 'Professional and modern' },
-    { id: 'executive', name: 'EXECUTIVE', color: '#2c3e50', description: 'Clean and minimal' },
-    { id: 'modern', name: 'MODERN', color: '#34495e', description: 'Contemporary design' },
-    { id: 'minimalist', name: 'MINIMALIST', color: '#ecf0f1', description: 'Simple and elegant' },
-    { id: 'creative', name: 'CREATIVE', color: '#e74c3c', description: 'Bold and unique' },
-    { id: 'professional', name: 'PROFESSIONAL', color: '#16a085', description: 'Classic and refined' }
+    { 
+      id: 'atlantic-blue', 
+      name: 'ATLANTIC BLUE', 
+      color: '#1e3a5f', 
+      description: 'Professional and modern' 
+    },
+    { 
+      id: 'classic', 
+      name: 'CLASSIC', 
+      color: '#d1d5db',
+      description: 'Traditional clean layout' 
+    },
+    { 
+      id: 'powder-blush', 
+      name: 'POWDER BLUSH', 
+      color: '#e8b4bc', 
+      description: 'Elegant design with pink border' 
+    },
+    { 
+      id: 'cyan-gray', 
+      name: 'CYAN GRAY', 
+      color: '#4a9fa5', 
+      description: 'Modern professional with cyan border' 
+    },
+    { 
+      id: 'cobalt-edge', 
+      name: 'COBALT EDGE', 
+      color: '#1e3a8a', 
+      description: 'Bold with cobalt blue sidebar'
+    },
+    { 
+      id: 'flower', 
+      name: 'FLOWER', 
+      color: '#16a34a', 
+      description: 'Fresh design with floral accents' 
+    },
+    { 
+      id: 'executive', 
+      name: 'EXECUTIVE', 
+      color: '#2c3e50', 
+      description: 'Clean and minimal' 
+    },
+    { 
+      id: 'modern', 
+      name: 'MODERN', 
+      color: '#34495e', 
+      description: 'Contemporary design' 
+    },
+    { 
+      id: 'minimalist', 
+      name: 'MINIMALIST', 
+      color: '#ecf0f1', 
+      description: 'Simple and elegant' 
+    },
+    { 
+      id: 'creative', 
+      name: 'CREATIVE', 
+      color: '#e74c3c', 
+      description: 'Bold and unique' 
+    },
+    { 
+      id: 'professional', 
+      name: 'PROFESSIONAL', 
+      color: '#16a085', 
+      description: 'Classic and refined' 
+    }
   ];
 
   const handleConfirm = () => {
@@ -221,7 +281,7 @@ const TemplateSelectionModal = ({ isOpen, onClose, onSelectTemplate, isCreating 
           </button>
         </div>
         
-        {/* Templates Grid - AVEC TemplatePreviewCard */}
+        {/* Templates Grid */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {templates.map((template) => (
@@ -386,6 +446,11 @@ const ResumeCard = ({ resume, onClick, onMenuClick }) => {
   const getTemplateColor = (template) => {
     const colors = {
       'atlantic-blue': '#1e3a5f',
+      'powder-blush': '#e8b4bc',
+      'cyan-gray': '#4a9fa5',
+      'classic': '#d1d5db',
+      'cobalt-edge': '#1e3a8a',
+      'flower': '#16a34a',
       'executive': '#2c3e50',
       'modern': '#34495e',
       'minimalist': '#ecf0f1',
@@ -400,7 +465,6 @@ const ResumeCard = ({ resume, onClick, onMenuClick }) => {
     if (resume.template === 'atlantic-blue') {
       return (
         <div className="aspect-[3/4] p-4 flex gap-2" style={{ backgroundColor: getTemplateColor(resume.template) }}>
-          {/* Left sidebar simulation */}
           <div className="w-[35%] flex flex-col gap-1">
             <div className="w-10 h-10 bg-white/30 rounded-full mx-auto mb-2"></div>
             <div className="h-1 bg-white/30 rounded mb-2"></div>
@@ -412,7 +476,6 @@ const ResumeCard = ({ resume, onClick, onMenuClick }) => {
               <div className="h-1 bg-white/20 rounded w-4/5"></div>
             </div>
           </div>
-          {/* Right content simulation */}
           <div className="w-[65%] bg-white rounded-sm p-2">
             <div className="h-2 bg-gray-800 rounded w-3/4 mb-1"></div>
             <div className="h-1 bg-gray-400 rounded w-1/2 mb-2"></div>
@@ -425,7 +488,166 @@ const ResumeCard = ({ resume, onClick, onMenuClick }) => {
       );
     }
 
-    // Default preview
+    if (resume.template === 'classic') {
+      return (
+        <div className="aspect-[3/4] p-6 bg-white border-2 border-gray-200">
+          <div className="h-full flex flex-col">
+            <div className="text-center mb-4 pb-3 border-b border-gray-300">
+              <div className="h-3 bg-gray-800 rounded w-3/4 mx-auto mb-2"></div>
+              <div className="h-2 bg-gray-400 rounded w-1/2 mx-auto"></div>
+            </div>
+            <div className="space-y-3 flex-1">
+              <div className="h-2 bg-gray-800 rounded w-1/3 border-b-2 border-gray-800 pb-2"></div>
+              <div className="space-y-1">
+                <div className="h-1 bg-gray-300 rounded"></div>
+                <div className="h-1 bg-gray-300 rounded w-5/6"></div>
+              </div>
+              <div className="h-2 bg-gray-800 rounded w-2/5 border-b-2 border-gray-800 pb-2 mt-4"></div>
+              <div className="space-y-1">
+                <div className="h-1 bg-gray-300 rounded"></div>
+                <div className="h-1 bg-gray-300 rounded w-4/5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (resume.template === 'powder-blush') {
+      return (
+        <div 
+          className="aspect-[3/4] p-2 bg-white" 
+          style={{ border: `6px solid ${getTemplateColor(resume.template)}` }}
+        >
+          <div className="h-full flex flex-col">
+            <div className="flex items-start gap-2 mb-2 pb-2 border-b border-gray-200">
+              <div className="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0"></div>
+              <div className="flex-1">
+                <div className="h-2 bg-gray-800 rounded w-3/4 mb-1"></div>
+                <div className="h-1 bg-gray-400 rounded w-1/2"></div>
+              </div>
+            </div>
+            <div className="flex gap-2 flex-1">
+              <div className="w-[65%] space-y-2">
+                <div className="h-1 bg-gray-800 rounded w-2/3"></div>
+                <div className="space-y-1">
+                  <div className="h-1 bg-gray-300 rounded"></div>
+                  <div className="h-1 bg-gray-300 rounded w-5/6"></div>
+                </div>
+              </div>
+              <div className="w-[35%] space-y-2">
+                <div className="h-1 bg-gray-800 rounded w-full"></div>
+                <div className="h-1 bg-gray-300 rounded"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (resume.template === 'cyan-gray') {
+      return (
+        <div 
+          className="aspect-[3/4] p-1 bg-white" 
+          style={{ border: `8px solid ${getTemplateColor(resume.template)}` }}
+        >
+          <div className="h-full flex flex-col p-2">
+            <div className="flex items-start gap-2 mb-2 pb-2 border-b border-gray-300">
+              <div className="w-8 h-8 bg-gray-800 flex-shrink-0 flex items-center justify-center">
+                <div className="w-6 h-6 grid grid-cols-3 gap-[1px]">
+                  {[...Array(9)].map((_, i) => (
+                    <div key={i} className="bg-white" style={{ opacity: Math.random() > 0.3 ? 0.8 : 0 }}></div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex-1">
+                <div className="h-2 bg-gray-800 rounded w-3/4 mb-1"></div>
+                <div className="h-1 bg-gray-500 rounded w-1/2"></div>
+              </div>
+            </div>
+            <div className="flex gap-2 flex-1">
+              <div className="w-[65%] space-y-2">
+                <div className="h-1 bg-gray-800 rounded w-2/3 border-b border-gray-300 pb-1"></div>
+                <div className="space-y-1">
+                  <div className="h-1 bg-gray-400 rounded"></div>
+                  <div className="h-1 bg-gray-400 rounded w-5/6"></div>
+                </div>
+              </div>
+              <div className="w-[35%] space-y-2">
+                <div className="h-1 bg-gray-800 rounded w-full border-b border-gray-300 pb-1"></div>
+                <div className="h-1 bg-gray-400 rounded"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (resume.template === 'cobalt-edge') {
+      return (
+        <div className="aspect-[3/4] p-3 flex gap-2 bg-white">
+          <div className="w-[35%] bg-gradient-to-b from-blue-900 to-blue-700 flex flex-col gap-1 p-2 rounded-sm">
+            <div className="w-10 h-10 bg-blue-200 border-2 border-blue-300 mx-auto mb-2"></div>
+            <div className="h-1 bg-blue-300 rounded mb-1"></div>
+            <div className="h-1 bg-blue-200 rounded w-3/4"></div>
+            <div className="h-1 bg-blue-200 rounded w-1/2 mb-2"></div>
+            <div className="h-1 bg-blue-300 rounded mb-1"></div>
+            <div className="space-y-1 mt-2">
+              <div className="h-1 bg-blue-200 rounded"></div>
+              <div className="h-1 bg-blue-200 rounded w-4/5"></div>
+              <div className="h-1 bg-blue-200 rounded w-3/5"></div>
+            </div>
+          </div>
+          <div className="w-[65%] p-2 flex flex-col">
+            <div className="h-2 bg-blue-900 rounded w-3/4 mb-1"></div>
+            <div className="h-1 bg-blue-700 rounded w-1/2 mb-3"></div>
+            <div className="h-1 bg-blue-300 rounded w-full mb-2"></div>
+            <div className="space-y-1">
+              <div className="h-1 bg-gray-300 rounded"></div>
+              <div className="h-1 bg-gray-300 rounded w-5/6"></div>
+              <div className="h-1 bg-gray-300 rounded w-4/5"></div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (resume.template === 'flower') {
+      return (
+        <div className="aspect-[3/4] p-3 flex gap-2 bg-white rounded-lg overflow-hidden">
+          <div className="w-[35%] bg-gradient-to-b from-green-600 to-green-800 flex flex-col gap-1 p-2 rounded-sm relative">
+            <div className="absolute top-2 right-2 w-3 h-3 bg-pink-300 rounded-full opacity-40"></div>
+            <div className="absolute bottom-4 left-2 w-2 h-2 bg-pink-300 rounded-full opacity-40"></div>
+            <div className="absolute top-1/2 left-1 w-2 h-2 bg-pink-200 rounded-full opacity-30"></div>
+            
+            <div className="w-10 h-10 bg-pink-200 rounded-full border-2 border-pink-300 mx-auto mb-2 flex items-center justify-center z-10 relative">
+              <span className="text-lg">🌸</span>
+            </div>
+            <div className="h-1 bg-pink-300 rounded mb-1 z-10 relative"></div>
+            <div className="h-1 bg-green-200 rounded w-3/4 z-10 relative"></div>
+            <div className="h-1 bg-green-200 rounded w-1/2 mb-2 z-10 relative"></div>
+            <div className="h-1 bg-pink-300 rounded mb-1 z-10 relative"></div>
+            <div className="space-y-1 mt-2 z-10 relative">
+              <div className="h-1 bg-green-200 rounded"></div>
+              <div className="h-1 bg-green-200 rounded w-4/5"></div>
+              <div className="h-1 bg-green-200 rounded w-3/5"></div>
+            </div>
+          </div>
+          <div className="w-[65%] p-2 flex flex-col">
+            <div className="h-2 bg-green-800 rounded w-3/4 mb-1"></div>
+            <div className="h-1 bg-green-600 rounded w-1/2 mb-3"></div>
+            <div className="h-1 bg-green-300 rounded w-full mb-2"></div>
+            <div className="space-y-1">
+              <div className="h-1 bg-gray-300 rounded"></div>
+              <div className="h-1 bg-gray-300 rounded w-5/6"></div>
+              <div className="h-1 bg-gray-300 rounded w-4/5"></div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Default preview for other templates
     return (
       <div className="aspect-[3/4] p-6 flex flex-col gap-2" style={{ backgroundColor: getTemplateColor(resume.template) }}>
         <div className="h-4 bg-white/30 rounded"></div>
@@ -439,12 +661,10 @@ const ResumeCard = ({ resume, onClick, onMenuClick }) => {
 
   return (
     <div className="group bg-white rounded-2xl border-2 border-gray-100 overflow-hidden hover:border-pink-200 hover:shadow-xl transition-all cursor-pointer">
-      {/* Preview */}
       <div onClick={onClick}>
         {renderTemplatePreview()}
       </div>
       
-      {/* Footer */}
       <div className="p-4 flex items-center justify-between bg-white">
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-gray-800 truncate">{resume.title}</h3>

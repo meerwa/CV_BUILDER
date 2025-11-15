@@ -6,9 +6,14 @@ from django.contrib.auth.models import User
 class CV(models.Model):
     """Main CV model - one user can have multiple CVs"""
     
-    # Template choices
+    # Template choices - ADD POWDER BLUSH HERE
     TEMPLATE_CHOICES = [
         ('atlantic-blue', 'Atlantic Blue'),
+        ('powder-blush', 'Powder Blush'),  
+        ('cyan-gray', 'Cyan Gray'),
+        ('classic', 'Classic'),
+        ('cobalt-edge', 'Cobalt Edge'),
+        ('flower', 'Flower'),
         ('executive', 'Executive'),
         ('modern', 'Modern'),
         ('minimalist', 'Minimalist'),
@@ -17,7 +22,7 @@ class CV(models.Model):
     ]
     
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='cvs')
-    title = models.CharField(max_length=200, default='Resume 1')  # Changed from 'name' to 'title'
+    title = models.CharField(max_length=200, default='Resume 1')
     template = models.CharField(
         max_length=50, 
         choices=TEMPLATE_CHOICES, 

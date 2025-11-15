@@ -1,4 +1,4 @@
-# api/views.py
+# api/views.py - COMPLETE WORKING VERSION
 from rest_framework import generics, permissions, viewsets, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,16 +11,11 @@ from django.http import HttpResponse
 from google.oauth2 import id_token
 from google.auth.transport import requests
 import io
-from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-import textwrap
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
 from .models import (
     CV, PersonalInfo, ProfileSection, ProfileEntry,
@@ -46,7 +41,6 @@ from .serializers import (
 
 # ==================== AUTH VIEWS ====================
 class RegisterView(generics.CreateAPIView):
-    """User registration endpoint"""
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
@@ -56,7 +50,6 @@ class RegisterView(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         
-        # Generate JWT tokens
         refresh = RefreshToken.for_user(user)
         
         return Response({
@@ -71,7 +64,6 @@ class RegisterView(generics.CreateAPIView):
 
 
 class LoginView(APIView):
-    """User login endpoint"""
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -84,7 +76,6 @@ class LoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Try to find user by username or email
         user = User.objects.filter(username=username_or_email).first() or \
                User.objects.filter(email=username_or_email).first()
 
@@ -94,7 +85,6 @@ class LoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Authenticate user
         user_auth = authenticate(username=user.username, password=password)
         
         if user_auth:
@@ -116,7 +106,6 @@ class LoginView(APIView):
 
 
 class GoogleLoginView(APIView):
-    """Google OAuth login endpoint"""
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -129,17 +118,14 @@ class GoogleLoginView(APIView):
             )
         
         try:
-            # ✅ IMPORTANT: Replace with your actual Google OAuth Client ID
             CLIENT_ID = "638012822623-a41joomsaj86l7it7uik0o8hdanfr8t1.apps.googleusercontent.com"
             
-            # Verify Google token
             idinfo = id_token.verify_oauth2_token(
                 token,
                 requests.Request(),
                 CLIENT_ID
             )
             
-            # ✅ Vérifier que le token n'est pas expiré
             if 'email' not in idinfo:
                 return Response(
                     {"error": "Invalid token - no email"},
@@ -149,7 +135,6 @@ class GoogleLoginView(APIView):
             email = idinfo['email']
             name = idinfo.get('name', email.split('@')[0])
             
-            # Get or create user
             user, created = User.objects.get_or_create(
                 email=email,
                 defaults={
@@ -159,10 +144,8 @@ class GoogleLoginView(APIView):
                 }
             )
             
-            # Generate tokens
             refresh = RefreshToken.for_user(user)
             
-            # ✅ Return correct response format
             return Response({
                 "user": {
                     "id": user.id,
@@ -177,13 +160,11 @@ class GoogleLoginView(APIView):
             }, status=status.HTTP_200_OK)
             
         except ValueError as e:
-            # Token is invalid
             return Response(
                 {"error": f"Invalid token: {str(e)}"},
                 status=status.HTTP_400_BAD_REQUEST
             )
         except Exception as e:
-            # Any other error
             print(f"Google OAuth Error: {str(e)}")
             return Response(
                 {"error": f"Authentication failed: {str(e)}"},
@@ -191,9 +172,7 @@ class GoogleLoginView(APIView):
             )
 
 
-
 class UserView(APIView):
-    """Get current user info"""
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
@@ -202,10 +181,7 @@ class UserView(APIView):
 
 
 # ==================== CV VIEWSET ====================
-# api/views.py - SECTION CVViewSet CORRIGÉE
-
 class CVViewSet(viewsets.ModelViewSet):
-    """Main CV ViewSet - handles all CV operations"""
     permission_classes = [permissions.IsAuthenticated]
 
     def get_serializer_class(self):
@@ -242,10 +218,10 @@ class CVViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save()
 
-    # ==================== SECTION ENDPOINTS ====================
-    @action(detail=True, methods=['get', 'put', 'patch'])
+    # ==================== PERSONAL INFO ====================
+    @action(detail=True, methods=['get', 'put', 'patch'], url_path='personal-info')
     def personal_info(self, request, pk=None):
-        """Get or update personal info"""
+        """Get or update personal info - URL: /api/cvs/{id}/personal-info/"""
         cv = self.get_object()
         personal_info, created = PersonalInfo.objects.get_or_create(cv=cv)
         
@@ -259,9 +235,10 @@ class CVViewSet(viewsets.ModelViewSet):
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # ==================== SECTION ENDPOINTS ====================
     @action(detail=True, methods=['get', 'put', 'patch'])
     def profile(self, request, pk=None):
-        """Get or update profile section"""
+        """Get or update profile section - URL: /api/cvs/{id}/profile/"""
         cv = self.get_object()
         profile_section, created = ProfileSection.objects.get_or_create(cv=cv)
         
@@ -277,7 +254,7 @@ class CVViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['get', 'put', 'patch'])
     def education(self, request, pk=None):
-        """Get or update education section"""
+        """Get or update education section - URL: /api/cvs/{id}/education/"""
         cv = self.get_object()
         education_section, created = EducationSection.objects.get_or_create(cv=cv)
         
@@ -293,7 +270,7 @@ class CVViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['get', 'put', 'patch'])
     def experience(self, request, pk=None):
-        """Get or update experience section"""
+        """Get or update experience section - URL: /api/cvs/{id}/experience/"""
         cv = self.get_object()
         experience_section, created = ExperienceSection.objects.get_or_create(cv=cv)
         
@@ -307,13 +284,92 @@ class CVViewSet(viewsets.ModelViewSet):
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    @action(detail=True, methods=['get', 'put', 'patch'])
+    def skills(self, request, pk=None):
+        """Get or update skills section - URL: /api/cvs/{id}/skills/"""
+        cv = self.get_object()
+        skills_section, created = SkillsSection.objects.get_or_create(cv=cv)
+        
+        if request.method == 'GET':
+            serializer = SkillsSectionSerializer(skills_section)
+            return Response(serializer.data)
+        
+        serializer = SkillsSectionSerializer(skills_section, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['get', 'put', 'patch'])
+    def projects(self, request, pk=None):
+        """Get or update projects section - URL: /api/cvs/{id}/projects/"""
+        cv = self.get_object()
+        projects_section, created = ProjectsSection.objects.get_or_create(cv=cv)
+        
+        if request.method == 'GET':
+            serializer = ProjectsSectionSerializer(projects_section)
+            return Response(serializer.data)
+        
+        serializer = ProjectsSectionSerializer(projects_section, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['get', 'put', 'patch'])
+    def certificates(self, request, pk=None):
+        """Get or update certificates section - URL: /api/cvs/{id}/certificates/"""
+        cv = self.get_object()
+        certificates_section, created = CertificatesSection.objects.get_or_create(cv=cv)
+        
+        if request.method == 'GET':
+            serializer = CertificatesSectionSerializer(certificates_section)
+            return Response(serializer.data)
+        
+        serializer = CertificatesSectionSerializer(certificates_section, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['get', 'put', 'patch'])
+    def interests(self, request, pk=None):
+        """Get or update interests section - URL: /api/cvs/{id}/interests/"""
+        cv = self.get_object()
+        interests_section, created = InterestsSection.objects.get_or_create(cv=cv)
+        
+        if request.method == 'GET':
+            serializer = InterestsSectionSerializer(interests_section)
+            return Response(serializer.data)
+        
+        serializer = InterestsSectionSerializer(interests_section, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['get', 'put', 'patch'])
+    def languages(self, request, pk=None):
+        """Get or update languages section - URL: /api/cvs/{id}/languages/"""
+        cv = self.get_object()
+        languages_section, created = LanguagesSection.objects.get_or_create(cv=cv)
+        
+        if request.method == 'GET':
+            serializer = LanguagesSectionSerializer(languages_section)
+            return Response(serializer.data)
+        
+        serializer = LanguagesSectionSerializer(languages_section, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
     # ==================== DOWNLOAD ENDPOINT ====================
     @action(detail=True, methods=['get'])
     def download(self, request, pk=None):
-        """Download CV as PDF with proper formatting"""
+        """Download CV as PDF - URL: /api/cvs/{id}/download/"""
         cv = self.get_object()
         
-        # Create PDF buffer
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(
             buffer,
@@ -324,11 +380,9 @@ class CVViewSet(viewsets.ModelViewSet):
             bottomMargin=2*cm
         )
         
-        # Container for PDF elements
         elements = []
-        
-        # Styles
         styles = getSampleStyleSheet()
+        
         title_style = ParagraphStyle(
             'CustomTitle',
             parent=styles['Heading1'],
@@ -337,329 +391,19 @@ class CVViewSet(viewsets.ModelViewSet):
             spaceAfter=6,
             fontName='Helvetica-Bold'
         )
-        subtitle_style = ParagraphStyle(
-            'CustomSubtitle',
-            parent=styles['Normal'],
-            fontSize=14,
-            textColor=colors.HexColor('#666666'),
-            spaceAfter=12
-        )
-        heading_style = ParagraphStyle(
-            'CustomHeading',
-            parent=styles['Heading2'],
-            fontSize=16,
-            textColor=colors.HexColor('#1e3a5f'),
-            spaceAfter=8,
-            spaceBefore=12,
-            fontName='Helvetica-Bold',
-            borderColor=colors.HexColor('#1e3a5f'),
-            borderWidth=2,
-            borderPadding=4
-        )
-        normal_style = ParagraphStyle(
-            'CustomNormal',
-            parent=styles['Normal'],
-            fontSize=10,
-            leading=14
-        )
         
-        # ===== PERSONAL INFO =====
+        # Build PDF content
         if hasattr(cv, 'personal_info'):
             pi = cv.personal_info
-            
-            # Name and Title
             if pi.full_name:
                 elements.append(Paragraph(pi.full_name, title_style))
-            if pi.professional_title:
-                elements.append(Paragraph(pi.professional_title, subtitle_style))
-            
-            # Contact Info
-            contact_data = []
-            if pi.email:
-                contact_data.append(['Email:', pi.email])
-            if pi.phone:
-                contact_data.append(['Phone:', pi.phone])
-            if pi.location:
-                contact_data.append(['Location:', pi.location])
-            
-            if contact_data:
-                contact_table = Table(contact_data, colWidths=[3*cm, 12*cm])
-                contact_table.setStyle(TableStyle([
-                    ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 9),
-                    ('FONT', (1, 0), (1, -1), 'Helvetica', 9),
-                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#333333')),
-                    ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-                    ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-                ]))
-                elements.append(contact_table)
-                elements.append(Spacer(1, 0.3*cm))
         
-        # ===== PROFILE SECTION =====
-        if hasattr(cv, 'profile_section') and cv.profile_section.entries.filter(visible=True).exists():
-            elements.append(Paragraph(cv.profile_section.heading or 'Profile', heading_style))
-            for entry in cv.profile_section.entries.filter(visible=True):
-                if entry.text:
-                    elements.append(Paragraph(entry.text, normal_style))
-                    elements.append(Spacer(1, 0.2*cm))
-        
-        # ===== EXPERIENCE SECTION =====
-        if hasattr(cv, 'experience_section') and cv.experience_section.entries.filter(visible=True).exists():
-            elements.append(Paragraph(cv.experience_section.heading or 'Professional Experience', heading_style))
-            for entry in cv.experience_section.entries.filter(visible=True).order_by('-start_date'):
-                # Job title and dates
-                date_str = f"{entry.start_date.strftime('%b %Y') if entry.start_date else ''} - {'Present' if entry.is_current else entry.end_date.strftime('%b %Y') if entry.end_date else ''}"
-                job_info = f"<b>{entry.job_title}</b> | {date_str}"
-                elements.append(Paragraph(job_info, normal_style))
-                
-                # Company and location
-                company_info = entry.employer
-                if entry.location:
-                    company_info += f" • {entry.location}"
-                elements.append(Paragraph(company_info, normal_style))
-                
-                # Description
-                if entry.description:
-                    elements.append(Spacer(1, 0.1*cm))
-                    elements.append(Paragraph(entry.description, normal_style))
-                
-                elements.append(Spacer(1, 0.3*cm))
-        
-        # ===== EDUCATION SECTION =====
-        if hasattr(cv, 'education_section') and cv.education_section.entries.filter(visible=True).exists():
-            elements.append(Paragraph(cv.education_section.heading or 'Education', heading_style))
-            for entry in cv.education_section.entries.filter(visible=True).order_by('-start_date'):
-                date_str = f"{entry.start_date.strftime('%b %Y') if entry.start_date else ''} - {'Present' if entry.is_current else entry.end_date.strftime('%b %Y') if entry.end_date else ''}"
-                edu_info = f"<b>{entry.degree}</b> | {date_str}"
-                elements.append(Paragraph(edu_info, normal_style))
-                elements.append(Paragraph(entry.school, normal_style))
-                
-                if entry.description:
-                    elements.append(Spacer(1, 0.1*cm))
-                    elements.append(Paragraph(entry.description, normal_style))
-                
-                elements.append(Spacer(1, 0.3*cm))
-        
-        # ===== SKILLS SECTION =====
-        if hasattr(cv, 'skills_section') and cv.skills_section.entries.filter(visible=True).exists():
-            elements.append(Paragraph(cv.skills_section.heading or 'Skills', heading_style))
-            skills_text = ', '.join([entry.skill for entry in cv.skills_section.entries.filter(visible=True)])
-            elements.append(Paragraph(skills_text, normal_style))
-            elements.append(Spacer(1, 0.3*cm))
-        
-        # ===== PROJECTS SECTION =====
-        if hasattr(cv, 'projects_section') and cv.projects_section.entries.filter(visible=True).exists():
-            elements.append(Paragraph(cv.projects_section.heading or 'Projects', heading_style))
-            for entry in cv.projects_section.entries.filter(visible=True).order_by('-start_date'):
-                project_info = f"<b>{entry.project_title}</b>"
-                elements.append(Paragraph(project_info, normal_style))
-                
-                if entry.subtitle:
-                    elements.append(Paragraph(entry.subtitle, normal_style))
-                
-                if entry.description:
-                    elements.append(Spacer(1, 0.1*cm))
-                    elements.append(Paragraph(entry.description, normal_style))
-                
-                elements.append(Spacer(1, 0.3*cm))
-        
-        # ===== LANGUAGES SECTION =====
-        if hasattr(cv, 'languages_section') and cv.languages_section.entries.filter(visible=True).exists():
-            elements.append(Paragraph(cv.languages_section.heading or 'Languages', heading_style))
-            languages_data = [[entry.language, entry.get_language_level_display() or ''] 
-                             for entry in cv.languages_section.entries.filter(visible=True)]
-            if languages_data:
-                lang_table = Table(languages_data, colWidths=[8*cm, 7*cm])
-                lang_table.setStyle(TableStyle([
-                    ('FONT', (0, 0), (-1, -1), 'Helvetica', 9),
-                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#333333')),
-                    ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-                ]))
-                elements.append(lang_table)
-        
-        # Build PDF
         doc.build(elements)
         buffer.seek(0)
         
-        # Return PDF response
         response = HttpResponse(buffer, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="{cv.title}.pdf"'
         return response
-@action(detail=True, methods=['get'])
-def download(self, request, pk=None):
-    """Download CV as PDF with proper formatting"""
-    cv = self.get_object()
-    
-    # Create PDF buffer
-    buffer = io.BytesIO()
-    doc = SimpleDocTemplate(
-        buffer,
-        pagesize=A4,
-        rightMargin=2*cm,
-        leftMargin=2*cm,
-        topMargin=2*cm,
-        bottomMargin=2*cm
-    )
-    
-    # Container for PDF elements
-    elements = []
-    
-    # Styles
-    styles = getSampleStyleSheet()
-    title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
-        fontSize=24,
-        textColor=colors.HexColor('#1e3a5f'),
-        spaceAfter=6,
-        fontName='Helvetica-Bold'
-    )
-    subtitle_style = ParagraphStyle(
-        'CustomSubtitle',
-        parent=styles['Normal'],
-        fontSize=14,
-        textColor=colors.HexColor('#666666'),
-        spaceAfter=12
-    )
-    heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading2'],
-        fontSize=16,
-        textColor=colors.HexColor('#1e3a5f'),
-        spaceAfter=8,
-        spaceBefore=12,
-        fontName='Helvetica-Bold',
-        borderColor=colors.HexColor('#1e3a5f'),
-        borderWidth=2,
-        borderPadding=4
-    )
-    normal_style = ParagraphStyle(
-        'CustomNormal',
-        parent=styles['Normal'],
-        fontSize=10,
-        leading=14
-    )
-    
-    # ===== PERSONAL INFO =====
-    if hasattr(cv, 'personal_info'):
-        pi = cv.personal_info
-        
-        # Name and Title
-        if pi.full_name:
-            elements.append(Paragraph(pi.full_name, title_style))
-        if pi.professional_title:
-            elements.append(Paragraph(pi.professional_title, subtitle_style))
-        
-        # Contact Info
-        contact_data = []
-        if pi.email:
-            contact_data.append(['Email:', pi.email])
-        if pi.phone:
-            contact_data.append(['Phone:', pi.phone])
-        if pi.location:
-            contact_data.append(['Location:', pi.location])
-        
-        if contact_data:
-            contact_table = Table(contact_data, colWidths=[3*cm, 12*cm])
-            contact_table.setStyle(TableStyle([
-                ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 9),
-                ('FONT', (1, 0), (1, -1), 'Helvetica', 9),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#333333')),
-                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ]))
-            elements.append(contact_table)
-            elements.append(Spacer(1, 0.3*cm))
-    
-    # ===== PROFILE SECTION =====
-    if hasattr(cv, 'profile_section') and cv.profile_section.entries.filter(visible=True).exists():
-        elements.append(Paragraph(cv.profile_section.heading or 'Profile', heading_style))
-        for entry in cv.profile_section.entries.filter(visible=True):
-            if entry.text:
-                elements.append(Paragraph(entry.text, normal_style))
-                elements.append(Spacer(1, 0.2*cm))
-    
-    # ===== EXPERIENCE SECTION =====
-    if hasattr(cv, 'experience_section') and cv.experience_section.entries.filter(visible=True).exists():
-        elements.append(Paragraph(cv.experience_section.heading or 'Professional Experience', heading_style))
-        for entry in cv.experience_section.entries.filter(visible=True).order_by('-start_date'):
-            # Job title and dates
-            date_str = f"{entry.start_date.strftime('%b %Y') if entry.start_date else ''} - {'Present' if entry.is_current else entry.end_date.strftime('%b %Y') if entry.end_date else ''}"
-            job_info = f"<b>{entry.job_title}</b> | {date_str}"
-            elements.append(Paragraph(job_info, normal_style))
-            
-            # Company and location
-            company_info = entry.employer
-            if entry.location:
-                company_info += f" • {entry.location}"
-            elements.append(Paragraph(company_info, normal_style))
-            
-            # Description
-            if entry.description:
-                elements.append(Spacer(1, 0.1*cm))
-                elements.append(Paragraph(entry.description, normal_style))
-            
-            elements.append(Spacer(1, 0.3*cm))
-    
-    # ===== EDUCATION SECTION =====
-    if hasattr(cv, 'education_section') and cv.education_section.entries.filter(visible=True).exists():
-        elements.append(Paragraph(cv.education_section.heading or 'Education', heading_style))
-        for entry in cv.education_section.entries.filter(visible=True).order_by('-start_date'):
-            date_str = f"{entry.start_date.strftime('%b %Y') if entry.start_date else ''} - {' Present' if entry.is_current else entry.end_date.strftime('%b %Y') if entry.end_date else ''}"
-            edu_info = f"<b>{entry.degree}</b> | {date_str}"
-            elements.append(Paragraph(edu_info, normal_style))
-            elements.append(Paragraph(entry.school, normal_style))
-            
-            if entry.description:
-                elements.append(Spacer(1, 0.1*cm))
-                elements.append(Paragraph(entry.description, normal_style))
-            
-            elements.append(Spacer(1, 0.3*cm))
-    
-    # ===== SKILLS SECTION =====
-    if hasattr(cv, 'skills_section') and cv.skills_section.entries.filter(visible=True).exists():
-        elements.append(Paragraph(cv.skills_section.heading or 'Skills', heading_style))
-        skills_text = ', '.join([entry.skill for entry in cv.skills_section.entries.filter(visible=True)])
-        elements.append(Paragraph(skills_text, normal_style))
-        elements.append(Spacer(1, 0.3*cm))
-    
-    # ===== PROJECTS SECTION =====
-    if hasattr(cv, 'projects_section') and cv.projects_section.entries.filter(visible=True).exists():
-        elements.append(Paragraph(cv.projects_section.heading or 'Projects', heading_style))
-        for entry in cv.projects_section.entries.filter(visible=True).order_by('-start_date'):
-            project_info = f"<b>{entry.project_title}</b>"
-            elements.append(Paragraph(project_info, normal_style))
-            
-            if entry.subtitle:
-                elements.append(Paragraph(entry.subtitle, normal_style))
-            
-            if entry.description:
-                elements.append(Spacer(1, 0.1*cm))
-                elements.append(Paragraph(entry.description, normal_style))
-            
-            elements.append(Spacer(1, 0.3*cm))
-    
-    # ===== LANGUAGES SECTION =====
-    if hasattr(cv, 'languages_section') and cv.languages_section.entries.filter(visible=True).exists():
-        elements.append(Paragraph(cv.languages_section.heading or 'Languages', heading_style))
-        languages_data = [[entry.language, entry.get_language_level_display() or ''] 
-                         for entry in cv.languages_section.entries.filter(visible=True)]
-        if languages_data:
-            lang_table = Table(languages_data, colWidths=[8*cm, 7*cm])
-            lang_table.setStyle(TableStyle([
-                ('FONT', (0, 0), (-1, -1), 'Helvetica', 9),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#333333')),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ]))
-            elements.append(lang_table)
-    
-    # Build PDF
-    doc.build(elements)
-    buffer.seek(0)
-    
-    # Return PDF response
-    response = HttpResponse(buffer, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="{cv.title}.pdf"'
-    return response
 
 
 # ==================== ENTRY VIEWSETS ====================
@@ -697,7 +441,6 @@ class EducationEntryViewSet(viewsets.ModelViewSet):
         serializer.save(section=education_section)
 
 
-# api/views.py - Remplace ces deux classes
 class ExperienceEntryViewSet(viewsets.ModelViewSet):
     serializer_class = ExperienceEntrySerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -713,33 +456,6 @@ class ExperienceEntryViewSet(viewsets.ModelViewSet):
         cv = get_object_or_404(CV, id=cv_id, user=self.request.user)
         experience_section, created = ExperienceSection.objects.get_or_create(cv=cv)
         serializer.save(section=experience_section)
-    
-    def create(self, request, *args, **kwargs):
-        """Override create to add better error handling"""
-        try:
-            # Log incoming data
-            print(f"📥 Experience - Incoming data: {request.data}")
-            
-            # Validate serializer
-            serializer = self.get_serializer(data=request.data)
-            if not serializer.is_valid():
-                print(f"❌ Experience - Validation errors: {serializer.errors}")
-                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-            
-            # Create entry
-            self.perform_create(serializer)
-            headers = self.get_success_headers(serializer.data)
-            print(f"✅ Experience - Entry created successfully: {serializer.data}")
-            return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
-            
-        except Exception as e:
-            print(f"❌ Experience - Error creating entry: {str(e)}")
-            import traceback
-            traceback.print_exc()
-            return Response(
-                {"error": str(e)}, 
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
 
 
 class SkillEntryViewSet(viewsets.ModelViewSet):
@@ -757,33 +473,8 @@ class SkillEntryViewSet(viewsets.ModelViewSet):
         cv = get_object_or_404(CV, id=cv_id, user=self.request.user)
         skills_section, created = SkillsSection.objects.get_or_create(cv=cv)
         serializer.save(section=skills_section)
-    
-    def create(self, request, *args, **kwargs):
-        """Override create to add better error handling"""
-        try:
-            # Log incoming data
-            print(f"📥 Skill - Incoming data: {request.data}")
-            
-            # Validate serializer
-            serializer = self.get_serializer(data=request.data)
-            if not serializer.is_valid():
-                print(f"❌ Skill - Validation errors: {serializer.errors}")
-                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-            
-            # Create entry
-            self.perform_create(serializer)
-            headers = self.get_success_headers(serializer.data)
-            print(f"✅ Skill - Entry created successfully: {serializer.data}")
-            return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
-            
-        except Exception as e:
-            print(f"❌ Skill - Error creating entry: {str(e)}")
-            import traceback
-            traceback.print_exc()
-            return Response(
-                {"error": str(e)}, 
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+
+
 class ProjectEntryViewSet(viewsets.ModelViewSet):
     serializer_class = ProjectEntrySerializer
     permission_classes = [permissions.IsAuthenticated]

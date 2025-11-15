@@ -1,4 +1,4 @@
-// src/services/api.js
+// src/services/api.js - CORRECTED VERSION
 import axios from 'axios';
 
 const API_BASE_URL = 'http://127.0.0.1:8000/api';
@@ -31,7 +31,6 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Handle 401 Unauthorized
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -39,7 +38,6 @@ api.interceptors.response.use(
         const refreshToken = localStorage.getItem('refresh_token');
         
         if (refreshToken) {
-          // Try to refresh token
           const response = await axios.post(`${API_BASE_URL}/token/refresh/`, {
             refresh: refreshToken
           });
@@ -47,12 +45,10 @@ api.interceptors.response.use(
           const { access } = response.data;
           localStorage.setItem('access_token', access);
 
-          // Retry original request
           originalRequest.headers.Authorization = `Bearer ${access}`;
           return api(originalRequest);
         }
       } catch (refreshError) {
-        // Refresh failed, logout user
         localStorage.removeItem('access_token');
         localStorage.removeItem('refresh_token');
         window.location.href = '/login';
@@ -60,7 +56,6 @@ api.interceptors.response.use(
       }
     }
 
-    // If refresh also failed or other error
     if (error.response?.status === 401) {
       localStorage.removeItem('access_token');
       localStorage.removeItem('refresh_token');
@@ -74,27 +69,14 @@ api.interceptors.response.use(
 
 // ==================== AUTH API ====================
 export const authAPI = {
-  /**
-   * Login user
-   * @param {string} email - Email or username
-   * @param {string} password - Password
-   * @returns {Promise} Response with tokens
-   */
   login: async (email, password) => {
     const response = await api.post('/login/', { 
-      username: email, // Backend accepts both username and email
+      username: email,
       password 
     });
     return response.data;
   },
 
-  /**
-   * Register new user
-   * @param {string} username - Username
-   * @param {string} email - Email
-   * @param {string} password - Password
-   * @returns {Promise} Response with tokens
-   */
   signup: async (username, email, password) => {
     const response = await api.post('/signup/', { 
       username, 
@@ -104,30 +86,16 @@ export const authAPI = {
     return response.data;
   },
 
-  /**
-   * Google OAuth login
-  /**
-   * Google OAuth login
-   * @param {string} token - Google token
-   * @returns {Promise} Response with tokens
-   */
   googleLogin: async (token) => {
     try {
       const response = await api.post('/auth/google/', { token });
-      // ✅ Response data is directly in response.data
       return response.data;
     } catch (error) {
-      // ✅ Better error handling
       console.error('Google Login Error:', error.response?.data || error.message);
       throw error;
     }
   },
 
-
-  /**
-   * Get current user info
-   * @returns {Promise} User data
-   */
   getUser: async () => {
     const response = await api.get('/user/');
     return response.data;
@@ -139,7 +107,6 @@ export const authAPI = {
 export const cvAPI = {
   /**
    * Get all CVs for current user
-   * @returns {Promise<Array>} List of CVs
    */
   list: async () => {
     const response = await api.get('/cvs/');
@@ -148,8 +115,6 @@ export const cvAPI = {
 
   /**
    * Get CV by ID with all details
-   * @param {number} id - CV ID
-   * @returns {Promise<Object>} CV details
    */
   get: async (id) => {
     const response = await api.get(`/cvs/${id}/`);
@@ -158,8 +123,6 @@ export const cvAPI = {
 
   /**
    * Create new CV
-   * @param {Object} data - CV data {title, template}
-   * @returns {Promise<Object>} Created CV
    */
   create: async (data) => {
     const response = await api.post('/cvs/', data);
@@ -168,9 +131,6 @@ export const cvAPI = {
 
   /**
    * Update CV
-   * @param {number} id - CV ID
-   * @param {Object} data - CV data to update
-   * @returns {Promise<Object>} Updated CV
    */
   update: async (id, data) => {
     const response = await api.patch(`/cvs/${id}/`, data);
@@ -179,8 +139,6 @@ export const cvAPI = {
 
   /**
    * Delete CV
-   * @param {number} id - CV ID
-   * @returns {Promise} Response
    */
   delete: async (id) => {
     const response = await api.delete(`/cvs/${id}/`);
@@ -189,8 +147,6 @@ export const cvAPI = {
 
   /**
    * Download CV as PDF
-   * @param {number} id - CV ID
-   * @returns {Promise<Blob>} PDF blob
    */
   download: async (id) => {
     const response = await api.get(`/cvs/${id}/download/`, {
@@ -198,11 +154,9 @@ export const cvAPI = {
     });
     return response.data;
   },
- /**
+
+  /**
    * Update visible sections for CV
-   * @param {number} id - CV ID
-   * @param {Array} visibleSections - Array of section IDs
-   * @returns {Promise<Object>} Updated CV
    */
   updateVisibleSections: async (id, visibleSections) => {
     const response = await api.patch(`/cvs/${id}/`, {
@@ -210,36 +164,33 @@ export const cvAPI = {
     });
     return response.data;
   },
+
+  // ==================== PERSONAL INFO ====================
   /**
    * Get personal info for CV
-   * @param {number} cvId - CV ID
-   * @returns {Promise<Object>} Personal info
+   * ✅ FIXED: Uses correct endpoint /cvs/{id}/personal-info/
    */
   getPersonalInfo: async (cvId) => {
-    const response = await api.get(`/cvs/${cvId}/personal_info/`);
+    const response = await api.get(`/cvs/${cvId}/personal-info/`);
     return response.data;
   },
 
   /**
-   * Update personal info for CV (JSON data - infos sans photo)
-   * @param {number} cvId - CV ID
-   * @param {Object} data - Personal info data
-   * @returns {Promise<Object>} Updated personal info
+   * Update personal info for CV (JSON data - without photo)
+   * ✅ FIXED: Uses correct endpoint /cvs/{id}/personal-info/
    */
   updatePersonalInfo: async (cvId, data) => {
-    const response = await api.patch(`/cvs/${cvId}/personal_info/`, data);
+    const response = await api.patch(`/cvs/${cvId}/personal-info/`, data);
     return response.data;
   },
 
   /**
    * Update personal info photo for CV (FormData - photo upload)
-   * @param {number} cvId - CV ID
-   * @param {FormData} formData - FormData with photo file
-   * @returns {Promise<Object>} Updated personal info
+   * ✅ FIXED: Uses correct endpoint /cvs/{id}/personal-info/
    */
   updatePersonalInfoPhoto: async (cvId, formData) => {
     const response = await api.patch(
-      `/cvs/${cvId}/personal_info/`,
+      `/cvs/${cvId}/personal-info/`,
       formData,
       {
         headers: {
@@ -250,10 +201,9 @@ export const cvAPI = {
     return response.data;
   },
 
+  // ==================== PROFILE SECTION ====================
   /**
    * Get profile section for CV
-   * @param {number} cvId - CV ID
-   * @returns {Promise<Object>} Profile section
    */
   getProfile: async (cvId) => {
     const response = await api.get(`/cvs/${cvId}/profile/`);
@@ -261,20 +211,16 @@ export const cvAPI = {
   },
 
   /**
-   * Update profile section for CV
-   * @param {number} cvId - CV ID
-   * @param {Object} data - Profile section data
-   * @returns {Promise<Object>} Updated profile section
+   * Update profile section for CV (including heading and entries_order)
    */
   updateProfile: async (cvId, data) => {
     const response = await api.patch(`/cvs/${cvId}/profile/`, data);
     return response.data;
   },
 
+  // ==================== EDUCATION SECTION ====================
   /**
    * Get education section for CV
-   * @param {number} cvId - CV ID
-   * @returns {Promise<Object>} Education section
    */
   getEducation: async (cvId) => {
     const response = await api.get(`/cvs/${cvId}/education/`);
@@ -283,135 +229,15 @@ export const cvAPI = {
 
   /**
    * Update education section for CV
-   * @param {number} cvId - CV ID
-   * @param {Object} data - Education section data
-   * @returns {Promise<Object>} Updated education section
    */
   updateEducation: async (cvId, data) => {
     const response = await api.patch(`/cvs/${cvId}/education/`, data);
     return response.data;
   },
 
-  /**
- * Update experience section for CV
- * @param {number} cvId - CV ID
- * @param {Object} data - Experience section data
- * @returns {Promise<Object>} Updated experience section
- */
-updateExperience: async (cvId, data) => {
-  const response = await api.patch(`/cvs/${cvId}/experience/`, data);
-  return response.data;
-},
-
-/**
- * Get skills section for CV
- * @param {number} cvId - CV ID
- * @returns {Promise<Object>} Skills section
- */
-getSkills: async (cvId) => {
-  const response = await api.get(`/cvs/${cvId}/skills/`);
-  return response.data;
-},
-
-/**
- * Update skills section for CV
- * @param {number} cvId - CV ID
- * @param {Object} data - Skills section data
- * @returns {Promise<Object>} Updated skills section
- */
-updateSkills: async (cvId, data) => {
-  const response = await api.patch(`/cvs/${cvId}/skills/`, data);
-  return response.data;
-},
-
-/**
- * Get projects section for CV
- * @param {number} cvId - CV ID
- * @returns {Promise<Object>} Projects section
- */
-getProjects: async (cvId) => {
-  const response = await api.get(`/cvs/${cvId}/projects/`);
-  return response.data;
-},
-
-/**
- * Update projects section for CV
- * @param {number} cvId - CV ID
- * @param {Object} data - Projects section data
- * @returns {Promise<Object>} Updated projects section
- */
-updateProjects: async (cvId, data) => {
-  const response = await api.patch(`/cvs/${cvId}/projects/`, data);
-  return response.data;
-},
-
-/**
- * Get certificates section for CV
- * @param {number} cvId - CV ID
- * @returns {Promise<Object>} Certificates section
- */
-getCertificates: async (cvId) => {
-  const response = await api.get(`/cvs/${cvId}/certificates/`);
-  return response.data;
-},
-
-/**
- * Update certificates section for CV
- * @param {number} cvId - CV ID
- * @param {Object} data - Certificates section data
- * @returns {Promise<Object>} Updated certificates section
- */
-updateCertificates: async (cvId, data) => {
-  const response = await api.patch(`/cvs/${cvId}/certificates/`, data);
-  return response.data;
-},
-
-/**
- * Get interests section for CV
- * @param {number} cvId - CV ID
- * @returns {Promise<Object>} Interests section
- */
-getInterests: async (cvId) => {
-  const response = await api.get(`/cvs/${cvId}/interests/`);
-  return response.data;
-},
-
-/**
- * Update interests section for CV
- * @param {number} cvId - CV ID
- * @param {Object} data - Interests section data
- * @returns {Promise<Object>} Updated interests section
- */
-updateInterests: async (cvId, data) => {
-  const response = await api.patch(`/cvs/${cvId}/interests/`, data);
-  return response.data;
-},
-
-/**
- * Get languages section for CV
- * @param {number} cvId - CV ID
- * @returns {Promise<Object>} Languages section
- */
-getLanguages: async (cvId) => {
-  const response = await api.get(`/cvs/${cvId}/languages/`);
-  return response.data;
-},
-
-/**
- * Update languages section for CV
- * @param {number} cvId - CV ID
- * @param {Object} data - Languages section data
- * @returns {Promise<Object>} Updated languages section
- */
-updateLanguages: async (cvId, data) => {
-  const response = await api.patch(`/cvs/${cvId}/languages/`, data);
-  return response.data;
-},
-
+  // ==================== EXPERIENCE SECTION ====================
   /**
    * Get experience section for CV
-   * @param {number} cvId - CV ID
-   * @returns {Promise<Object>} Experience section
    */
   getExperience: async (cvId) => {
     const response = await api.get(`/cvs/${cvId}/experience/`);
@@ -420,18 +246,100 @@ updateLanguages: async (cvId, data) => {
 
   /**
    * Update experience section for CV
-   * @param {number} cvId - CV ID
-   * @param {Object} data - Experience section data
-   * @returns {Promise<Object>} Updated experience section
    */
   updateExperience: async (cvId, data) => {
     const response = await api.patch(`/cvs/${cvId}/experience/`, data);
     return response.data;
   },
+
+  // ==================== SKILLS SECTION ====================
+  /**
+   * Get skills section for CV
+   */
+  getSkills: async (cvId) => {
+    const response = await api.get(`/cvs/${cvId}/skills/`);
+    return response.data;
+  },
+
+  /**
+   * Update skills section for CV
+   */
+  updateSkills: async (cvId, data) => {
+    const response = await api.patch(`/cvs/${cvId}/skills/`, data);
+    return response.data;
+  },
+
+  // ==================== PROJECTS SECTION ====================
+  /**
+   * Get projects section for CV
+   */
+  getProjects: async (cvId) => {
+    const response = await api.get(`/cvs/${cvId}/projects/`);
+    return response.data;
+  },
+
+  /**
+   * Update projects section for CV
+   */
+  updateProjects: async (cvId, data) => {
+    const response = await api.patch(`/cvs/${cvId}/projects/`, data);
+    return response.data;
+  },
+
+  // ==================== CERTIFICATES SECTION ====================
+  /**
+   * Get certificates section for CV
+   */
+  getCertificates: async (cvId) => {
+    const response = await api.get(`/cvs/${cvId}/certificates/`);
+    return response.data;
+  },
+
+  /**
+   * Update certificates section for CV
+   */
+  updateCertificates: async (cvId, data) => {
+    const response = await api.patch(`/cvs/${cvId}/certificates/`, data);
+    return response.data;
+  },
+
+  // ==================== INTERESTS SECTION ====================
+  /**
+   * Get interests section for CV
+   */
+  getInterests: async (cvId) => {
+    const response = await api.get(`/cvs/${cvId}/interests/`);
+    return response.data;
+  },
+
+  /**
+   * Update interests section for CV
+   */
+  updateInterests: async (cvId, data) => {
+    const response = await api.patch(`/cvs/${cvId}/interests/`, data);
+    return response.data;
+  },
+
+  // ==================== LANGUAGES SECTION ====================
+  /**
+   * Get languages section for CV
+   */
+  getLanguages: async (cvId) => {
+    const response = await api.get(`/cvs/${cvId}/languages/`);
+    return response.data;
+  },
+
+  /**
+   * Update languages section for CV
+   */
+  updateLanguages: async (cvId, data) => {
+    const response = await api.patch(`/cvs/${cvId}/languages/`, data);
+    return response.data;
+  },
 };
 
 
-// ==================== LEGACY RESUME API (for compatibility) ====================
+// ==================== LEGACY RESUME API ====================
 export const resumeAPI = {
   getAll: () => cvAPI.list(),
   get: (id) => cvAPI.get(id),
@@ -441,11 +349,6 @@ export const resumeAPI = {
   delete: (id) => cvAPI.delete(id),
   download: (id) => cvAPI.download(id),
   
-  /**
-   * Import resume from file (placeholder)
-   * @param {File} file - File to import
-   * @returns {Promise<Object>} Imported resume
-   */
   import: async (file) => {
     const formData = new FormData();
     formData.append('file', file);

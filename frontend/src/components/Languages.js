@@ -1,8 +1,8 @@
-// Languages.js
+// Languages.js - COMPLETELY FIXED
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { languageAPI, cvAPI } from '../services/api';
-import '../css/Education.css'; // Reusing same CSS
+import '../css/Education.css';
 
 function Languages({ languagesData, setLanguagesData, cvId }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -12,7 +12,6 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
   const [draggedItem, setDraggedItem] = useState(null);
   const [entriesOrder, setEntriesOrder] = useState([]);
   
-  // Form state for editing entry
   const [formData, setFormData] = useState({
     language: '',
     languageLevel: '',
@@ -80,7 +79,8 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
       
       setLanguagesData(prev => ({
         ...prev,
-        entries: newEntries
+        entries: newEntries,
+        entries_order: newOrder
       }));
       
       setEntriesOrder(newOrder);
@@ -95,9 +95,6 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
       await saveEntriesOrder(newOrder);
     } catch (error) {
       console.error('❌ Error adding entry:', error);
-      if (error.response?.data) {
-        console.error('Error details:', error.response.data);
-      }
       alert('Failed to add entry. Please try again.');
     }
   };
@@ -165,7 +162,8 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
       
       setLanguagesData(prev => ({
         ...prev,
-        entries: newEntries
+        entries: newEntries,
+        entries_order: newOrder
       }));
       
       setEntriesOrder(newOrder);
@@ -192,8 +190,11 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
     
     try {
       await languageAPI.update(cvId, entryId, {
-        ...entry,
-        visible: !entry.visible
+        language: entry.language,
+        language_level: entry.language_level || '',
+        additional_info: entry.additional_info || '',
+        visible: !entry.visible,
+        order: entry.order
       });
       
       setLanguagesData(prev => ({
@@ -204,6 +205,8 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
             : e
         )
       }));
+      
+      console.log('✅ Language visibility toggled');
     } catch (error) {
       console.error('Error toggling visibility:', error);
     }
@@ -223,6 +226,7 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
       }));
       
       setEditingHeading(false);
+      console.log('✅ Languages heading saved:', headingText);
     } catch (error) {
       console.error('Error saving heading:', error);
       alert('Failed to save heading');
@@ -241,17 +245,22 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
         ...prev,
         entries_order: order
       }));
+      
+      console.log('✅ Languages order saved:', order);
     } catch (error) {
       console.error('Error saving entries order:', error);
     }
   };
 
-  const handleDragStart = (index) => {
+  const handleDragStart = (e, index) => {
     setDraggedItem(index);
+    e.dataTransfer.effectAllowed = 'move';
   };
 
   const handleDragOver = (e, index) => {
     e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    
     if (draggedItem === null || draggedItem === index) return;
     
     const newOrder = [...entriesOrder];
@@ -264,8 +273,10 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
   };
 
   const handleDragEnd = async () => {
+    if (draggedItem !== null) {
+      await saveEntriesOrder(entriesOrder);
+    }
     setDraggedItem(null);
-    await saveEntriesOrder(entriesOrder);
   };
 
   const getLevelLabel = (level) => {
@@ -326,9 +337,10 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
               className="education-entry" 
               onClick={() => handleEditEntry(entry)}
               draggable={true}
-              onDragStart={() => handleDragStart(index)}
+              onDragStart={(e) => handleDragStart(e, index)}
               onDragOver={(e) => handleDragOver(e, index)}
               onDragEnd={handleDragEnd}
+              style={{ cursor: 'move' }}
             >
               <span className="drag-dots">⋮⋮</span>
               <div className="entry-content">
@@ -369,7 +381,6 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
         </div>
       )}
 
-      {/* Heading Edit Modal */}
       {editingHeading && (
         <div className="edit-modal-overlay" onClick={() => setEditingHeading(false)}>
           <div className="edit-modal-small" onClick={(e) => e.stopPropagation()}>
@@ -402,7 +413,6 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
         </div>
       )}
 
-      {/* Entry Edit Modal */}
       {editingEntry !== null && (
         <div className="edit-modal-overlay" onClick={() => setEditingEntry(null)}>
           <div className="edit-modal" onClick={(e) => e.stopPropagation()}>
@@ -413,10 +423,7 @@ function Languages({ languagesData, setLanguagesData, cvId }) {
                   className="modal-view-btn"
                   onClick={(e) => {
                     e.stopPropagation();
-                    const entry = languagesData.entries.find(e => e.id === editingEntry);
-                    if (entry) {
-                      toggleEntryVisibility(editingEntry, e);
-                    }
+                    toggleEntryVisibility(editingEntry, e);
                   }}
                   title={languagesData.entries.find(e => e.id === editingEntry)?.visible ? 'Hide from CV' : 'Show in CV'}
                 >

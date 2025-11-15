@@ -1,8 +1,8 @@
-// Interests.js
+// Interests.js - FIXED VERSION
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { interestAPI, cvAPI } from '../services/api';
-import '../css/Education.css'; // Reusing same CSS
+import '../css/Education.css';
 
 function Interests({ interestsData, setInterestsData, cvId }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -12,7 +12,6 @@ function Interests({ interestsData, setInterestsData, cvId }) {
   const [draggedItem, setDraggedItem] = useState(null);
   const [entriesOrder, setEntriesOrder] = useState([]);
   
-  // Form state for editing entry
   const [formData, setFormData] = useState({
     interest: '',
     interestUrl: '',
@@ -72,7 +71,8 @@ function Interests({ interestsData, setInterestsData, cvId }) {
       
       setInterestsData(prev => ({
         ...prev,
-        entries: newEntries
+        entries: newEntries,
+        entries_order: newOrder
       }));
       
       setEntriesOrder(newOrder);
@@ -160,7 +160,8 @@ function Interests({ interestsData, setInterestsData, cvId }) {
       
       setInterestsData(prev => ({
         ...prev,
-        entries: newEntries
+        entries: newEntries,
+        entries_order: newOrder
       }));
       
       setEntriesOrder(newOrder);
@@ -187,8 +188,11 @@ function Interests({ interestsData, setInterestsData, cvId }) {
     
     try {
       await interestAPI.update(cvId, entryId, {
-        ...entry,
-        visible: !entry.visible
+        interest: entry.interest,
+        interest_url: entry.interest_url || '',
+        additional_info: entry.additional_info || '',
+        visible: !entry.visible,
+        order: entry.order
       });
       
       setInterestsData(prev => ({
@@ -218,6 +222,7 @@ function Interests({ interestsData, setInterestsData, cvId }) {
       }));
       
       setEditingHeading(false);
+      console.log('✅ Interests heading saved');
     } catch (error) {
       console.error('Error saving heading:', error);
       alert('Failed to save heading');
@@ -236,17 +241,22 @@ function Interests({ interestsData, setInterestsData, cvId }) {
         ...prev,
         entries_order: order
       }));
+      
+      console.log('✅ Interests order saved:', order);
     } catch (error) {
       console.error('Error saving entries order:', error);
     }
   };
 
-  const handleDragStart = (index) => {
+  const handleDragStart = (e, index) => {
     setDraggedItem(index);
+    e.dataTransfer.effectAllowed = 'move';
   };
 
   const handleDragOver = (e, index) => {
     e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    
     if (draggedItem === null || draggedItem === index) return;
     
     const newOrder = [...entriesOrder];
@@ -259,8 +269,10 @@ function Interests({ interestsData, setInterestsData, cvId }) {
   };
 
   const handleDragEnd = async () => {
+    if (draggedItem !== null) {
+      await saveEntriesOrder(entriesOrder);
+    }
     setDraggedItem(null);
-    await saveEntriesOrder(entriesOrder);
   };
 
   const orderedEntries = getOrderedEntries();
@@ -316,9 +328,10 @@ function Interests({ interestsData, setInterestsData, cvId }) {
               className="education-entry" 
               onClick={() => handleEditEntry(entry)}
               draggable={true}
-              onDragStart={() => handleDragStart(index)}
+              onDragStart={(e) => handleDragStart(e, index)}
               onDragOver={(e) => handleDragOver(e, index)}
               onDragEnd={handleDragEnd}
+              style={{ cursor: 'move' }}
             >
               <span className="drag-dots">⋮⋮</span>
               <div className="entry-content">

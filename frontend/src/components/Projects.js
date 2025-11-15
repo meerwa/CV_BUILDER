@@ -1,8 +1,8 @@
-// Projects.js
+// Projects.js - COMPLETELY FIXED
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { projectAPI, cvAPI } from '../services/api';
-import '../css/Education.css'; // Reusing same CSS
+import '../css/Education.css';
 
 function Projects({ projectsData, setProjectsData, cvId }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -12,7 +12,6 @@ function Projects({ projectsData, setProjectsData, cvId }) {
   const [draggedItem, setDraggedItem] = useState(null);
   const [entriesOrder, setEntriesOrder] = useState([]);
   
-  // Form state for editing entry
   const [formData, setFormData] = useState({
     projectTitle: '',
     projectUrl: '',
@@ -80,7 +79,8 @@ function Projects({ projectsData, setProjectsData, cvId }) {
       
       setProjectsData(prev => ({
         ...prev,
-        entries: newEntries
+        entries: newEntries,
+        entries_order: newOrder
       }));
       
       setEntriesOrder(newOrder);
@@ -99,9 +99,6 @@ function Projects({ projectsData, setProjectsData, cvId }) {
       await saveEntriesOrder(newOrder);
     } catch (error) {
       console.error('❌ Error adding entry:', error);
-      if (error.response?.data) {
-        console.error('Error details:', error.response.data);
-      }
       alert('Failed to add entry. Please try again.');
     }
   };
@@ -184,7 +181,8 @@ function Projects({ projectsData, setProjectsData, cvId }) {
       
       setProjectsData(prev => ({
         ...prev,
-        entries: newEntries
+        entries: newEntries,
+        entries_order: newOrder
       }));
       
       setEntriesOrder(newOrder);
@@ -211,8 +209,15 @@ function Projects({ projectsData, setProjectsData, cvId }) {
     
     try {
       await projectAPI.update(cvId, entryId, {
-        ...entry,
-        visible: !entry.visible
+        project_title: entry.project_title,
+        project_url: entry.project_url || '',
+        subtitle: entry.subtitle || '',
+        start_date: entry.start_date || null,
+        end_date: entry.end_date || null,
+        is_ongoing: entry.is_ongoing || false,
+        description: entry.description || '',
+        visible: !entry.visible,
+        order: entry.order
       });
       
       setProjectsData(prev => ({
@@ -223,6 +228,8 @@ function Projects({ projectsData, setProjectsData, cvId }) {
             : e
         )
       }));
+      
+      console.log('✅ Project visibility toggled');
     } catch (error) {
       console.error('Error toggling visibility:', error);
     }
@@ -242,6 +249,7 @@ function Projects({ projectsData, setProjectsData, cvId }) {
       }));
       
       setEditingHeading(false);
+      console.log('✅ Projects heading saved:', headingText);
     } catch (error) {
       console.error('Error saving heading:', error);
       alert('Failed to save heading');
@@ -260,17 +268,22 @@ function Projects({ projectsData, setProjectsData, cvId }) {
         ...prev,
         entries_order: order
       }));
+      
+      console.log('✅ Projects order saved:', order);
     } catch (error) {
       console.error('Error saving entries order:', error);
     }
   };
 
-  const handleDragStart = (index) => {
+  const handleDragStart = (e, index) => {
     setDraggedItem(index);
+    e.dataTransfer.effectAllowed = 'move';
   };
 
   const handleDragOver = (e, index) => {
     e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    
     if (draggedItem === null || draggedItem === index) return;
     
     const newOrder = [...entriesOrder];
@@ -283,8 +296,10 @@ function Projects({ projectsData, setProjectsData, cvId }) {
   };
 
   const handleDragEnd = async () => {
+    if (draggedItem !== null) {
+      await saveEntriesOrder(entriesOrder);
+    }
     setDraggedItem(null);
-    await saveEntriesOrder(entriesOrder);
   };
 
   const formatDate = (date) => {
@@ -346,9 +361,10 @@ function Projects({ projectsData, setProjectsData, cvId }) {
               className="education-entry" 
               onClick={() => handleEditEntry(entry)}
               draggable={true}
-              onDragStart={() => handleDragStart(index)}
+              onDragStart={(e) => handleDragStart(e, index)}
               onDragOver={(e) => handleDragOver(e, index)}
               onDragEnd={handleDragEnd}
+              style={{ cursor: 'move' }}
             >
               <span className="drag-dots">⋮⋮</span>
               <div className="entry-content">
@@ -392,7 +408,6 @@ function Projects({ projectsData, setProjectsData, cvId }) {
         </div>
       )}
 
-      {/* Heading Edit Modal */}
       {editingHeading && (
         <div className="edit-modal-overlay" onClick={() => setEditingHeading(false)}>
           <div className="edit-modal-small" onClick={(e) => e.stopPropagation()}>
@@ -425,7 +440,6 @@ function Projects({ projectsData, setProjectsData, cvId }) {
         </div>
       )}
 
-      {/* Entry Edit Modal */}
       {editingEntry !== null && (
         <div className="edit-modal-overlay" onClick={() => setEditingEntry(null)}>
           <div className="edit-modal" onClick={(e) => e.stopPropagation()}>
@@ -436,10 +450,7 @@ function Projects({ projectsData, setProjectsData, cvId }) {
                   className="modal-view-btn"
                   onClick={(e) => {
                     e.stopPropagation();
-                    const entry = projectsData.entries.find(e => e.id === editingEntry);
-                    if (entry) {
-                      toggleEntryVisibility(editingEntry, e);
-                    }
+                    toggleEntryVisibility(editingEntry, e);
                   }}
                   title={projectsData.entries.find(e => e.id === editingEntry)?.visible ? 'Hide from CV' : 'Show in CV'}
                 >
