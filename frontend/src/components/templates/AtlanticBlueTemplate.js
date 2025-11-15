@@ -1,4 +1,4 @@
-// src/components/templates/AtlanticBlueTemplate.js - COMPLETE FIXED VERSION
+// src/components/templates/AtlanticBlueTemplate.js - Updated with paginationAtlanticBlue
 import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Globe, Github, Award, Heart, Briefcase, GraduationCap, Lightbulb, FolderOpen, Flag, Calendar, Car } from 'lucide-react';
 import { 
@@ -6,7 +6,7 @@ import {
   prepareSections, 
   paginateSections,
   formatDate 
-} from '../../utils/pagination';
+} from '../../utils/paginationatlanticblue';
 
 function AtlanticBlueTemplate({
   personalData,
@@ -22,7 +22,6 @@ function AtlanticBlueTemplate({
 }) {
   
   const [pages, setPages] = useState([]);
-  const template = 'atlantic-blue';
 
   useEffect(() => {
     try {
@@ -42,25 +41,19 @@ function AtlanticBlueTemplate({
       
       if (sections.length === 0) {
         setPages([{
-          fullWidth: [],
-          mainColumn: [],
           sidebar: [],
-          sidebarLeft: [],
-          sidebarRight: [],
+          mainColumn: [],
           isFirstPage: true
         }]);
         return;
       }
       
-      const paginatedPages = paginateSections(sections, template);
+      const paginatedPages = paginateSections(sections);
       
       if (paginatedPages.length === 0) {
         setPages([{
-          fullWidth: [],
-          mainColumn: [],
           sidebar: [],
-          sidebarLeft: [],
-          sidebarRight: [],
+          mainColumn: [],
           isFirstPage: true
         }]);
       } else {
@@ -69,11 +62,8 @@ function AtlanticBlueTemplate({
     } catch (error) {
       console.error('❌ Atlantic Blue - Error:', error);
       setPages([{
-        fullWidth: [],
-        mainColumn: [],
         sidebar: [],
-        sidebarLeft: [],
-        sidebarRight: [],
+        mainColumn: [],
         isFirstPage: true
       }]);
     }
@@ -150,7 +140,104 @@ function AtlanticBlueTemplate({
     return urls[field];
   };
 
-  const renderSidebar = () => {
+  const renderSidebarSection = (section) => {
+    switch (section.type) {
+      case 'profile':
+        return (
+          <div key={section.type} className="mb-8 break-inside-avoid">
+            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
+              <Award size={18} className="text-white" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                {section.heading}
+              </h3>
+            </div>
+            <div className="text-xs space-y-2.5 text-white/95 leading-relaxed">
+              {section.entries.map((entry, index) => (
+                <div key={entry.id || index} className="text-justify whitespace-pre-line">
+                  {renderHTML(entry.text)}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      
+      case 'languages':
+        return (
+          <div key={section.type} className="mb-8 break-inside-avoid">
+            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
+              <Globe size={18} className="text-white" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                {section.heading}
+              </h3>
+            </div>
+            <div className="space-y-4">
+              {section.entries.map((entry, index) => (
+                <div key={entry.id || index} className="break-inside-avoid">
+                  <div className="text-xs font-semibold mb-2 text-white">{entry.language}</div>
+                  {entry.language_level && (
+                    <div className="flex gap-1.5">
+                      {getLanguageLevelDots(entry.language_level)}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      
+      case 'certificates':
+        return (
+          <div key={section.type} className="mb-8 break-inside-avoid">
+            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
+              <Award size={18} className="text-white" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                {section.heading}
+              </h3>
+            </div>
+            <div className="space-y-3.5 text-xs text-white/95">
+              {section.entries.map((entry, index) => (
+                <div key={entry.id || index} className="break-inside-avoid">
+                  <div className="font-semibold text-white mb-1 text-xs leading-snug">{entry.certificate}</div>
+                  {entry.additional_info && (
+                    <div className="text-[11px] text-white/80 leading-relaxed whitespace-pre-line">
+                      {renderHTML(entry.additional_info)}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      
+      case 'interests':
+        return (
+          <div key={section.type} className="break-inside-avoid">
+            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
+              <Heart size={18} className="text-white" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                {section.heading}
+              </h3>
+            </div>
+            <div className="space-y-2.5">
+              {section.entries.map((entry, index) => (
+                <div 
+                  key={entry.id || index}
+                  className="text-xs text-white/90 flex items-start gap-2"
+                >
+                  <span className="text-white/60 mt-0.5">•</span>
+                  <span>{entry.interest}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      
+      default:
+        return null;
+    }
+  };
+
+  const renderSidebar = (sidebarSections) => {
     return (
       <div className="px-6 py-8 flex-1">
         {/* Photo & Name Section */}
@@ -206,110 +293,15 @@ function AtlanticBlueTemplate({
           </div>
         </div>
 
-        {/* PROFILE SECTION */}
-        {profileData?.entries?.filter(e => e.visible).length > 0 && (
-          <div className="mb-8 break-inside-avoid">
-            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
-              <Award size={18} className="text-white" />
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                {profileData.heading || 'PROFILE'}
-              </h3>
-            </div>
-            <div className="text-xs space-y-2.5 text-white/95 leading-relaxed">
-              {profileData.entries
-                .filter(entry => entry.visible)
-                .map((entry, index) => (
-                  <div key={entry.id || index} className="text-justify whitespace-pre-line">
-                    {renderHTML(entry.text)}
-                  </div>
-                ))}
-            </div>
-          </div>
-        )}
-
-        {/* LANGUAGES SECTION */}
-        {languagesData?.entries?.filter(e => e.visible).length > 0 && (
-          <div className="mb-8 break-inside-avoid">
-            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
-              <Globe size={18} className="text-white" />
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                {languagesData.heading || 'LANGUAGES'}
-              </h3>
-            </div>
-            <div className="space-y-4">
-              {languagesData.entries
-                .filter(entry => entry.visible)
-                .map((entry, index) => (
-                  <div key={entry.id || index} className="break-inside-avoid">
-                    <div className="text-xs font-semibold mb-2 text-white">{entry.language}</div>
-                    {entry.language_level && (
-                      <div className="flex gap-1.5">
-                        {getLanguageLevelDots(entry.language_level)}
-                      </div>
-                    )}
-                  </div>
-                ))}
-            </div>
-          </div>
-        )}
-
-        {/* CERTIFICATES SECTION */}
-        {certificatesData?.entries?.filter(e => e.visible).length > 0 && (
-          <div className="mb-8 break-inside-avoid">
-            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
-              <Award size={18} className="text-white" />
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                {certificatesData.heading || 'AWARDS'}
-              </h3>
-            </div>
-            <div className="space-y-3.5 text-xs text-white/95">
-              {certificatesData.entries
-                .filter(entry => entry.visible)
-                .map((entry, index) => (
-                  <div key={entry.id || index} className="break-inside-avoid">
-                    <div className="font-semibold text-white mb-1 text-xs leading-snug">{entry.certificate}</div>
-                    {entry.additional_info && (
-                      <div className="text-[11px] text-white/80 leading-relaxed whitespace-pre-line">
-                        {renderHTML(entry.additional_info)}
-                      </div>
-                    )}
-                  </div>
-                ))}
-            </div>
-          </div>
-        )}
-
-        {/* INTERESTS SECTION */}
-        {interestsData?.entries?.filter(e => e.visible).length > 0 && (
-          <div className="break-inside-avoid">
-            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
-              <Heart size={18} className="text-white" />
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                {interestsData.heading || 'INTERESTS'}
-              </h3>
-            </div>
-            <div className="space-y-2.5">
-              {interestsData.entries
-                .filter(entry => entry.visible)
-                .map((entry, index) => (
-                  <div 
-                    key={entry.id || index}
-                    className="text-xs text-white/90 flex items-start gap-2"
-                  >
-                    <span className="text-white/60 mt-0.5">•</span>
-                    <span>{entry.interest}</span>
-                  </div>
-                ))}
-            </div>
-          </div>
-        )}
+        {/* Dynamic sidebar sections */}
+        {sidebarSections.map(section => renderSidebarSection(section))}
       </div>
     );
   };
 
-  const renderSection = (section) => {
+  const renderMainColumnSection = (section) => {
     return (
-      <section key={`${section.type}-${section.entries[0]?.id}`} className="mb-4 break-inside-avoid">
+      <section key={section.sectionId || `${section.type}-${section.entries[0]?.id}`} className="mb-4 break-inside-avoid">
         {section.heading && (
           <div className="flex items-center gap-3 mb-4 pb-3 border-b-2 border-gray-300">
             {section.type === 'experience' && <div className="p-2 rounded" style={{ backgroundColor: '#1e3a5f' }}><Briefcase size={18} className="text-white" /></div>}
@@ -491,17 +483,25 @@ function AtlanticBlueTemplate({
         >
           {/* LEFT SIDEBAR */}
           <div className="w-[35%] text-white flex flex-col" style={{ backgroundColor: '#1e3a5f' }}>
-            {page.isFirstPage ? renderSidebar() : <div className="px-6 py-8" />}
+            {page.isFirstPage ? (
+              renderSidebar(page.sidebar)
+            ) : (
+              // Show sidebar sections on continuation pages (without header)
+              page.sidebar && page.sidebar.length > 0 ? (
+                <div className="px-6 py-8 flex-1">
+                  {page.sidebar.map(section => renderSidebarSection(section))}
+                </div>
+              ) : (
+                <div className="px-6 py-8" />
+              )
+            )}
           </div>
 
           {/* RIGHT MAIN CONTENT */}
           <div className="w-[65%] bg-white">
             <div className="p-8 pt-10">
-              {/* Full-width sections */}
-              {page.fullWidth && page.fullWidth.map(section => renderSection(section))}
-              
               {/* Main column sections */}
-              {page.mainColumn && page.mainColumn.map(section => renderSection(section))}
+              {page.mainColumn && page.mainColumn.map(section => renderMainColumnSection(section))}
             </div>
           </div>
         </div>

@@ -584,69 +584,129 @@ const ResumeCard = ({ resume, onClick, onMenuClick }) => {
     }
 
     if (resume.template === 'cobalt-edge') {
-      return (
-        <div className="aspect-[3/4] p-3 flex gap-2 bg-white">
-          <div className="w-[35%] bg-gradient-to-b from-blue-900 to-blue-700 flex flex-col gap-1 p-2 rounded-sm">
-            <div className="w-10 h-10 bg-blue-200 border-2 border-blue-300 mx-auto mb-2"></div>
-            <div className="h-1 bg-blue-300 rounded mb-1"></div>
-            <div className="h-1 bg-blue-200 rounded w-3/4"></div>
-            <div className="h-1 bg-blue-200 rounded w-1/2 mb-2"></div>
-            <div className="h-1 bg-blue-300 rounded mb-1"></div>
-            <div className="space-y-1 mt-2">
-              <div className="h-1 bg-blue-200 rounded"></div>
-              <div className="h-1 bg-blue-200 rounded w-4/5"></div>
-              <div className="h-1 bg-blue-200 rounded w-3/5"></div>
-            </div>
+  return (
+    <div className="aspect-[3/4] bg-white">
+      {/* Blue header at top */}
+      <div className="bg-[#0f4c75] p-3 flex items-start justify-between gap-2">
+        {/* Left: Name and contact */}
+        <div className="flex-1 min-w-0">
+          <div className="h-2 bg-blue-100 rounded w-3/4 mb-1"></div>
+          <div className="h-1 bg-blue-200 rounded w-1/2 mb-2"></div>
+          <div className="space-y-1">
+            <div className="h-1 bg-blue-200 rounded w-full"></div>
+            <div className="h-1 bg-blue-200 rounded w-4/5"></div>
           </div>
-          <div className="w-[65%] p-2 flex flex-col">
-            <div className="h-2 bg-blue-900 rounded w-3/4 mb-1"></div>
-            <div className="h-1 bg-blue-700 rounded w-1/2 mb-3"></div>
-            <div className="h-1 bg-blue-300 rounded w-full mb-2"></div>
-            <div className="space-y-1">
-              <div className="h-1 bg-gray-300 rounded"></div>
-              <div className="h-1 bg-gray-300 rounded w-5/6"></div>
-              <div className="h-1 bg-gray-300 rounded w-4/5"></div>
+        </div>
+        {/* Right: Photo */}
+        <div className="w-8 h-8 bg-blue-100 rounded-full border-2 border-blue-200 flex-shrink-0"></div>
+      </div>
+      
+      {/* White content area */}
+      <div className="p-3 space-y-2">
+        {/* Section heading */}
+        <div className="h-1 bg-[#0f4c75] rounded w-1/3 border-b-2 border-[#0f4c75] pb-1"></div>
+        <div className="space-y-1">
+          <div className="h-1 bg-gray-300 rounded"></div>
+          <div className="h-1 bg-gray-300 rounded w-5/6"></div>
+          <div className="h-1 bg-gray-300 rounded w-4/5"></div>
+        </div>
+        
+        {/* Another section */}
+        <div className="h-1 bg-[#0f4c75] rounded w-2/5 border-b-2 border-[#0f4c75] pb-1 mt-3"></div>
+        <div className="space-y-1">
+          <div className="h-1 bg-gray-300 rounded"></div>
+          <div className="h-1 bg-gray-300 rounded w-4/5"></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+   if (resume.template === 'flower') {
+  return (
+    <div className="aspect-[3/4] p-3 bg-gradient-to-br from-green-50 via-green-100 to-green-200 relative overflow-hidden">
+      {/* Floral background decoration - leaves pattern */}
+      <div className="absolute -top-8 -right-8 w-32 h-32 opacity-30 rotate-12">
+        <div className="absolute top-0 right-0 w-20 h-4 bg-green-600 rounded-full transform skew-y-12"></div>
+        <div className="absolute top-4 right-2 w-16 h-3 bg-green-700 rounded-full transform -skew-y-6"></div>
+        <div className="absolute top-8 right-4 w-18 h-4 bg-green-600 rounded-full transform skew-y-12"></div>
+      </div>
+      <div className="absolute -bottom-6 -left-6 w-28 h-28 opacity-25 -rotate-45">
+        <div className="absolute bottom-0 left-0 w-16 h-3 bg-green-600 rounded-full transform skew-y-12"></div>
+        <div className="absolute bottom-4 left-2 w-14 h-4 bg-green-700 rounded-full transform -skew-y-6"></div>
+      </div>
+      <div className="absolute top-1/2 -right-4 w-20 h-20 opacity-20 rotate-90">
+        <div className="absolute top-0 right-0 w-12 h-3 bg-green-600 rounded-full transform skew-y-12"></div>
+      </div>
+      
+      {/* Content box */}
+      <div className="h-full bg-white p-3 relative z-10 shadow-md">
+        {/* Header with photo */}
+        <div className="flex items-start gap-2 mb-2">
+          <div className="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0"></div>
+          <div className="flex-1">
+            <div className="h-2 bg-green-600 rounded w-full mb-1"></div>
+            <div className="h-1 bg-gray-400 rounded w-3/4 mb-1"></div>
+            <div className="grid grid-cols-2 gap-x-1 gap-y-0.5">
+              <div className="h-0.5 bg-gray-300 rounded"></div>
+              <div className="h-0.5 bg-gray-300 rounded"></div>
+              <div className="h-0.5 bg-gray-300 rounded"></div>
+              <div className="h-0.5 bg-gray-300 rounded"></div>
             </div>
           </div>
         </div>
-      );
-    }
-
-    if (resume.template === 'flower') {
-      return (
-        <div className="aspect-[3/4] p-3 flex gap-2 bg-white rounded-lg overflow-hidden">
-          <div className="w-[35%] bg-gradient-to-b from-green-600 to-green-800 flex flex-col gap-1 p-2 rounded-sm relative">
-            <div className="absolute top-2 right-2 w-3 h-3 bg-pink-300 rounded-full opacity-40"></div>
-            <div className="absolute bottom-4 left-2 w-2 h-2 bg-pink-300 rounded-full opacity-40"></div>
-            <div className="absolute top-1/2 left-1 w-2 h-2 bg-pink-200 rounded-full opacity-30"></div>
-            
-            <div className="w-10 h-10 bg-pink-200 rounded-full border-2 border-pink-300 mx-auto mb-2 flex items-center justify-center z-10 relative">
-              <span className="text-lg">🌸</span>
+        
+        {/* Section with centered icon and title */}
+        <div className="mb-2">
+          <div className="flex items-center justify-center gap-1 mb-1 pb-1 border-b-2 border-green-600">
+            <div className="w-2 h-2 bg-green-600 rounded-sm flex items-center justify-center">
+              <div className="w-1 h-1 bg-white rounded-full"></div>
             </div>
-            <div className="h-1 bg-pink-300 rounded mb-1 z-10 relative"></div>
-            <div className="h-1 bg-green-200 rounded w-3/4 z-10 relative"></div>
-            <div className="h-1 bg-green-200 rounded w-1/2 mb-2 z-10 relative"></div>
-            <div className="h-1 bg-pink-300 rounded mb-1 z-10 relative"></div>
-            <div className="space-y-1 mt-2 z-10 relative">
-              <div className="h-1 bg-green-200 rounded"></div>
-              <div className="h-1 bg-green-200 rounded w-4/5"></div>
-              <div className="h-1 bg-green-200 rounded w-3/5"></div>
-            </div>
+            <div className="h-1 bg-green-600 rounded w-1/4"></div>
           </div>
-          <div className="w-[65%] p-2 flex flex-col">
-            <div className="h-2 bg-green-800 rounded w-3/4 mb-1"></div>
-            <div className="h-1 bg-green-600 rounded w-1/2 mb-3"></div>
-            <div className="h-1 bg-green-300 rounded w-full mb-2"></div>
-            <div className="space-y-1">
-              <div className="h-1 bg-gray-300 rounded"></div>
-              <div className="h-1 bg-gray-300 rounded w-5/6"></div>
-              <div className="h-1 bg-gray-300 rounded w-4/5"></div>
-            </div>
+          <div className="space-y-0.5">
+            <div className="h-0.5 bg-gray-300 rounded"></div>
+            <div className="h-0.5 bg-gray-300 rounded w-5/6"></div>
           </div>
         </div>
-      );
-    }
-
+        
+        {/* Another section */}
+        <div className="mb-2">
+          <div className="flex items-center justify-center gap-1 mb-1 pb-1 border-b-2 border-green-600">
+            <div className="w-2 h-2 bg-green-600 rounded-sm">
+              <div className="w-1 h-1 bg-white rounded-full m-auto mt-0.5"></div>
+            </div>
+            <div className="h-1 bg-green-600 rounded w-2/5"></div>
+          </div>
+          <div className="space-y-0.5">
+            <div className="h-0.5 bg-gray-300 rounded"></div>
+            <div className="h-0.5 bg-gray-300 rounded w-4/5"></div>
+          </div>
+        </div>
+        
+        {/* Bottom two columns (Skills & Languages) */}
+        <div className="grid grid-cols-2 gap-2 mt-2">
+          <div className="space-y-1">
+            <div className="flex items-center justify-center gap-1 mb-1 pb-0.5 border-b-2 border-green-600">
+              <div className="w-2 h-2 bg-green-600 rounded-sm"></div>
+              <div className="h-0.5 bg-green-600 rounded w-2/3"></div>
+            </div>
+            <div className="h-0.5 bg-gray-300 rounded"></div>
+            <div className="h-0.5 bg-gray-300 rounded w-3/4"></div>
+          </div>
+          <div className="space-y-1">
+            <div className="flex items-center justify-center gap-1 mb-1 pb-0.5 border-b-2 border-green-600">
+              <div className="w-2 h-2 bg-green-600 rounded-sm"></div>
+              <div className="h-0.5 bg-green-600 rounded w-2/3"></div>
+            </div>
+            <div className="h-0.5 bg-gray-300 rounded"></div>
+            <div className="h-0.5 bg-gray-300 rounded w-3/4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
     // Default preview for other templates
     return (
       <div className="aspect-[3/4] p-6 flex flex-col gap-2" style={{ backgroundColor: getTemplateColor(resume.template) }}>

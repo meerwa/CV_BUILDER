@@ -1,4 +1,4 @@
-// src/components/templates/CobaltEdgeTemplate.js
+// src/components/templates/CobaltEdgeTemplate.js - FIXED VERSION
 import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart } from 'lucide-react';
 import { 
@@ -6,7 +6,7 @@ import {
   prepareSections, 
   paginateSections,
   formatDate 
-} from '../../utils/pagination';
+} from '../../utils/paginationcobaltedge';
 
 function CobaltEdgeTemplate({
   personalData,
@@ -22,7 +22,6 @@ function CobaltEdgeTemplate({
 }) {
   
   const [pages, setPages] = useState([]);
-  const template = 'cobalt-edge';
 
   useEffect(() => {
     try {
@@ -50,7 +49,7 @@ function CobaltEdgeTemplate({
         return;
       }
       
-      const paginatedPages = paginateSections(sections, template);
+      const paginatedPages = paginateSections(sections);
       
       if (paginatedPages.length === 0) {
         setPages([{
@@ -88,16 +87,16 @@ function CobaltEdgeTemplate({
 
   const getFieldIcon = (field) => {
     const iconMap = {
-      email: <Mail size={14} className="text-white" />,
-      phone: <Phone size={14} className="text-white" />,
-      location: <MapPin size={14} className="text-white" />,
-      linkedin: <Linkedin size={14} className="text-white" />,
-      website: <Globe size={14} className="text-white" />,
-      github: <Github size={14} className="text-white" />,
-      nationality: <Flag size={14} className="text-white" />,
-      dateOfBirth: <Calendar size={14} className="text-white" />,
-      drivingLicense: <Car size={14} className="text-white" />,
-      disability: <Heart size={14} className="text-white" />
+      email: <Mail size={14} className="text-white" strokeWidth={2.5} />,
+      phone: <Phone size={14} className="text-white" strokeWidth={2.5} />,
+      location: <MapPin size={14} className="text-white" strokeWidth={2.5} />,
+      linkedin: <Linkedin size={14} className="text-white" strokeWidth={2.5} />,
+      website: <Globe size={14} className="text-white" strokeWidth={2.5} />,
+      github: <Github size={14} className="text-white" strokeWidth={2.5} />,
+      nationality: <Flag size={14} className="text-white" strokeWidth={2.5} />,
+      dateOfBirth: <Calendar size={14} className="text-white" strokeWidth={2.5} />,
+      drivingLicense: <Car size={14} className="text-white" strokeWidth={2.5} />,
+      disability: <Heart size={14} className="text-white" strokeWidth={2.5} />
     };
     return iconMap[field];
   };
@@ -178,9 +177,12 @@ function CobaltEdgeTemplate({
     );
   };
 
-  const renderSection = (section) => {
+  const renderSection = (section, pageIndex, sectionIndex) => {
+    // Use sectionId if available for unique keys
+    const sectionKey = section.sectionId || `${section.type}-p${pageIndex}-s${sectionIndex}`;
+    
     return (
-      <section key={`${section.type}-${section.entries[0]?.id}`} className="mb-6 break-inside-avoid">
+      <section key={sectionKey} className="mb-6 break-inside-avoid">
         {section.heading && (
           <h2 className="text-base font-bold text-[#0f4c75] mb-3 pb-2 border-b-2 border-[#0f4c75]">
             {section.heading}
@@ -312,9 +314,10 @@ function CobaltEdgeTemplate({
       
       case 'interests':
         return (
-          <span key={entry.id} className="inline-block text-sm text-gray-700 mr-3">
-            {entry.interest}
-          </span>
+          <div key={entry.id} className="text-sm text-gray-700 break-inside-avoid flex items-start gap-2">
+            <span className="text-gray-500">•</span>
+            <span>{entry.interest}</span>
+          </div>
         );
       
       default:
@@ -394,9 +397,15 @@ function CobaltEdgeTemplate({
           {page.isFirstPage && renderHeader()}
           
           <div className="px-12 py-8">
-            {page.fullWidth && page.fullWidth.map(section => renderSection(section))}
-            {page.mainColumn && page.mainColumn.map(section => renderSection(section))}
-            {page.sidebar && page.sidebar.map(section => renderSection(section))}
+            {page.fullWidth && page.fullWidth.map((section, sectionIndex) => 
+              renderSection(section, pageIndex, sectionIndex)
+            )}
+            {page.mainColumn && page.mainColumn.map((section, sectionIndex) => 
+              renderSection(section, pageIndex, sectionIndex)
+            )}
+            {page.sidebar && page.sidebar.map((section, sectionIndex) => 
+              renderSection(section, pageIndex, sectionIndex)
+            )}
           </div>
         </div>
       ))}

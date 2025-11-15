@@ -1,4 +1,4 @@
-// src/components/templates/PowderBlushTemplate.js - COMPLETE FILE WITH OVERFLOW FIX
+// src/components/templates/PowderBlushTemplate.js - CORRECTED VERSION
 import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart } from 'lucide-react';
 import { 
@@ -6,7 +6,7 @@ import {
   prepareSections, 
   paginateSections,
   formatDate 
-} from '../../utils/pagination';
+} from '../../utils/paginationpowderblush';
 
 function PowderBlushTemplate({
   personalData,
@@ -22,7 +22,6 @@ function PowderBlushTemplate({
 }) {
   
   const [pages, setPages] = useState([]);
-  const template = 'powder-blush';
 
   useEffect(() => {
     const cvData = {
@@ -38,7 +37,7 @@ function PowderBlushTemplate({
     };
     
     const sections = prepareSections(cvData);
-    const paginatedPages = paginateSections(sections, template);
+    const paginatedPages = paginateSections(sections); // Removed template parameter
     console.log('📄 Paginated pages:', paginatedPages);
     setPages(paginatedPages);
   }, [
@@ -356,7 +355,7 @@ function PowderBlushTemplate({
               </div>
             )}
 
-            {(page.mainColumn?.length > 0 || page.sidebar?.length > 0 || page.sidebarRight?.length > 0) && (
+            {(page.mainColumn?.length > 0 || page.sidebar?.length > 0) && (
               <div className="grid grid-cols-[1.8fr_1fr] gap-8 flex-1 overflow-hidden">
                 <div className="space-y-3 min-w-0 overflow-hidden">
                   {page.mainColumn && page.mainColumn.map(section => renderSection(section))}
@@ -364,21 +363,6 @@ function PowderBlushTemplate({
 
                 <div className="space-y-3 min-w-0 overflow-hidden">
                   {page.sidebar && page.sidebar.map(section => {
-                    if (section.type === 'interests') {
-                      return (
-                        <section key={`${section.type}-${section.entries[0]?.id}`} className="mb-3">
-                          <h3 className="text-base font-bold text-gray-900 mb-1.5 pb-2 border-b-2 border-[#e8b4bc] uppercase tracking-wide">
-                            {section.heading}
-                          </h3>
-                          <div className="flex flex-wrap gap-2">
-                            {section.entries.map(entry => renderEntry(section.type, entry))}
-                          </div>
-                        </section>
-                      );
-                    }
-                    return renderSection(section);
-                  })}
-                  {page.sidebarRight && page.sidebarRight.map(section => {
                     if (section.type === 'interests') {
                       return (
                         <section key={`${section.type}-${section.entries[0]?.id}`} className="mb-3">

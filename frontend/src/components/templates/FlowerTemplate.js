@@ -1,12 +1,13 @@
-// src/components/templates/FlowerTemplate.js
+// src/components/templates/FlowerTemplate.js - UPDATED VERSION
 import React, { useState, useEffect } from 'react';
-import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart } from 'lucide-react';
+import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart, User, Briefcase, GraduationCap, FolderOpen, Wrench, Languages, Award, Heart as HeartIcon } from 'lucide-react';
 import { 
   A4_DIMENSIONS, 
   prepareSections, 
   paginateSections,
   formatDate 
-} from '../../utils/pagination';
+} from '../../utils/paginationflower';
+import leavesBackground from './leaves.jpg';
 
 function FlowerTemplate({
   personalData,
@@ -22,7 +23,6 @@ function FlowerTemplate({
 }) {
   
   const [pages, setPages] = useState([]);
-  const template = 'flower';
 
   useEffect(() => {
     try {
@@ -43,20 +43,20 @@ function FlowerTemplate({
       if (sections.length === 0) {
         setPages([{
           fullWidth: [],
-          mainColumn: [],
-          sidebar: [],
+          sidebarLeft: [],
+          sidebarRight: [],
           isFirstPage: true
         }]);
         return;
       }
       
-      const paginatedPages = paginateSections(sections, template);
+      const paginatedPages = paginateSections(sections);
       
       if (paginatedPages.length === 0) {
         setPages([{
           fullWidth: [],
-          mainColumn: [],
-          sidebar: [],
+          sidebarLeft: [],
+          sidebarRight: [],
           isFirstPage: true
         }]);
       } else {
@@ -66,8 +66,8 @@ function FlowerTemplate({
       console.error('❌ Flower - Error:', error);
       setPages([{
         fullWidth: [],
-        mainColumn: [],
-        sidebar: [],
+        sidebarLeft: [],
+        sidebarRight: [],
         isFirstPage: true
       }]);
     }
@@ -88,16 +88,16 @@ function FlowerTemplate({
 
   const getFieldIcon = (field) => {
     const iconMap = {
-      email: <Mail size={12} className="text-gray-500" />,
-      phone: <Phone size={12} className="text-gray-500" />,
-      location: <MapPin size={12} className="text-gray-500" />,
-      linkedin: <Linkedin size={12} className="text-gray-500" />,
-      website: <Globe size={12} className="text-gray-500" />,
-      github: <Github size={12} className="text-gray-500" />,
-      nationality: <Flag size={12} className="text-gray-500" />,
-      dateOfBirth: <Calendar size={12} className="text-gray-500" />,
-      drivingLicense: <Car size={12} className="text-gray-500" />,
-      disability: <Heart size={12} className="text-gray-500" />
+      email: <Mail size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
+      phone: <Phone size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
+      location: <MapPin size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
+      linkedin: <Linkedin size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
+      website: <Globe size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
+      github: <Github size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
+      nationality: <Flag size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
+      dateOfBirth: <Calendar size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
+      drivingLicense: <Car size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
+      disability: <Heart size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />
     };
     return iconMap[field];
   };
@@ -129,38 +129,38 @@ function FlowerTemplate({
 
   const renderHeader = () => {
     return (
-      <div className="flex items-start gap-6 mb-6 pb-6 border-b-2 border-gray-300 break-inside-avoid">
+      <div className="flex items-start gap-5 mb-2.5 break-inside-avoid">
         {/* Photo */}
         {personalData?.photo ? (
           <img 
             src={personalData.photo} 
             alt={personalData.fullName}
-            className="w-28 h-28 rounded-full object-cover flex-shrink-0"
+            className="w-24 h-24 rounded-full object-cover flex-shrink-0"
           />
         ) : (
-          <div className="w-28 h-28 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
+          <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
             <span className="text-3xl text-gray-400">👤</span>
           </div>
         )}
         
         {/* Name and contact */}
-        <div className="flex-1 pt-2">
-          <h1 className="text-3xl font-bold text-gray-900 mb-1">
+        <div className="flex-1 pt-1">
+          <h1 className="text-2xl font-bold text-[#5a7c5e] mb-0.5">
             {personalData?.fullName || 'Your Name'}
           </h1>
-          <p className="text-base italic text-gray-600 mb-4">
+          <p className="text-sm italic text-gray-600 mb-2">
             {personalData?.professionalTitle || 'Professional Title'}
           </p>
           
           {/* Contact info - grid */}
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-gray-700">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-0.5 text-xs text-gray-700">
             {fieldsOrder.map(field => {
               const value = getFieldValue(field);
               const url = getFieldUrl(field);
               if (!value) return null;
               
               return (
-                <div key={field} className="flex items-center gap-2 min-w-0">
+                <div key={field} className="flex items-center gap-1.5 min-w-0">
                   {getFieldIcon(field)}
                   {url ? (
                     <a href={url} className="hover:underline truncate">
@@ -179,31 +179,31 @@ function FlowerTemplate({
   };
 
   const getSectionIcon = (type) => {
-    const icons = {
-      profile: '📋',
-      experience: '💼',
-      education: '🎓',
-      languages: '🌐',
-      skills: '⚙️',
-      certificates: '🏆',
-      projects: '📁',
-      interests: '❤️'
+    const iconMap = {
+      profile: <User size={16} className="text-[#5a7c5e]" />,
+      experience: <Briefcase size={16} className="text-[#5a7c5e]" />,
+      education: <GraduationCap size={16} className="text-[#5a7c5e]" />,
+      languages: <Languages size={16} className="text-[#5a7c5e]" />,
+      skills: <Wrench size={16} className="text-[#5a7c5e]" />,
+      certificates: <Award size={16} className="text-[#5a7c5e]" />,
+      projects: <FolderOpen size={16} className="text-[#5a7c5e]" />,
+      interests: <HeartIcon size={16} className="text-[#5a7c5e]" />
     };
-    return icons[type] || '📋';
+    return iconMap[type] || <User size={16} className="text-[#5a7c5e]" />;
   };
 
-  const renderSection = (section) => {
+  const renderSection = (section, pageIndex, sectionIndex) => {
+    const sectionKey = section.sectionId || `${section.type}-p${pageIndex}-s${sectionIndex}`;
+    
     return (
-      <section key={`${section.type}-${section.entries[0]?.id}`} className="mb-6 break-inside-avoid">
+      <section key={sectionKey} className="mb-2.5 break-inside-avoid">
         {section.heading && (
-          <div className="flex items-center gap-3 mb-4 pb-2 border-b border-[#5a7c5e]">
-            <div className="w-6 h-6 bg-[#5a7c5e] rounded flex items-center justify-center flex-shrink-0">
-              <span className="text-white text-xs">{getSectionIcon(section.type)}</span>
-            </div>
-            <h2 className="text-base font-bold text-[#5a7c5e]">{section.heading}</h2>
+          <div className="flex items-center gap-2 mb-1.5 pb-1 border-b-2 border-[#5a7c5e]">
+            {getSectionIcon(section.type)}
+            <h2 className="text-sm font-bold text-[#5a7c5e] uppercase tracking-wide">{section.heading}</h2>
           </div>
         )}
-        <div className="space-y-4">
+        <div className="space-y-2">
           {section.entries.map((entry) => renderEntry(section.type, entry))}
         </div>
       </section>
@@ -221,21 +221,23 @@ function FlowerTemplate({
       
       case 'experience':
         return (
-          <div key={entry.id} className="break-inside-avoid">
-            <div className="flex justify-between items-baseline mb-1">
-              <h3 className="text-sm font-bold text-gray-900">
+          <div key={entry.id} className="break-inside-avoid mb-2">
+            <div className="flex justify-between items-start mb-0.5">
+              <h3 className="text-sm font-bold text-gray-900 flex-1">
                 {entry.job_title || entry.jobTitle}
               </h3>
-              <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
-                {entry.start_date && new Date(entry.start_date || entry.startDate).getFullYear()} – {entry.is_current || entry.isCurrent ? 'present' : entry.end_date && new Date(entry.end_date || entry.endDate).getFullYear()}
-              </span>
+              <div className="text-right ml-4">
+                <span className="text-xs text-gray-600 whitespace-nowrap block">
+                  {formatDate(entry.start_date || entry.startDate)} – {entry.is_current || entry.isCurrent ? 'Present' : formatDate(entry.end_date || entry.endDate)}
+                </span>
+                {entry.location && (
+                  <span className="text-xs text-gray-500 whitespace-nowrap block">{entry.location}</span>
+                )}
+              </div>
             </div>
-            <p className="text-xs italic text-gray-600 mb-1">{entry.employer}</p>
-            {entry.location && (
-              <p className="text-xs text-gray-500 mb-2">{entry.location}</p>
-            )}
+            <p className="text-xs italic text-gray-600 mb-0.5">{entry.employer}</p>
             {entry.description && (
-              <div className="text-xs text-gray-700 leading-relaxed">
+              <div className="text-xs text-gray-700 leading-snug text-justify">
                 {renderHTML(entry.description)}
               </div>
             )}
@@ -244,11 +246,11 @@ function FlowerTemplate({
       
       case 'education':
         return (
-          <div key={entry.id} className="break-inside-avoid">
-            <div className="flex justify-between items-baseline mb-1">
+          <div key={entry.id} className="break-inside-avoid mb-2">
+            <div className="flex justify-between items-start mb-0.5">
               <h3 className="text-sm font-bold text-gray-900">{entry.degree}</h3>
               <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
-                {entry.start_date && new Date(entry.start_date || entry.startDate).getFullYear()} – {entry.end_date && new Date(entry.end_date || entry.endDate).getFullYear()}
+                {formatDate(entry.start_date || entry.startDate)} – {entry.is_current ? 'Present' : formatDate(entry.end_date || entry.endDate)}
               </span>
             </div>
             <p className="text-xs italic text-gray-600">{entry.school}</p>
@@ -256,7 +258,7 @@ function FlowerTemplate({
               <p className="text-xs text-gray-500">{entry.location}</p>
             )}
             {entry.description && (
-              <div className="text-xs text-gray-700 leading-relaxed mt-1">
+              <div className="text-xs text-gray-700 leading-snug mt-0.5 text-justify">
                 {renderHTML(entry.description)}
               </div>
             )}
@@ -265,22 +267,22 @@ function FlowerTemplate({
       
       case 'projects':
         return (
-          <div key={entry.id} className="break-inside-avoid">
-            <div className="flex justify-between items-baseline mb-1">
+          <div key={entry.id} className="break-inside-avoid mb-2">
+            <div className="flex justify-between items-baseline mb-0.5">
               <h3 className="text-sm font-bold text-gray-900">
                 {entry.project_title || entry.projectTitle}
               </h3>
               {(entry.start_date || entry.startDate) && (
                 <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
-                  {entry.start_date && new Date(entry.start_date || entry.startDate).getFullYear()} – {entry.is_ongoing || entry.isOngoing ? 'present' : entry.end_date && new Date(entry.end_date || entry.endDate).getFullYear()}
+                  {formatDate(entry.start_date || entry.startDate)} – {entry.is_ongoing || entry.isOngoing ? 'Present' : formatDate(entry.end_date || entry.endDate)}
                 </span>
               )}
             </div>
             {entry.subtitle && (
-              <p className="text-xs text-gray-600 italic mb-1">{entry.subtitle}</p>
+              <p className="text-xs text-gray-600 italic mb-0.5">{entry.subtitle}</p>
             )}
             {entry.description && (
-              <div className="text-xs text-gray-700 leading-relaxed">
+              <div className="text-xs text-gray-700 leading-snug">
                 {renderHTML(entry.description)}
               </div>
             )}
@@ -289,23 +291,22 @@ function FlowerTemplate({
       
       case 'languages':
         return (
-          <div key={entry.id} className="break-inside-avoid">
-            <div className="flex items-start justify-between gap-2">
+          <div key={entry.id} className="break-inside-avoid mb-1.5">
+            <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-gray-900">{entry.language}</span>
-              {entry.language_level && (
-                <span className="text-xs text-gray-500">
-                  ({entry.language_level.charAt(0).toUpperCase() + entry.language_level.slice(1)})
-                </span>
-              )}
+              <span className="text-gray-400">•</span>
+              <span className="text-xs text-gray-600">
+                {entry.language_level_display || entry.languageLevel || 'Not specified'}
+              </span>
             </div>
           </div>
         );
       
       case 'skills':
         return (
-          <div key={entry.id} className="break-inside-avoid">
+          <div key={entry.id} className="break-inside-avoid mb-1.5">
             <div className="flex items-start gap-2">
-              <span className="text-gray-500">•</span>
+              <span className="text-gray-500 text-sm">•</span>
               <div className="flex-1">
                 <span className="text-sm text-gray-700">{entry.skill}</span>
                 {entry.information && (
@@ -318,8 +319,8 @@ function FlowerTemplate({
       
       case 'certificates':
         return (
-          <div key={entry.id} className="text-sm text-gray-700 break-inside-avoid flex items-start gap-2">
-            <span>•</span>
+          <div key={entry.id} className="text-sm text-gray-700 break-inside-avoid flex items-start gap-2 mb-1.5">
+            <span className="text-gray-500">•</span>
             <div>
               <span className="font-medium">{entry.certificate}</span>
               {entry.additional_info && (
@@ -333,9 +334,10 @@ function FlowerTemplate({
       
       case 'interests':
         return (
-          <span key={entry.id} className="inline-block text-sm text-gray-700 mr-3">
-            {entry.interest}
-          </span>
+          <div key={entry.id} className="text-sm text-gray-700 break-inside-avoid flex items-start gap-2 mb-1.5">
+            <span className="text-gray-500">•</span>
+            <span>{entry.interest}</span>
+          </div>
         );
       
       default:
@@ -355,27 +357,23 @@ function FlowerTemplate({
   return (
     <div className="space-y-8">
       <style>{`
-        .flower-template {
+        .flower-page-wrapper {
           position: relative;
+          width: ${A4_DIMENSIONS.WIDTH_PX}px;
+          height: ${A4_DIMENSIONS.HEIGHT_PX}px;
+          max-width: 21cm;
+          background-image: url(${leavesBackground});
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          padding: 40px;
         }
         
-        .flower-template::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg opacity='0.15'%3E%3Cpath d='M20 40 Q30 20 40 40' fill='%2391b894' stroke='%2391b894' stroke-width='1'/%3E%3Cpath d='M40 40 Q50 60 60 40' fill='%2391b894' stroke='%2391b894' stroke-width='1'/%3E%3Cellipse cx='30' cy='45' rx='8' ry='12' fill='%23a8c9ab' transform='rotate(-30 30 45)'/%3E%3Cellipse cx='50' cy='45' rx='8' ry='12' fill='%23a8c9ab' transform='rotate(30 50 45)'/%3E%3Cpath d='M160 30 Q170 15 180 30' fill='%2391b894' stroke='%2391b894' stroke-width='1'/%3E%3Cellipse cx='170' cy='28' rx='6' ry='10' fill='%23a8c9ab' transform='rotate(-20 170 28)'/%3E%3Cpath d='M10 170 Q20 155 30 170' fill='%2391b894' stroke='%2391b894' stroke-width='1'/%3E%3Cellipse cx='20' cy='168' rx='7' ry='11' fill='%23a8c9ab' transform='rotate(15 20 168)'/%3E%3Cpath d='M150 160 Q160 145 170 160' fill='%2391b894' stroke='%2391b894' stroke-width='1'/%3E%3Cellipse cx='160' cy='158' rx='6' ry='10' fill='%23a8c9ab'/%3E%3Ccircle cx='180' cy='100' r='4' fill='%23b8d4bb'/%3E%3Ccircle cx='25' cy='100' r='3' fill='%23b8d4bb'/%3E%3C/g%3E%3C/svg%3E");
-          background-repeat: repeat;
-          background-size: 200px 200px;
-          pointer-events: none;
-          z-index: 0;
-        }
-        
-        .flower-template > div {
-          position: relative;
-          z-index: 1;
+        .flower-content-wrapper {
+          width: 100%;
+          height: 100%;
+          background-color: white;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
         
         .flower-template .rendered-html-content ul {
@@ -428,43 +426,36 @@ function FlowerTemplate({
       {pages.map((page, pageIndex) => (
         <div
           key={pageIndex}
-          className="cv-page flower-template w-full bg-white"
-          style={{ 
-            height: `${A4_DIMENSIONS.HEIGHT_PX}px`,
-            width: `${A4_DIMENSIONS.WIDTH_PX}px`,
-            maxWidth: '21cm'
-          }}
+          className="flower-page-wrapper"
         >
-          <div className="p-12">
-            {page.isFirstPage && renderHeader()}
-            
-            <div>
-              {/* Full width sections */}
-              {page.fullWidth && page.fullWidth.map(section => renderSection(section))}
-              
-              {/* Main column sections */}
-              {page.mainColumn && page.mainColumn.map(section => renderSection(section))}
-              
-              {/* Two column layout for Languages/Skills if they're in sidebar */}
-              {page.sidebar && page.sidebar.length > 0 && (
-                <div className="grid grid-cols-2 gap-12 border-t border-gray-300 pt-6 mt-6">
-                  <div>
-                    {page.sidebar
-                      .filter(s => s.type === 'languages')
-                      .map(section => renderSection(section))}
-                  </div>
-                  <div>
-                    {page.sidebar
-                      .filter(s => s.type === 'skills')
-                      .map(section => renderSection(section))}
-                  </div>
+          <div className="flower-content-wrapper">
+            <div className="cv-page flower-template w-full h-full bg-white">
+              <div className="p-12">
+                {page.isFirstPage && renderHeader()}
+                
+                <div>
+                  {/* Full width sections */}
+                  {page.fullWidth && page.fullWidth.map((section, sectionIndex) => 
+                    renderSection(section, pageIndex, `fw-${sectionIndex}`)
+                  )}
+                  
+                  {/* Two column layout for Languages (left) and Interests (right) */}
+                  {(page.sidebarLeft?.length > 0 || page.sidebarRight?.length > 0) && (
+                    <div className="grid grid-cols-2 gap-6 mt-2.5">
+                      <div>
+                        {page.sidebarLeft && page.sidebarLeft.map((section, sectionIndex) => 
+                          renderSection(section, pageIndex, `sl-${sectionIndex}`)
+                        )}
+                      </div>
+                      <div>
+                        {page.sidebarRight && page.sidebarRight.map((section, sectionIndex) => 
+                          renderSection(section, pageIndex, `sr-${sectionIndex}`)
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-              
-              {/* Other sidebar sections that aren't Languages or Skills */}
-              {page.sidebar && page.sidebar
-                .filter(s => s.type !== 'languages' && s.type !== 'skills')
-                .map(section => renderSection(section))}
+              </div>
             </div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-// src/components/templates/ClassicTemplate.js - COMPLETE FIXED VERSION
+// src/components/templates/ClassicTemplate.js - Updated with paginationClassic
 import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart } from 'lucide-react';
 import { 
@@ -6,7 +6,7 @@ import {
   prepareSections, 
   paginateSections,
   formatDate 
-} from '../../utils/pagination';
+} from '../../utils/paginationclassic';
 
 function ClassicTemplate({
   personalData,
@@ -22,7 +22,6 @@ function ClassicTemplate({
 }) {
   
   const [pages, setPages] = useState([]);
-  const template = 'classic';
 
   useEffect(() => {
     try {
@@ -43,8 +42,6 @@ function ClassicTemplate({
       if (sections.length === 0) {
         setPages([{
           fullWidth: [],
-          mainColumn: [],
-          sidebar: [],
           sidebarLeft: [],
           sidebarRight: [],
           isFirstPage: true
@@ -52,13 +49,11 @@ function ClassicTemplate({
         return;
       }
       
-      const paginatedPages = paginateSections(sections, template);
+      const paginatedPages = paginateSections(sections);
       
       if (paginatedPages.length === 0) {
         setPages([{
           fullWidth: [],
-          mainColumn: [],
-          sidebar: [],
           sidebarLeft: [],
           sidebarRight: [],
           isFirstPage: true
@@ -70,8 +65,6 @@ function ClassicTemplate({
       console.error('❌ Classic - Error:', error);
       setPages([{
         fullWidth: [],
-        mainColumn: [],
-        sidebar: [],
         sidebarLeft: [],
         sidebarRight: [],
         isFirstPage: true
@@ -185,7 +178,7 @@ function ClassicTemplate({
 
   const renderSection = (section) => {
     return (
-      <section key={`${section.type}-${section.entries[0]?.id}`} className="mb-8 break-inside-avoid">
+      <section key={section.sectionId || `${section.type}-${section.entries[0]?.id}`} className="mb-8 break-inside-avoid">
         {section.heading && (
           <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3 pb-2 border-b-2 border-gray-900">
             {section.heading}
@@ -431,7 +424,7 @@ function ClassicTemplate({
                       // Special rendering for interests in classic template
                       if (section.type === 'interests') {
                         return (
-                          <section key={`${section.type}-${section.entries[0]?.id}`} className="mb-8 break-inside-avoid">
+                          <section key={section.sectionId || `${section.type}-${section.entries[0]?.id}`} className="mb-8 break-inside-avoid">
                             {section.heading && (
                               <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3 pb-2 border-b-2 border-gray-900">
                                 {section.heading}

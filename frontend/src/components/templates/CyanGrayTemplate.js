@@ -1,4 +1,4 @@
-// src/components/templates/CyanGrayTemplate.js - COMPLETE FIXED FILE
+// src/components/templates/CyanGrayTemplate.js - UPDATED VERSION
 import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart } from 'lucide-react';
 import { 
@@ -6,7 +6,7 @@ import {
   prepareSections, 
   paginateSections,
   formatDate 
-} from '../../utils/pagination';
+} from '../../utils/paginationcyangray';
 
 function CyanGrayTemplate({
   personalData,
@@ -22,7 +22,6 @@ function CyanGrayTemplate({
 }) {
   
   const [pages, setPages] = useState([]);
-  const template = 'cyan-gray';
 
   useEffect(() => {
     try {
@@ -43,20 +42,20 @@ function CyanGrayTemplate({
       if (sections.length === 0) {
         setPages([{
           fullWidth: [],
-          mainColumn: [],
-          sidebar: [],
+          sidebarLeft: [],
+          sidebarRight: [],
           isFirstPage: true
         }]);
         return;
       }
       
-      const paginatedPages = paginateSections(sections, template);
+      const paginatedPages = paginateSections(sections);
       
       if (paginatedPages.length === 0) {
         setPages([{
           fullWidth: [],
-          mainColumn: [],
-          sidebar: [],
+          sidebarLeft: [],
+          sidebarRight: [],
           isFirstPage: true
         }]);
       } else {
@@ -66,8 +65,6 @@ function CyanGrayTemplate({
       console.error('❌ Cyan Gray - Error:', error);
       setPages([{
         fullWidth: [],
-        mainColumn: [],
-        sidebar: [],
         sidebarLeft: [],
         sidebarRight: [],
         isFirstPage: true
@@ -90,16 +87,16 @@ function CyanGrayTemplate({
 
   const getFieldIcon = (field) => {
     const iconMap = {
-      email: <Mail size={11} className="text-white" fill="white" />,
-      phone: <Phone size={11} className="text-white" fill="white" />,
-      location: <MapPin size={11} className="text-white" fill="white" />,
-      linkedin: <Linkedin size={11} className="text-white" fill="white" />,
-      website: <Globe size={11} className="text-white" fill="white" />,
-      github: <Github size={11} className="text-white" fill="white" />,
-      nationality: <Flag size={11} className="text-white" fill="white" />,
-      dateOfBirth: <Calendar size={11} className="text-white" fill="white" />,
-      drivingLicense: <Car size={11} className="text-white" fill="white" />,
-      disability: <Heart size={11} className="text-white" fill="white" />
+      email: <Mail size={11} className="text-white" strokeWidth={2.5} />,
+      phone: <Phone size={11} className="text-white" strokeWidth={2.5} />,
+      location: <MapPin size={11} className="text-white" strokeWidth={2.5} />,
+      linkedin: <Linkedin size={11} className="text-white" strokeWidth={2.5} />,
+      website: <Globe size={11} className="text-white" strokeWidth={2.5} />,
+      github: <Github size={11} className="text-white" strokeWidth={2.5} />,
+      nationality: <Flag size={11} className="text-white" strokeWidth={2.5} />,
+      dateOfBirth: <Calendar size={11} className="text-white" strokeWidth={2.5} />,
+      drivingLicense: <Car size={11} className="text-white" strokeWidth={2.5} />,
+      disability: <Heart size={11} className="text-white" strokeWidth={2.5} />
     };
     
     return (
@@ -180,10 +177,11 @@ function CyanGrayTemplate({
     );
   };
 
-  const renderSection = (section) => {
-    // NO GRID RENDERING - render entries individually for proper pagination
+  const renderSection = (section, pageIndex, sectionIndex) => {
+    const sectionKey = section.sectionId || `${section.type}-p${pageIndex}-s${sectionIndex}-${section.entries[0]?.id || 'empty'}`;
+    
     return (
-      <section key={`${section.type}-${section.entries[0]?.id}`} className="mb-3 break-inside-avoid">
+      <section key={sectionKey} className="mb-3 break-inside-avoid">
         {section.heading && (
           <h3 className="text-xs font-bold text-gray-900 mb-1.5 pb-1 border-b-2 border-[#7fa8ad] uppercase tracking-wider w-1/2">
             {section.heading}
@@ -391,17 +389,21 @@ function CyanGrayTemplate({
             {page.isFirstPage && renderHeader()}
 
             <div className="space-y-3 flex-1 overflow-hidden">
-              {/* Full width sections: Profile, Education, Experience */}
-              {page.fullWidth && page.fullWidth.map(section => renderSection(section))}
+              {page.fullWidth && page.fullWidth.map((section, sectionIndex) => 
+                renderSection(section, pageIndex, `fw-${sectionIndex}`)
+              )}
               
-              {/* Two column layout: Skills+Projects (left) | Languages+Certificates+Interests (right) */}
               {(page.sidebarLeft?.length > 0 || page.sidebarRight?.length > 0) && (
-                <div className="grid grid-cols-2 gap-8">
+                <div className="grid grid-cols-2 gap-12">
                   <div className="space-y-3 min-w-0">
-                    {page.sidebarLeft && page.sidebarLeft.map(section => renderSection(section))}
+                    {page.sidebarLeft && page.sidebarLeft.map((section, sectionIndex) => 
+                      renderSection(section, pageIndex, `sl-${sectionIndex}`)
+                    )}
                   </div>
                   <div className="space-y-3 min-w-0">
-                    {page.sidebarRight && page.sidebarRight.map(section => renderSection(section))}
+                    {page.sidebarRight && page.sidebarRight.map((section, sectionIndex) => 
+                      renderSection(section, pageIndex, `sr-${sectionIndex}`)
+                    )}
                   </div>
                 </div>
               )}
