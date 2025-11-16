@@ -11,6 +11,9 @@ import Certificates from './Certificates';
 import Interests from './Interests';
 import Languages from './Languages';
 import CVPreview from './CVPreview';
+import Customize from './Customize'; // ✅ AJOUTER CETTE LIGNE
+import Links from './Links';
+
 import { cvAPI } from '../services/api';
 
 // ==================== ADD CONTENT MODAL ====================
@@ -333,7 +336,26 @@ function Dashboard({ setToken }) {
     entries: [],
     entries_order: []
   });
-
+// ✅ AJOUTER CETTE STATE
+const [customizeSettings, setCustomizeSettings] = useState({
+  typography: {
+    body_font: 'source-sans-pro',
+    heading_font: 'source-sans-pro',
+    body_size: 11,
+    heading_size: 16,
+    line_height: 1.5
+  },
+  colors: {
+    primary: '#1e3a5f',
+    secondary: '#ffffff',
+    text: '#333333',
+    accent: '#ff69b4'
+  },
+  layout: {
+    columns: 'two',
+    sidebar_width: '35'
+  }
+});
   useEffect(() => {
     if (id) {
       loadCV(id);
@@ -482,11 +504,18 @@ function Dashboard({ setToken }) {
           entries: cvDetails.languages_section.entries || [],
           entries_order: cvDetails.languages_section.entries_order || []
         });
+        
         if (cvDetails.languages_section.entries && cvDetails.languages_section.entries.length > 0) {
           loadedSections.push('languages');
         }
       }
-
+if (cvDetails.customize_settings) {
+  setCustomizeSettings(cvDetails.customize_settings);
+  console.log('✅ Customize settings loaded:', cvDetails.customize_settings);
+} else {
+  // Utiliser les valeurs par défaut
+  console.log('ℹ️ Using default customize settings');
+}
       setVisibleSections(loadedSections);
       
     } catch (error) {
@@ -743,128 +772,155 @@ const handleAddSection = (sectionId) => {
           </div>
         </div>
       </div>
-
-      {/* Main Content Area */}
-      <div className="max-w-[1920px] mx-auto p-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left Panel - Content Editor */}
-          <div className="space-y-6">
-            <PersonalInfo 
-              personalData={personalData}
-              setPersonalData={setPersonalData}
-              fieldsOrder={fieldsOrder}
-              setFieldsOrder={setFieldsOrder}
-              cvId={currentCV?.id}
-            />
-            
-            {visibleSections.includes('profile') && (
-              <Profile
-                profileData={profileData}
-                setProfileData={setProfileData}
-                cvId={currentCV?.id}
-              />
-            )}
-            
-            {visibleSections.includes('education') && (
-              <Education
-                educationData={educationData}
-                setEducationData={setEducationData}
-                cvId={currentCV?.id}
-              />
-            )}
-
-            {visibleSections.includes('experience') && (
-              <Experience
-                experienceData={experienceData}
-                setExperienceData={setExperienceData}
-                cvId={currentCV?.id}
-              />
-            )}
-
-            {visibleSections.includes('skills') && (
-              <Skills
-                skillsData={skillsData}
-                setSkillsData={setSkillsData}
-                cvId={currentCV?.id}
-              />
-            )}
-
-            {visibleSections.includes('projects') && (
-              <Projects
-                projectsData={projectsData}
-                setProjectsData={setProjectsData}
-                cvId={currentCV?.id}
-              />
-            )}
-
-            {visibleSections.includes('certificates') && (
-              <Certificates
-                certificatesData={certificatesData}
-                setCertificatesData={setCertificatesData}
-                cvId={currentCV?.id}
-              />
-            )}
-
-            {visibleSections.includes('interests') && (
-              <Interests
-                interestsData={interestsData}
-                setInterestsData={setInterestsData}
-                cvId={currentCV?.id}
-              />
-            )}
-
-            {visibleSections.includes('languages') && (
-              <Languages
-                languagesData={languagesData}
-                setLanguagesData={setLanguagesData}
-                cvId={currentCV?.id}
-              />
-            )}
-
-            {/* Add Content Button */}
-            <button
-              onClick={() => setShowAddContentModal(true)}
-              className="w-full flex items-center justify-center gap-2.5 px-6 py-4 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold rounded-xl shadow-lg shadow-pink-500/30 hover:shadow-xl transition-all"
-            >
-              <Plus size={20} />
-              <span>Add Content</span>
-            </button>
-          </div>
-
-          {/* Right Panel - CV Preview */}
-          <div className="lg:sticky lg:top-24 h-fit">
-            <CVPreview 
-              personalData={personalData}
-              fieldsOrder={fieldsOrder}
+{/* Main Content Area */}
+<div className="max-w-[1920px] mx-auto p-8">
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    
+    {/* ==================== LEFT PANEL ==================== */}
+    <div className="space-y-6">
+      {/* ==================== CONTENT TAB ==================== */}
+      {activeTab === 'content' && (
+        <>
+          <PersonalInfo 
+            personalData={personalData}
+            setPersonalData={setPersonalData}
+            fieldsOrder={fieldsOrder}
+            setFieldsOrder={setFieldsOrder}
+            cvId={currentCV?.id}
+          />
+          
+          {visibleSections.includes('profile') && (
+            <Profile
               profileData={profileData}
-              educationData={educationData}
-              experienceData={experienceData}
-              skillsData={skillsData}
-              projectsData={projectsData}
-              certificatesData={certificatesData}
-              interestsData={interestsData}
-              languagesData={languagesData}
-              template={template}
+              setProfileData={setProfileData}
               cvId={currentCV?.id}
             />
-          </div>
+          )}
+          
+          {visibleSections.includes('education') && (
+            <Education
+              educationData={educationData}
+              setEducationData={setEducationData}
+              cvId={currentCV?.id}
+            />
+          )}
+
+          {visibleSections.includes('experience') && (
+            <Experience
+              experienceData={experienceData}
+              setExperienceData={setExperienceData}
+              cvId={currentCV?.id}
+            />
+          )}
+
+          {visibleSections.includes('skills') && (
+            <Skills
+              skillsData={skillsData}
+              setSkillsData={setSkillsData}
+              cvId={currentCV?.id}
+            />
+          )}
+
+          {visibleSections.includes('projects') && (
+            <Projects
+              projectsData={projectsData}
+              setProjectsData={setProjectsData}
+              cvId={currentCV?.id}
+            />
+          )}
+
+          {visibleSections.includes('certificates') && (
+            <Certificates
+              certificatesData={certificatesData}
+              setCertificatesData={setCertificatesData}
+              cvId={currentCV?.id}
+            />
+          )}
+
+          {visibleSections.includes('interests') && (
+            <Interests
+              interestsData={interestsData}
+              setInterestsData={setInterestsData}
+              cvId={currentCV?.id}
+            />
+          )}
+
+          {visibleSections.includes('languages') && (
+            <Languages
+              languagesData={languagesData}
+              setLanguagesData={setLanguagesData}
+              cvId={currentCV?.id}
+            />
+          )}
+
+          {/* Add Content Button */}
+          <button
+            onClick={() => setShowAddContentModal(true)}
+            className="w-full flex items-center justify-center gap-2.5 px-6 py-4 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold rounded-xl shadow-lg shadow-pink-500/30 hover:shadow-xl transition-all"
+          >
+            <Plus size={20} />
+            <span>Add Content</span>
+          </button>
+        </>
+      )}
+
+      {/* ==================== CUSTOMIZE TAB ==================== */}
+      {activeTab === 'customize' && (
+        <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
+          <Customize 
+            cvId={currentCV?.id}
+            customizeSettings={customizeSettings}
+            visibleSections={visibleSections} // ✅ AJOUTER CETTE LIGNE
+            onSettingsUpdate={(newSettings) => {
+              setCustomizeSettings(newSettings);
+              console.log('✅ Customize settings updated in Dashboard:', newSettings);
+            }}
+          />
         </div>
-      </div>
+      )}
 
-      {/* Modals */}
-      <CVNameEditModal
-        isOpen={showCVNameModal}
-        onClose={() => setShowCVNameModal(false)}
-        currentName={cvName}
-        onSave={handleSaveCVName}
-      />
+      {/* ==================== LINKS TAB (PLACEHOLDER) ==================== */}
+{activeTab === 'links' && (
+  <Links cvId={currentCV?.id} />
+)}
+    </div>
 
-      <AddContentModal
-        isOpen={showAddContentModal}
-        onClose={() => setShowAddContentModal(false)}
-        onAddSection={handleAddSection}
-        visibleSections={visibleSections}
+    {/* ==================== RIGHT PANEL - CV PREVIEW ==================== */}
+    <div className="lg:sticky lg:top-24 h-fit">
+      <CVPreview 
+        personalData={personalData}
+        fieldsOrder={fieldsOrder}
+        profileData={profileData}
+        educationData={educationData}
+        experienceData={experienceData}
+        skillsData={skillsData}
+        projectsData={projectsData}
+        certificatesData={certificatesData}
+        interestsData={interestsData}
+        languagesData={languagesData}
+        template={template}
+        customizeSettings={customizeSettings}
+        cvId={currentCV?.id}
       />
+    </div>
+
+  </div>
+</div>
+
+{/* Modals */}
+<CVNameEditModal
+  isOpen={showCVNameModal}
+  onClose={() => setShowCVNameModal(false)}
+  currentName={cvName}
+  onSave={handleSaveCVName}
+/>
+
+<AddContentModal
+  isOpen={showAddContentModal}
+  onClose={() => setShowAddContentModal(false)}
+  onAddSection={handleAddSection}
+  visibleSections={visibleSections}
+/>
     </div>
   );
 }

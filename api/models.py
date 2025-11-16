@@ -1,6 +1,9 @@
 # api/models.py
 from django.db import models
 from django.contrib.auth.models import User
+import uuid
+from django.db import models
+from django.utils import timezone
 
 
 class CV(models.Model):
@@ -29,6 +32,13 @@ class CV(models.Model):
         default='atlantic-blue',
         help_text='Selected CV template'
     )
+    
+    customize_settings = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text='CV customization settings (typography, colors, layout)',
+        null=False
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True)
@@ -41,7 +51,35 @@ class CV(models.Model):
     def __str__(self):
         return f"{self.user.username} - {self.title}"
 
-
+    @staticmethod
+    def get_default_customize_settings():
+        """Return default customize settings"""
+        return {
+            "typography": {
+                "body_font": "source-sans-pro",
+                "heading_font": "source-sans-pro",
+                "body_size": 11,
+                "heading_size": 16,
+                "line_height": 1.5
+            },
+            "colors": {
+                "primary": "#1e3a5f",
+                "secondary": "#ffffff",
+                "text": "#333333",
+                "accent": "#ff69b4"
+            },
+            "layout": {
+                "columns": "two",
+                "sidebar_width": "35"
+            }
+        }
+    
+    def save(self, *args, **kwargs):
+        """Ensure customize_settings has default values if empty"""
+        if not self.customize_settings:
+            self.customize_settings = self.get_default_customize_settings()
+        super().save(*args, **kwargs)
+        
 class PersonalInfo(models.Model):
     """Personal information section"""
     cv = models.OneToOneField(CV, on_delete=models.CASCADE, related_name='personal_info')
@@ -362,3 +400,68 @@ class LanguageEntry(models.Model):
         
     def __str__(self):
         return f"{self.language} - {self.get_language_level_display()}"
+# Ajouter ceci à la fin de ton api/models.py (APRÈS le modèle LanguageEntry)
+
+
+
+class CVLink(models.Model):
+    """
+    Model pour stocker les liens publics des CVs
+    Permet de générer un URL unique et partageable pour chaque CV
+    """
+    
+    # Relation avec CV
+    cv = models.OneToOneField(CV, on_delete=models.CASCADE, related_name='public_link')
+    
+    # Identification unique du lien
+    unique_token = models.CharField(
+        max_length=36,
+        unique=True,
+        default=uuid.uuid4,
+        editable=False,
+        help_text="Token unique généré automatiquement pour le lien public"
+    )
+    
+    # Statut du lien
+    is_active = models.BooleanField(
+        default=True,
+        help_text="Si False, le lien ne sera pas accessible"
+    )
+    
+    # Informations de création
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    # Statistiques (optionnel - pour le futur)
+    view_count = models.IntegerField(
+        default=0,
+        help_text="Nombre de fois que le lien a été consulté"
+    )
+    last_viewed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Dernière fois que le lien a été consulté"
+    )
+    
+    class Meta:
+        verbose_name = 'CV Link'
+        verbose_name_plural = 'CV Links'
+        indexes = [
+            models.Index(fields=['unique_token']),
+            models.Index(fields=['cv', 'is_active']),
+        ]
+    
+    def __str__(self):
+        return f"Public link for {self.cv.title}"
+    
+    @property
+    def public_url(self):
+        """Retourne l'URL publique du CV"""
+        # Cette URL sera utilisée par le frontend
+        return f"/share/{self.unique_token}"
+    
+    def increment_view_count(self):
+        """Incrémente le nombre de vues"""
+        self.view_count += 1
+        self.last_viewed_at = timezone.now()
+        self.save(update_fields=['view_count', 'last_viewed_at'])    

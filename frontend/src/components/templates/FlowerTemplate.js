@@ -1,6 +1,6 @@
-// src/components/templates/FlowerTemplate.js - UPDATED VERSION
+// src/components/templates/FlowerTemplate.js - FULL LAYOUT INTEGRATION
 import React, { useState, useEffect } from 'react';
-import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart, User, Briefcase, GraduationCap, FolderOpen, Wrench, Languages, Award, Heart as HeartIcon } from 'lucide-react';
+import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart, User, Briefcase, GraduationCap, FolderOpen, Wrench, Languages, Award } from 'lucide-react';
 import { 
   A4_DIMENSIONS, 
   prepareSections, 
@@ -19,10 +19,170 @@ function FlowerTemplate({
   certificatesData,
   interestsData,
   languagesData,
+  customizeSettings, 
   fieldsOrder = ['email', 'phone', 'location', 'linkedin', 'website', 'github', 'nationality', 'dateOfBirth', 'drivingLicense', 'disability']
 }) {
   
   const [pages, setPages] = useState([]);
+  
+  // ✅ EXTRAIRE LES SETTINGS DE TYPOGRAPHIE
+  const typography = customizeSettings?.typography || {
+    body_font: 'source-sans-pro',
+    heading_font: 'source-sans-pro',
+    body_size: 11,
+    heading_size: 16,
+    line_height: 1.5
+  };
+
+  // Mapper les noms de polices vers leurs fontFamily CSS
+  const getFontFamily = (fontValue) => {
+    const fontMap = {
+      'source-sans-pro': "'Source Sans Pro', sans-serif",
+      'karla': "'Karla', sans-serif",
+      'mulish': "'Mulish', sans-serif",
+      'work-sans': "'Work Sans', sans-serif",
+      'open-sans': "'Open Sans', sans-serif",
+      'ibm-plex-sans': "'IBM Plex Sans', sans-serif",
+      'lato': "'Lato', serif",
+      'titillium-web': "'Titillium Web', serif",
+      'barlow': "'Barlow', serif",
+      'jost': "'Jost', monospace",
+      'fira-sans': "'Fira Sans', monospace",
+      'roboto': "'Roboto', monospace",
+      'rubik': "'Rubik', monospace",
+      'asap': "'Asap', monospace",
+      'nunito': "'Nunito', monospace"
+    };
+    return fontMap[fontValue] || "'Source Sans Pro', sans-serif";
+  };
+
+  const bodyFontFamily = getFontFamily(typography.body_font);
+  const headingFontFamily = getFontFamily(typography.heading_font);
+
+  // ✅ EXTRAIRE LES COULEURS PERSONNALISÉES
+  const colors = customizeSettings?.colors ? {
+    primary: customizeSettings.colors.primary,
+    secondary: customizeSettings.colors.secondary,
+    text: customizeSettings.colors.text,
+    accent: customizeSettings.colors.accent
+  } : null;
+
+  // ✅ EXTRAIRE LES SETTINGS DE LAYOUT
+  const layout = customizeSettings?.layout || {
+    type: 'single-column',
+    sidebarWidth: 'medium',
+    spacing: 'normal',
+    margins: 'normal'
+  };
+
+  // ✅ EXTRAIRE LES SETTINGS DE SECTIONS
+  const sectionSettings = customizeSettings?.sections || {
+    order: ['profile', 'experience', 'education', 'skills', 'projects', 'certificates', 'languages', 'interests'],
+    visibility: {
+      profile: true,
+      experience: true,
+      education: true,
+      skills: true,
+      projects: true,
+      certificates: true,
+      languages: true,
+      interests: true
+    },
+    dividerStyle: 'line',
+    showIcons: true
+  };
+
+  // ✅ CALCULER L'ESPACEMENT EN FONCTION DU SETTING
+  const getSpacing = () => {
+    const spacingMap = {
+      'compact': { section: 'mb-2', entry: 'space-y-1.5', item: 'mb-1', header: 'mb-2' },
+      'normal': { section: 'mb-2.5', entry: 'space-y-2', item: 'mb-1.5', header: 'mb-2.5' },
+      'spacious': { section: 'mb-3', entry: 'space-y-2.5', item: 'mb-2', header: 'mb-3' }
+    };
+    return spacingMap[layout.spacing] || spacingMap.normal;
+  };
+
+  // ✅ CALCULER LES MARGES EN FONCTION DU SETTING
+  const getMargins = () => {
+    const marginMap = {
+      'narrow': { outer: '20px', inner: 'p-8' },
+      'normal': { outer: '40px', inner: 'p-12' },
+      'wide': { outer: '50px', inner: 'p-14' }
+    };
+    return marginMap[layout.margins] || marginMap.normal;
+  };
+
+  // ✅ CALCULER LA LARGEUR DE LA SIDEBAR
+  const getSidebarWidth = () => {
+    const widthMap = {
+      'small': '28%',
+      'medium': '33%',
+      'large': '40%'
+    };
+    return widthMap[layout.sidebarWidth] || '33%';
+  };
+
+  // ✅ FONCTION POUR OBTENIR LE SÉPARATEUR
+  const renderDivider = () => {
+    const primaryColor = colors ? colors.primary : '#5a7c5e';
+    const spacing = getSpacing();
+    
+    switch (sectionSettings.dividerStyle) {
+      case 'none':
+        return null;
+      case 'line':
+        return (
+          <div 
+            className="border-b-2"
+            style={{ 
+              borderColor: primaryColor,
+              marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}`
+            }}
+          ></div>
+        );
+      case 'dotted':
+        return (
+          <div 
+            className="border-b-2 border-dotted"
+            style={{ 
+              borderColor: primaryColor,
+              marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}`
+            }}
+          ></div>
+        );
+      case 'double':
+        return (
+          <div style={{ marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}` }}>
+            <div className="mb-1 border-b" style={{ borderColor: primaryColor }}></div>
+            <div className="border-b" style={{ borderColor: primaryColor }}></div>
+          </div>
+        );
+      case 'thick':
+        return (
+          <div 
+            className="border-b-4"
+            style={{ 
+              borderColor: primaryColor,
+              marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}`
+            }}
+          ></div>
+        );
+      default:
+        return (
+          <div 
+            className="border-b-2"
+            style={{ 
+              borderColor: primaryColor,
+              marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}`
+            }}
+          ></div>
+        );
+    }
+  };
+
+  const spacing = getSpacing();
+  const margins = getMargins();
+  const sidebarWidth = getSidebarWidth();
 
   useEffect(() => {
     try {
@@ -38,25 +198,47 @@ function FlowerTemplate({
         languagesData
       };
       
+      // ✅ PRÉPARER LES SECTIONS
       const sections = prepareSections(cvData);
       
-      if (sections.length === 0) {
+      // ✅ FILTRER LES SECTIONS VISIBLES
+      const visibleSections = sections.filter(section => 
+        sectionSettings.visibility[section.type] !== false
+      );
+      
+      // ✅ RÉORGANISER SELON L'ORDRE DÉFINI
+      const orderedSections = [];
+      sectionSettings.order.forEach(sectionType => {
+        const section = visibleSections.find(s => s.type === sectionType);
+        if (section) {
+          orderedSections.push(section);
+        }
+      });
+      
+      // Ajouter les sections non listées à la fin
+      visibleSections.forEach(section => {
+        if (!sectionSettings.order.includes(section.type)) {
+          orderedSections.push(section);
+        }
+      });
+      
+      if (orderedSections.length === 0) {
         setPages([{
           fullWidth: [],
-          sidebarLeft: [],
-          sidebarRight: [],
+          sidebar: [],
+          mainColumn: [],
           isFirstPage: true
         }]);
         return;
       }
       
-      const paginatedPages = paginateSections(sections);
+      const paginatedPages = paginateSections(orderedSections);
       
       if (paginatedPages.length === 0) {
         setPages([{
           fullWidth: [],
-          sidebarLeft: [],
-          sidebarRight: [],
+          sidebar: [],
+          mainColumn: [],
           isFirstPage: true
         }]);
       } else {
@@ -66,14 +248,15 @@ function FlowerTemplate({
       console.error('❌ Flower - Error:', error);
       setPages([{
         fullWidth: [],
-        sidebarLeft: [],
-        sidebarRight: [],
+        sidebar: [],
+        mainColumn: [],
         isFirstPage: true
       }]);
     }
   }, [
     personalData, profileData, educationData, experienceData,
-    skillsData, projectsData, certificatesData, interestsData, languagesData
+    skillsData, projectsData, certificatesData, interestsData, languagesData,
+    sectionSettings, layout
   ]);
 
   const renderHTML = (htmlString) => {
@@ -87,17 +270,18 @@ function FlowerTemplate({
   };
 
   const getFieldIcon = (field) => {
+    const primaryColor = colors ? colors.primary : '#5a7c5e';
     const iconMap = {
-      email: <Mail size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
-      phone: <Phone size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
-      location: <MapPin size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
-      linkedin: <Linkedin size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
-      website: <Globe size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
-      github: <Github size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
-      nationality: <Flag size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
-      dateOfBirth: <Calendar size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
-      drivingLicense: <Car size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />,
-      disability: <Heart size={12} className="text-[#5a7c5e]" strokeWidth={2.5} />
+      email: <Mail size={12} strokeWidth={2.5} style={{ color: primaryColor }} />,
+      phone: <Phone size={12} strokeWidth={2.5} style={{ color: primaryColor }} />,
+      location: <MapPin size={12} strokeWidth={2.5} style={{ color: primaryColor }} />,
+      linkedin: <Linkedin size={12} strokeWidth={2.5} style={{ color: primaryColor }} />,
+      website: <Globe size={12} strokeWidth={2.5} style={{ color: primaryColor }} />,
+      github: <Github size={12} strokeWidth={2.5} style={{ color: primaryColor }} />,
+      nationality: <Flag size={12} strokeWidth={2.5} style={{ color: primaryColor }} />,
+      dateOfBirth: <Calendar size={12} strokeWidth={2.5} style={{ color: primaryColor }} />,
+      drivingLicense: <Car size={12} strokeWidth={2.5} style={{ color: primaryColor }} />,
+      disability: <Heart size={12} strokeWidth={2.5} style={{ color: primaryColor }} />
     };
     return iconMap[field];
   };
@@ -145,15 +329,30 @@ function FlowerTemplate({
         
         {/* Name and contact */}
         <div className="flex-1 pt-1">
-          <h1 className="text-2xl font-bold text-[#5a7c5e] mb-0.5">
+          <h1 
+            className="font-bold mb-0.5"
+            style={{ 
+              fontSize: `${typography.heading_size * 1.3}pt`,
+              color: colors?.primary
+            }}
+          >
             {personalData?.fullName || 'Your Name'}
           </h1>
-          <p className="text-sm italic text-gray-600 mb-2">
+          <p 
+            className="italic mb-2"
+            style={{ 
+              fontSize: `${typography.body_size * 1.1}pt`,
+              color: colors?.text
+            }}
+          >
             {personalData?.professionalTitle || 'Professional Title'}
           </p>
           
           {/* Contact info - grid */}
-          <div className="grid grid-cols-2 gap-x-5 gap-y-0.5 text-xs text-gray-700">
+          <div 
+            className="grid grid-cols-2 gap-x-5 gap-y-0.5 text-xs"
+            style={{ color: colors?.text }}
+          >
             {fieldsOrder.map(field => {
               const value = getFieldValue(field);
               const url = getFieldUrl(field);
@@ -179,31 +378,43 @@ function FlowerTemplate({
   };
 
   const getSectionIcon = (type) => {
+    if (!sectionSettings.showIcons) return null;
+    
+    const primaryColor = colors ? colors.primary : '#5a7c5e';
     const iconMap = {
-      profile: <User size={16} className="text-[#5a7c5e]" />,
-      experience: <Briefcase size={16} className="text-[#5a7c5e]" />,
-      education: <GraduationCap size={16} className="text-[#5a7c5e]" />,
-      languages: <Languages size={16} className="text-[#5a7c5e]" />,
-      skills: <Wrench size={16} className="text-[#5a7c5e]" />,
-      certificates: <Award size={16} className="text-[#5a7c5e]" />,
-      projects: <FolderOpen size={16} className="text-[#5a7c5e]" />,
-      interests: <HeartIcon size={16} className="text-[#5a7c5e]" />
+      profile: <User size={16} style={{ color: primaryColor }} />,
+      experience: <Briefcase size={16} style={{ color: primaryColor }} />,
+      education: <GraduationCap size={16} style={{ color: primaryColor }} />,
+      languages: <Languages size={16} style={{ color: primaryColor }} />,
+      skills: <Wrench size={16} style={{ color: primaryColor }} />,
+      certificates: <Award size={16} style={{ color: primaryColor }} />,
+      projects: <FolderOpen size={16} style={{ color: primaryColor }} />,
+      interests: <Heart size={16} style={{ color: primaryColor }} />
     };
-    return iconMap[type] || <User size={16} className="text-[#5a7c5e]" />;
+    return iconMap[type] || <User size={16} style={{ color: primaryColor }} />;
   };
 
   const renderSection = (section, pageIndex, sectionIndex) => {
     const sectionKey = section.sectionId || `${section.type}-p${pageIndex}-s${sectionIndex}`;
+    const primaryColor = colors ? colors.primary : '#5a7c5e';
     
     return (
-      <section key={sectionKey} className="mb-2.5 break-inside-avoid">
+      <section key={sectionKey} className={`${spacing.section} break-inside-avoid`}>
         {section.heading && (
-          <div className="flex items-center gap-2 mb-1.5 pb-1 border-b-2 border-[#5a7c5e]">
+          <div 
+            className="flex items-center gap-2 mb-1.5 pb-1 border-b-2"
+            style={{ borderColor: primaryColor }}
+          >
             {getSectionIcon(section.type)}
-            <h2 className="text-sm font-bold text-[#5a7c5e] uppercase tracking-wide">{section.heading}</h2>
+            <h2 
+              className="text-sm font-bold uppercase tracking-wide"
+              style={{ color: primaryColor }}
+            >
+              {section.heading}
+            </h2>
           </div>
         )}
-        <div className="space-y-2">
+        <div className={spacing.entry}>
           {section.entries.map((entry) => renderEntry(section.type, entry))}
         </div>
       </section>
@@ -211,33 +422,60 @@ function FlowerTemplate({
   };
 
   const renderEntry = (type, entry) => {
+    const primaryColor = colors ? colors.primary : '#5a7c5e';
+    const textColor = colors ? colors.text : '#374151';
+    const accentColor = colors ? colors.accent : '#7a9a7e';
+    
     switch (type) {
       case 'profile':
         return (
-          <div key={entry.id} className="text-sm text-gray-700 leading-relaxed text-justify break-inside-avoid">
+          <div 
+            key={entry.id} 
+            className="text-sm leading-relaxed text-justify break-inside-avoid"
+            style={{ color: textColor }}
+          >
             {renderHTML(entry.text)}
           </div>
         );
       
       case 'experience':
         return (
-          <div key={entry.id} className="break-inside-avoid mb-2">
+          <div key={entry.id} className={`break-inside-avoid ${spacing.item}`}>
             <div className="flex justify-between items-start mb-0.5">
-              <h3 className="text-sm font-bold text-gray-900 flex-1">
+              <h3 
+                className="text-sm font-bold flex-1"
+                style={{ color: primaryColor }}
+              >
                 {entry.job_title || entry.jobTitle}
               </h3>
               <div className="text-right ml-4">
-                <span className="text-xs text-gray-600 whitespace-nowrap block">
+                <span 
+                  className="text-xs whitespace-nowrap block"
+                  style={{ color: textColor }}
+                >
                   {formatDate(entry.start_date || entry.startDate)} – {entry.is_current || entry.isCurrent ? 'Present' : formatDate(entry.end_date || entry.endDate)}
                 </span>
                 {entry.location && (
-                  <span className="text-xs text-gray-500 whitespace-nowrap block">{entry.location}</span>
+                  <span 
+                    className="text-xs whitespace-nowrap block"
+                    style={{ color: textColor, opacity: 0.7 }}
+                  >
+                    {entry.location}
+                  </span>
                 )}
               </div>
             </div>
-            <p className="text-xs italic text-gray-600 mb-0.5">{entry.employer}</p>
+            <p 
+              className="text-xs italic mb-0.5"
+              style={{ color: textColor }}
+            >
+              {entry.employer}
+            </p>
             {entry.description && (
-              <div className="text-xs text-gray-700 leading-snug text-justify">
+              <div 
+                className="text-xs leading-snug text-justify"
+                style={{ color: textColor }}
+              >
                 {renderHTML(entry.description)}
               </div>
             )}
@@ -246,19 +484,40 @@ function FlowerTemplate({
       
       case 'education':
         return (
-          <div key={entry.id} className="break-inside-avoid mb-2">
+          <div key={entry.id} className={`break-inside-avoid ${spacing.item}`}>
             <div className="flex justify-between items-start mb-0.5">
-              <h3 className="text-sm font-bold text-gray-900">{entry.degree}</h3>
-              <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
+              <h3 
+                className="text-sm font-bold"
+                style={{ color: primaryColor }}
+              >
+                {entry.degree}
+              </h3>
+              <span 
+                className="text-xs whitespace-nowrap ml-4"
+                style={{ color: textColor }}
+              >
                 {formatDate(entry.start_date || entry.startDate)} – {entry.is_current ? 'Present' : formatDate(entry.end_date || entry.endDate)}
               </span>
             </div>
-            <p className="text-xs italic text-gray-600">{entry.school}</p>
+            <p 
+              className="text-xs italic"
+              style={{ color: textColor }}
+            >
+              {entry.school}
+            </p>
             {entry.location && (
-              <p className="text-xs text-gray-500">{entry.location}</p>
+              <p 
+                className="text-xs"
+                style={{ color: textColor, opacity: 0.7 }}
+              >
+                {entry.location}
+              </p>
             )}
             {entry.description && (
-              <div className="text-xs text-gray-700 leading-snug mt-0.5 text-justify">
+              <div 
+                className="text-xs leading-snug mt-0.5 text-justify"
+                style={{ color: textColor }}
+              >
                 {renderHTML(entry.description)}
               </div>
             )}
@@ -267,22 +526,36 @@ function FlowerTemplate({
       
       case 'projects':
         return (
-          <div key={entry.id} className="break-inside-avoid mb-2">
+          <div key={entry.id} className={`break-inside-avoid ${spacing.item}`}>
             <div className="flex justify-between items-baseline mb-0.5">
-              <h3 className="text-sm font-bold text-gray-900">
+              <h3 
+                className="text-sm font-bold"
+                style={{ color: primaryColor }}
+              >
                 {entry.project_title || entry.projectTitle}
               </h3>
               {(entry.start_date || entry.startDate) && (
-                <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
+                <span 
+                  className="text-xs whitespace-nowrap ml-4"
+                  style={{ color: textColor }}
+                >
                   {formatDate(entry.start_date || entry.startDate)} – {entry.is_ongoing || entry.isOngoing ? 'Present' : formatDate(entry.end_date || entry.endDate)}
                 </span>
               )}
             </div>
             {entry.subtitle && (
-              <p className="text-xs text-gray-600 italic mb-0.5">{entry.subtitle}</p>
+              <p 
+                className="text-xs italic mb-0.5"
+                style={{ color: textColor }}
+              >
+                {entry.subtitle}
+              </p>
             )}
             {entry.description && (
-              <div className="text-xs text-gray-700 leading-snug">
+              <div 
+                className="text-xs leading-snug"
+                style={{ color: textColor }}
+              >
                 {renderHTML(entry.description)}
               </div>
             )}
@@ -291,11 +564,19 @@ function FlowerTemplate({
       
       case 'languages':
         return (
-          <div key={entry.id} className="break-inside-avoid mb-1.5">
+          <div key={entry.id} className={`break-inside-avoid ${spacing.item}`}>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-gray-900">{entry.language}</span>
-              <span className="text-gray-400">•</span>
-              <span className="text-xs text-gray-600">
+              <span 
+                className="text-sm font-bold"
+                style={{ color: primaryColor }}
+              >
+                {entry.language}
+              </span>
+              <span style={{ color: accentColor }}>•</span>
+              <span 
+                className="text-xs"
+                style={{ color: textColor }}
+              >
                 {entry.language_level_display || entry.languageLevel || 'Not specified'}
               </span>
             </div>
@@ -304,13 +585,23 @@ function FlowerTemplate({
       
       case 'skills':
         return (
-          <div key={entry.id} className="break-inside-avoid mb-1.5">
+          <div key={entry.id} className={`break-inside-avoid ${spacing.item}`}>
             <div className="flex items-start gap-2">
-              <span className="text-gray-500 text-sm">•</span>
+              <span className="text-sm" style={{ color: accentColor }}>•</span>
               <div className="flex-1">
-                <span className="text-sm text-gray-700">{entry.skill}</span>
+                <span 
+                  className="text-sm"
+                  style={{ color: textColor }}
+                >
+                  {entry.skill}
+                </span>
                 {entry.information && (
-                  <span className="text-xs text-gray-600"> - {entry.information.replace(/<[^>]*>/g, '')}</span>
+                  <span 
+                    className="text-xs"
+                    style={{ color: textColor, opacity: 0.8 }}
+                  >
+                    {' '}- {entry.information.replace(/<[^>]*>/g, '')}
+                  </span>
                 )}
               </div>
             </div>
@@ -319,12 +610,20 @@ function FlowerTemplate({
       
       case 'certificates':
         return (
-          <div key={entry.id} className="text-sm text-gray-700 break-inside-avoid flex items-start gap-2 mb-1.5">
-            <span className="text-gray-500">•</span>
+          <div key={entry.id} className={`text-sm break-inside-avoid flex items-start gap-2 ${spacing.item}`}>
+            <span style={{ color: accentColor }}>•</span>
             <div>
-              <span className="font-medium">{entry.certificate}</span>
+              <span 
+                className="font-medium"
+                style={{ color: textColor }}
+              >
+                {entry.certificate}
+              </span>
               {entry.additional_info && (
-                <p className="text-xs text-gray-600 mt-0.5">
+                <p 
+                  className="text-xs mt-0.5"
+                  style={{ color: textColor, opacity: 0.8 }}
+                >
                   {entry.additional_info.replace(/<[^>]*>/g, '')}
                 </p>
               )}
@@ -334,9 +633,9 @@ function FlowerTemplate({
       
       case 'interests':
         return (
-          <div key={entry.id} className="text-sm text-gray-700 break-inside-avoid flex items-start gap-2 mb-1.5">
-            <span className="text-gray-500">•</span>
-            <span>{entry.interest}</span>
+          <div key={entry.id} className={`text-sm break-inside-avoid flex items-start gap-2 ${spacing.item}`}>
+            <span style={{ color: accentColor }}>•</span>
+            <span style={{ color: textColor }}>{entry.interest}</span>
           </div>
         );
       
@@ -345,10 +644,42 @@ function FlowerTemplate({
     }
   };
 
+  // ✅ FONCTION POUR ORGANISER LES SECTIONS SELON LE LAYOUT
+  const organizePageContent = (page) => {
+    const result = {
+      fullWidth: [],
+      sidebar: [],
+      mainColumn: []
+    };
+
+    if (!page.fullWidth) return result;
+
+    // Sections toujours en full-width
+    const fullWidthTypes = ['profile'];
+    
+    // Sections pour sidebar (si layout avec sidebar)
+    const sidebarTypes = ['languages', 'interests', 'certificates'];
+
+    page.fullWidth?.forEach(section => {
+      if (fullWidthTypes.includes(section.type)) {
+        result.fullWidth.push(section);
+      } else if ((layout.type === 'sidebar-left' || layout.type === 'sidebar-right') && sidebarTypes.includes(section.type)) {
+        result.sidebar.push(section);
+      } else {
+        result.mainColumn.push(section);
+      }
+    });
+
+    return result;
+  };
+
   if (pages.length === 0) {
     return (
       <div className="p-10 text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-gray-300 border-t-[#5a7c5e]"></div>
+        <div 
+          className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-gray-300"
+          style={{ borderTopColor: colors?.primary }}
+        ></div>
         <p className="mt-4 text-gray-600">Loading template...</p>
       </div>
     );
@@ -357,6 +688,30 @@ function FlowerTemplate({
   return (
     <div className="space-y-8">
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&family=Karla:wght@400;600;700&family=Mulish:wght@400;600;700&family=Work+Sans:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Lato:wght@400;700&family=Titillium+Web:wght@400;600;700&family=Barlow:wght@400;600;700&family=Jost:wght@400;600;700&family=Fira+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;500;700&family=Asap:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap');
+        
+        .cv-page {
+          --color-primary: ${colors?.primary};
+          --color-secondary: ${colors?.secondary};
+          --color-text: ${colors?.text};
+          --color-accent: ${colors?.accent};
+        }
+        
+        .cv-page {
+          font-family: ${bodyFontFamily};
+          font-size: ${typography.body_size}pt;
+          line-height: ${typography.line_height};
+        }
+        
+        .cv-page h1,
+        .cv-page h2,
+        .cv-page h3,
+        .cv-page h4,
+        .cv-page h5,
+        .cv-page h6 {
+          font-family: ${headingFontFamily};
+        }
+        
         .flower-page-wrapper {
           position: relative;
           width: ${A4_DIMENSIONS.WIDTH_PX}px;
@@ -366,13 +721,13 @@ function FlowerTemplate({
           background-size: cover;
           background-position: center;
           background-repeat: no-repeat;
-          padding: 40px;
+          padding: ${margins.outer};
         }
         
         .flower-content-wrapper {
           width: 100%;
           height: 100%;
-          background-color: white;
+          background-color: ${colors?.secondary};
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
         
@@ -423,34 +778,96 @@ function FlowerTemplate({
         }
       `}</style>
 
-      {pages.map((page, pageIndex) => (
-        <div
-          key={pageIndex}
-          className="flower-page-wrapper"
-        >
-          <div className="flower-content-wrapper">
-            <div className="cv-page flower-template w-full h-full bg-white">
-              <div className="p-12">
-                {page.isFirstPage && renderHeader()}
-                
-                <div>
-                  {/* Full width sections */}
-                  {page.fullWidth && page.fullWidth.map((section, sectionIndex) => 
-                    renderSection(section, pageIndex, `fw-${sectionIndex}`)
-                  )}
+      {pages.map((page, pageIndex) => {
+        const organizedContent = organizePageContent(page);
+
+        return (
+          <div
+            key={pageIndex}
+            className="flower-page-wrapper"
+          >
+            <div className="flower-content-wrapper">
+              <div className="cv-page flower-template w-full h-full">
+                <div className={margins.inner}>
+                  {page.isFirstPage && renderHeader()}
                   
-                  {/* Two column layout for Languages (left) and Interests (right) */}
-                  {(page.sidebarLeft?.length > 0 || page.sidebarRight?.length > 0) && (
-                    <div className="grid grid-cols-2 gap-6 mt-2.5">
-                      <div>
-                        {page.sidebarLeft && page.sidebarLeft.map((section, sectionIndex) => 
-                          renderSection(section, pageIndex, `sl-${sectionIndex}`)
-                        )}
+                  {/* ✅ SINGLE COLUMN LAYOUT */}
+                  {layout.type === 'single-column' && (
+                    <div>
+                      {organizedContent.fullWidth.map((section, idx) => 
+                        renderSection(section, pageIndex, `fw-${idx}`)
+                      )}
+                      {organizedContent.mainColumn.map((section, idx) => 
+                        renderSection(section, pageIndex, `mc-${idx}`)
+                      )}
+                      {organizedContent.sidebar.map((section, idx) => 
+                        renderSection(section, pageIndex, `sb-${idx}`)
+                      )}
+                    </div>
+                  )}
+
+                  {/* ✅ TWO COLUMN LAYOUT */}
+                  {layout.type === 'two-column' && (
+                    <div>
+                      {organizedContent.fullWidth.map((section, idx) => 
+                        renderSection(section, pageIndex, `fw-${idx}`)
+                      )}
+                      <div className="grid grid-cols-2 gap-6">
+                        <div>
+                          {organizedContent.mainColumn.slice(0, Math.ceil(organizedContent.mainColumn.length / 2)).map((section, idx) => 
+                            renderSection(section, pageIndex, `mc-l-${idx}`)
+                          )}
+                        </div>
+                        <div>
+                          {organizedContent.mainColumn.slice(Math.ceil(organizedContent.mainColumn.length / 2)).map((section, idx) => 
+                            renderSection(section, pageIndex, `mc-r-${idx}`)
+                          )}
+                          {organizedContent.sidebar.map((section, idx) => 
+                            renderSection(section, pageIndex, `sb-${idx}`)
+                          )}
+                        </div>
                       </div>
-                      <div>
-                        {page.sidebarRight && page.sidebarRight.map((section, sectionIndex) => 
-                          renderSection(section, pageIndex, `sr-${sectionIndex}`)
-                        )}
+                    </div>
+                  )}
+
+                  {/* ✅ SIDEBAR LEFT LAYOUT */}
+                  {layout.type === 'sidebar-left' && (
+                    <div>
+                      {organizedContent.fullWidth.map((section, idx) => 
+                        renderSection(section, pageIndex, `fw-${idx}`)
+                      )}
+                      <div className="flex gap-6" style={{ display: 'flex' }}>
+                        <div style={{ width: sidebarWidth }}>
+                          {organizedContent.sidebar.map((section, idx) => 
+                            renderSection(section, pageIndex, `sb-${idx}`)
+                          )}
+                        </div>
+                        <div style={{ width: `calc(100% - ${sidebarWidth})` }}>
+                          {organizedContent.mainColumn.map((section, idx) => 
+                            renderSection(section, pageIndex, `mc-${idx}`)
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ✅ SIDEBAR RIGHT LAYOUT */}
+                  {layout.type === 'sidebar-right' && (
+                    <div>
+                      {organizedContent.fullWidth.map((section, idx) => 
+                        renderSection(section, pageIndex, `fw-${idx}`)
+                      )}
+                      <div className="flex gap-6" style={{ display: 'flex' }}>
+                        <div style={{ width: `calc(100% - ${sidebarWidth})` }}>
+                          {organizedContent.mainColumn.map((section, idx) => 
+                            renderSection(section, pageIndex, `mc-${idx}`)
+                          )}
+                        </div>
+                        <div style={{ width: sidebarWidth }}>
+                          {organizedContent.sidebar.map((section, idx) => 
+                            renderSection(section, pageIndex, `sb-${idx}`)
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -458,8 +875,8 @@ function FlowerTemplate({
               </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

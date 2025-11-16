@@ -1,4 +1,4 @@
-// src/components/templates/AtlanticBlueTemplate.js - Updated with paginationAtlanticBlue
+// src/components/templates/AtlanticBlueTemplate.js - WITH SECTION CUSTOMIZER INTEGRATION
 import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Globe, Github, Award, Heart, Briefcase, GraduationCap, Lightbulb, FolderOpen, Flag, Calendar, Car } from 'lucide-react';
 import { 
@@ -18,10 +18,131 @@ function AtlanticBlueTemplate({
   certificatesData,
   interestsData,
   languagesData,
+  customizeSettings, 
   fieldsOrder = ['email', 'phone', 'location', 'linkedin', 'website', 'github', 'nationality', 'dateOfBirth', 'drivingLicense', 'disability']
 }) {
   
   const [pages, setPages] = useState([]);
+  
+  // ✅ EXTRAIRE LES SETTINGS DE TYPOGRAPHIE
+  const typography = customizeSettings?.typography || {
+    body_font: 'source-sans-pro',
+    heading_font: 'source-sans-pro',
+    body_size: 11,
+    heading_size: 16,
+    line_height: 1.5
+  };
+
+  // Mapper les noms de polices vers leurs fontFamily CSS
+  const getFontFamily = (fontValue) => {
+    const fontMap = {
+      'source-sans-pro': "'Source Sans Pro', sans-serif",
+      'karla': "'Karla', sans-serif",
+      'mulish': "'Mulish', sans-serif",
+      'work-sans': "'Work Sans', sans-serif",
+      'open-sans': "'Open Sans', sans-serif",
+      'ibm-plex-sans': "'IBM Plex Sans', sans-serif",
+      'lato': "'Lato', serif",
+      'titillium-web': "'Titillium Web', serif",
+      'barlow': "'Barlow', serif",
+      'jost': "'Jost', monospace",
+      'fira-sans': "'Fira Sans', monospace",
+      'roboto': "'Roboto', monospace",
+      'rubik': "'Rubik', monospace",
+      'asap': "'Asap', monospace",
+      'nunito': "'Nunito', monospace"
+    };
+    return fontMap[fontValue] || "'Source Sans Pro', sans-serif";
+  };
+
+  const bodyFontFamily = getFontFamily(typography.body_font);
+  const headingFontFamily = getFontFamily(typography.heading_font);
+  
+  // ✅ EXTRAIRE LES COULEURS
+  const colors = customizeSettings?.colors || {
+    primary: '#1e3a5f',
+    secondary: '#ffffff',
+    text: '#333333',
+    accent: '#ff69b4'
+  };
+
+  // ✅ EXTRAIRE LES SETTINGS DE LAYOUT
+  const layout = customizeSettings?.layout || {
+    type: 'sidebar-left',
+    sidebarWidth: 'medium',
+    spacing: 'normal',
+    margins: 'normal'
+  };
+
+  // ✅ EXTRAIRE LES SETTINGS DE SECTIONS
+  const sectionSettings = customizeSettings?.sections || {
+    order: ['profile', 'experience', 'education', 'skills', 'projects', 'certificates', 'languages', 'interests'],
+    visibility: {
+      profile: true,
+      experience: true,
+      education: true,
+      skills: true,
+      projects: true,
+      certificates: true,
+      languages: true,
+      interests: true
+    },
+    dividerStyle: 'line',
+    showIcons: true,
+    iconPosition: 'left'
+  };
+
+  // ✅ CALCULER LA LARGEUR DE LA SIDEBAR EN FONCTION DU SETTING
+  const getSidebarWidth = () => {
+    const widthMap = {
+      'small': '30%',
+      'medium': '35%',
+      'large': '40%'
+    };
+    return widthMap[layout.sidebarWidth] || '35%';
+  };
+
+  // ✅ CALCULER L'ESPACEMENT EN FONCTION DU SETTING
+  const getSpacing = () => {
+    const spacingMap = {
+      'compact': { section: 'mb-3', entry: 'space-y-2' },
+      'normal': { section: 'mb-4', entry: 'space-y-4' },
+      'spacious': { section: 'mb-6', entry: 'space-y-6' }
+    };
+    return spacingMap[layout.spacing] || spacingMap.normal;
+  };
+
+  // ✅ CALCULER LES MARGES EN FONCTION DU SETTING
+  const getMargins = () => {
+    const marginMap = {
+      'narrow': { x: 'px-6', y: 'py-8' },
+      'normal': { x: 'px-8', y: 'py-10' },
+      'wide': { x: 'px-10', y: 'py-12' }
+    };
+    return marginMap[layout.margins] || marginMap.normal;
+  };
+
+  // ✅ FONCTION POUR OBTENIR LE SÉPARATEUR
+  const renderDivider = () => {
+    switch (sectionSettings.dividerStyle) {
+      case 'none':
+        return null;
+      case 'line':
+        return <div className="border-b-2 border-gray-300 pb-3 mb-4"></div>;
+      case 'dotted':
+        return <div className="border-b-2 border-dotted border-gray-300 pb-3 mb-4"></div>;
+      case 'double':
+        return <div className="pb-3 mb-4"><div className="border-b border-gray-300 mb-1"></div><div className="border-b border-gray-300"></div></div>;
+      case 'thick':
+        return <div className="border-b-4 border-gray-300 pb-3 mb-4"></div>;
+      default:
+        return <div className="border-b-2 border-gray-300 pb-3 mb-4"></div>;
+    }
+  };
+
+  const sidebarWidth = getSidebarWidth();
+  const spacing = getSpacing();
+  const margins = getMargins();
 
   useEffect(() => {
     try {
@@ -37,9 +158,31 @@ function AtlanticBlueTemplate({
         languagesData
       };
       
+      // ✅ PRÉPARER LES SECTIONS EN TENANT COMPTE DE L'ORDRE ET DE LA VISIBILITÉ
       const sections = prepareSections(cvData);
       
-      if (sections.length === 0) {
+      // ✅ FILTRER LES SECTIONS VISIBLES
+      const visibleSections = sections.filter(section => 
+        sectionSettings.visibility[section.type] !== false
+      );
+      
+      // ✅ RÉORGANISER SELON L'ORDRE DÉFINI
+      const orderedSections = [];
+      sectionSettings.order.forEach(sectionType => {
+        const section = visibleSections.find(s => s.type === sectionType);
+        if (section) {
+          orderedSections.push(section);
+        }
+      });
+      
+      // Ajouter les sections non listées à la fin
+      visibleSections.forEach(section => {
+        if (!sectionSettings.order.includes(section.type)) {
+          orderedSections.push(section);
+        }
+      });
+      
+      if (orderedSections.length === 0) {
         setPages([{
           sidebar: [],
           mainColumn: [],
@@ -48,7 +191,7 @@ function AtlanticBlueTemplate({
         return;
       }
       
-      const paginatedPages = paginateSections(sections);
+      const paginatedPages = paginateSections(orderedSections);
       
       if (paginatedPages.length === 0) {
         setPages([{
@@ -69,7 +212,8 @@ function AtlanticBlueTemplate({
     }
   }, [
     personalData, profileData, educationData, experienceData,
-    skillsData, projectsData, certificatesData, interestsData, languagesData
+    skillsData, projectsData, certificatesData, interestsData, languagesData,
+    sectionSettings // ✅ Ajouter sectionSettings comme dépendance
   ]);
 
   const renderHTML = (htmlString) => {
@@ -140,13 +284,33 @@ function AtlanticBlueTemplate({
     return urls[field];
   };
 
+  // ✅ FONCTION POUR OBTENIR L'ICÔNE DE SECTION
+  const getSectionIcon = (type) => {
+    if (!sectionSettings.showIcons) return null;
+    
+    const iconMap = {
+      profile: <Award size={18} className="text-white" />,
+      experience: <Briefcase size={18} className="text-white" />,
+      education: <GraduationCap size={18} className="text-white" />,
+      skills: <Lightbulb size={18} className="text-white" />,
+      projects: <FolderOpen size={18} className="text-white" />,
+      certificates: <Award size={18} className="text-white" />,
+      languages: <Globe size={18} className="text-white" />,
+      interests: <Heart size={18} className="text-white" />
+    };
+    
+    return iconMap[type] || null;
+  };
+
   const renderSidebarSection = (section) => {
+    const icon = getSectionIcon(section.type);
+    
     switch (section.type) {
       case 'profile':
         return (
-          <div key={section.type} className="mb-8 break-inside-avoid">
+          <div key={section.type} className={`${spacing.section} break-inside-avoid`}>
             <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
-              <Award size={18} className="text-white" />
+              {icon}
               <h3 className="text-sm font-bold uppercase tracking-wider text-white">
                 {section.heading}
               </h3>
@@ -163,9 +327,9 @@ function AtlanticBlueTemplate({
       
       case 'languages':
         return (
-          <div key={section.type} className="mb-8 break-inside-avoid">
+          <div key={section.type} className={`${spacing.section} break-inside-avoid`}>
             <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
-              <Globe size={18} className="text-white" />
+              {icon}
               <h3 className="text-sm font-bold uppercase tracking-wider text-white">
                 {section.heading}
               </h3>
@@ -187,9 +351,9 @@ function AtlanticBlueTemplate({
       
       case 'certificates':
         return (
-          <div key={section.type} className="mb-8 break-inside-avoid">
+          <div key={section.type} className={`${spacing.section} break-inside-avoid`}>
             <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
-              <Award size={18} className="text-white" />
+              {icon}
               <h3 className="text-sm font-bold uppercase tracking-wider text-white">
                 {section.heading}
               </h3>
@@ -213,7 +377,7 @@ function AtlanticBlueTemplate({
         return (
           <div key={section.type} className="break-inside-avoid">
             <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
-              <Heart size={18} className="text-white" />
+              {icon}
               <h3 className="text-sm font-bold uppercase tracking-wider text-white">
                 {section.heading}
               </h3>
@@ -239,9 +403,9 @@ function AtlanticBlueTemplate({
 
   const renderSidebar = (sidebarSections) => {
     return (
-      <div className="px-6 py-8 flex-1">
+      <div className={`${margins.x} ${margins.y} flex-1`}>
         {/* Photo & Name Section */}
-        <div className="mb-8 text-center break-inside-avoid">
+        <div className={`${spacing.section} text-center break-inside-avoid`}>
           {personalData?.photo ? (
             <img 
               src={personalData.photo} 
@@ -254,16 +418,22 @@ function AtlanticBlueTemplate({
             </div>
           )}
           
-          <h1 className="text-2xl font-bold text-white mb-2 leading-tight">
+          <h1 
+            className="font-bold text-white mb-2 leading-tight"
+            style={{ fontSize: `${typography.heading_size}pt` }}
+          >
             {personalData?.fullName || 'Your Name'}
           </h1>
-          <p className="text-sm text-white/90 font-light tracking-wide">
+          <p 
+            className="text-white/90 font-light tracking-wide"
+            style={{ fontSize: `${typography.body_size}pt` }}
+          >
             {personalData?.professionalTitle || 'Professional Title'}
           </p>
         </div>
 
         {/* CONTACT SECTION */}
-        <div className="mb-8 break-inside-avoid">
+        <div className={`${spacing.section} break-inside-avoid`}>
           <div className="flex items-center gap-2 mb-4 pb-2 border-b border-white/20">
             <Mail size={18} className="text-white" />
             <h3 className="text-sm font-bold uppercase tracking-wider text-white">
@@ -300,20 +470,22 @@ function AtlanticBlueTemplate({
   };
 
   const renderMainColumnSection = (section) => {
+    const icon = getSectionIcon(section.type);
+    
     return (
-      <section key={section.sectionId || `${section.type}-${section.entries[0]?.id}`} className="mb-4 break-inside-avoid">
+      <section key={section.sectionId || `${section.type}-${section.entries[0]?.id}`} className={`${spacing.section} break-inside-avoid`}>
         {section.heading && (
-          <div className="flex items-center gap-3 mb-4 pb-3 border-b-2 border-gray-300">
-            {section.type === 'experience' && <div className="p-2 rounded" style={{ backgroundColor: '#1e3a5f' }}><Briefcase size={18} className="text-white" /></div>}
-            {section.type === 'education' && <div className="p-2 rounded" style={{ backgroundColor: '#1e3a5f' }}><GraduationCap size={18} className="text-white" /></div>}
-            {section.type === 'skills' && <div className="p-2 rounded" style={{ backgroundColor: '#1e3a5f' }}><Lightbulb size={18} className="text-white" /></div>}
-            {section.type === 'projects' && <div className="p-2 rounded" style={{ backgroundColor: '#1e3a5f' }}><FolderOpen size={18} className="text-white" /></div>}
-            <h2 className="text-base font-bold uppercase tracking-wider" style={{ color: '#1e3a5f' }}>
-              {section.heading}
-            </h2>
-          </div>
+          <>
+            <div className="flex items-center gap-3 mb-4">
+              {icon && <div className="p-2 rounded" style={{ backgroundColor: colors.primary }}>{icon}</div>}
+              <h2 className="text-base font-bold uppercase tracking-wider" style={{ color: colors.primary }}>
+                {section.heading}
+              </h2>
+            </div>
+            {renderDivider()}
+          </>
         )}
-        <div className="space-y-4">
+        <div className={spacing.entry}>
           {section.entries.map((entry) => (
             <div key={entry.id} className="break-inside-avoid">
               {renderEntry(section.type, entry)}
@@ -330,9 +502,9 @@ function AtlanticBlueTemplate({
         return (
           <div>
             <div className="mb-2">
-              <h3 className="text-sm font-bold text-gray-900 mb-1">{entry.employer}</h3>
+              <h3 className="text-sm font-bold mb-1" style={{ color: colors.text }}>{entry.employer}</h3>
               <div className="flex justify-between items-start mb-2">
-                <p className="text-xs font-semibold text-gray-700">{entry.job_title || entry.jobTitle}</p>
+                <p className="text-xs font-semibold" style={{ color: colors.text }}>{entry.job_title || entry.jobTitle}</p>
                 <span className="text-[11px] text-gray-600 italic whitespace-nowrap ml-4">
                   {entry.start_date && formatDate(entry.start_date)} - {entry.is_current || entry.isCurrent ? 'present' : formatDate(entry.end_date)} | {entry.location || 'Remote'}
                 </span>
@@ -350,8 +522,8 @@ function AtlanticBlueTemplate({
         return (
           <div>
             <div className="mb-1.5">
-              <h3 className="text-sm font-bold text-gray-900">{entry.degree}</h3>
-              <p className="text-xs text-gray-700 font-semibold mt-1">{entry.school}</p>
+              <h3 className="text-sm font-bold" style={{ color: colors.text }}>{entry.degree}</h3>
+              <p className="text-xs font-semibold mt-1" style={{ color: colors.text }}>{entry.school}</p>
               <span className="text-[11px] text-gray-600 italic">
                 {entry.start_date && formatDate(entry.start_date)} - {entry.is_current ? 'Present' : formatDate(entry.end_date)}
               </span>
@@ -369,7 +541,7 @@ function AtlanticBlueTemplate({
           <div>
             <div className="mb-1.5">
               <div className="flex justify-between items-start">
-                <h3 className="text-sm font-bold text-gray-900">{entry.project_title || entry.projectTitle}</h3>
+                <h3 className="text-sm font-bold" style={{ color: colors.text }}>{entry.project_title || entry.projectTitle}</h3>
                 {(entry.start_date || entry.end_date) && (
                   <span className="text-[11px] text-gray-600 italic whitespace-nowrap ml-4">
                     {formatDate(entry.start_date)} - {entry.is_ongoing ? 'Ongoing' : formatDate(entry.end_date)}
@@ -395,7 +567,7 @@ function AtlanticBlueTemplate({
           <div className="flex items-start gap-2 text-[11px] text-gray-700">
             <span className="text-gray-400 mt-1 flex-shrink-0">•</span>
             <span className="flex-1">
-              <span className="font-semibold">{entry.skill}</span>
+              <span className="font-semibold" style={{ color: colors.text }}>{entry.skill}</span>
               {entry.information && (
                 <span className="text-gray-600"> - {renderHTML(entry.information)}</span>
               )}
@@ -420,6 +592,19 @@ function AtlanticBlueTemplate({
   return (
     <div className="space-y-8">
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&family=Karla:wght@400;600;700&family=Mulish:wght@400;600;700&family=Work+Sans:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Lato:wght@400;700&family=Titillium+Web:wght@400;600;700&family=Barlow:wght@400;600;700&family=Jost:wght@400;600;700&family=Fira+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;500;700&family=Asap:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap');
+        
+        .cv-page {
+          --color-primary: ${colors.primary};
+          --color-secondary: ${colors.secondary};
+          --color-text: ${colors.text};
+          --color-accent: ${colors.accent};
+          font-family: ${bodyFontFamily};
+          font-size: ${typography.body_size}pt;
+          line-height: ${typography.line_height};
+          color: ${colors.text};
+        }
+        
         .rendered-html-content ul {
           margin: 4px 0;
           padding-left: 18px;
@@ -454,16 +639,13 @@ function AtlanticBlueTemplate({
             page-break-after: always;
             break-after: page;
           }
-          
           .cv-page:last-child {
             page-break-after: auto;
           }
-          
           .break-inside-avoid {
             page-break-inside: avoid;
             break-inside: avoid;
           }
-          
           @page {
             size: A4;
             margin: 0;
@@ -481,26 +663,33 @@ function AtlanticBlueTemplate({
             maxWidth: '21cm'
           }}
         >
-          {/* LEFT SIDEBAR */}
-          <div className="w-[35%] text-white flex flex-col" style={{ backgroundColor: '#1e3a5f' }}>
+          <div 
+            className="text-white flex flex-col" 
+            style={{ 
+              backgroundColor: colors.primary,
+              width: sidebarWidth
+            }}
+          >
             {page.isFirstPage ? (
               renderSidebar(page.sidebar)
             ) : (
-              // Show sidebar sections on continuation pages (without header)
               page.sidebar && page.sidebar.length > 0 ? (
-                <div className="px-6 py-8 flex-1">
+                <div className={`${margins.x} ${margins.y} flex-1`}>
                   {page.sidebar.map(section => renderSidebarSection(section))}
                 </div>
               ) : (
-                <div className="px-6 py-8" />
+                <div className={`${margins.x} ${margins.y}`} />
               )
             )}
           </div>
 
-          {/* RIGHT MAIN CONTENT */}
-          <div className="w-[65%] bg-white">
-            <div className="p-8 pt-10">
-              {/* Main column sections */}
+          <div 
+            className="bg-white" 
+            style={{ 
+              width: `calc(100% - ${sidebarWidth})`
+            }}
+          >
+            <div className={`${margins.x} ${margins.y}`}>
               {page.mainColumn && page.mainColumn.map(section => renderMainColumnSection(section))}
             </div>
           </div>

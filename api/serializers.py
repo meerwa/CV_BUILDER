@@ -10,6 +10,9 @@ from .models import (
     LanguagesSection, LanguageEntry
 )
 
+from rest_framework import serializers
+from .models import CVLink
+
 
 # ==================== AUTH SERIALIZERS ====================
 class RegisterSerializer(serializers.ModelSerializer):
@@ -319,7 +322,7 @@ class CVListSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = CV
-        fields = ['id', 'title', 'template', 'template_display', 'created_at', 'updated_at', 'last_edited', 'is_active']
+        fields = ['id', 'title', 'template', 'template_display', 'created_at', 'updated_at', 'last_edited', 'is_active','customize_settings'  ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'last_edited', 'template_display']
     
     def get_last_edited(self, obj):
@@ -385,7 +388,7 @@ class CVDetailSerializer(serializers.ModelSerializer):
             'last_edited', 'is_active',
             'personal_info', 'profile_section', 'education_section',
             'experience_section', 'skills_section', 'projects_section',
-            'certificates_section', 'interests_section', 'languages_section'
+            'certificates_section', 'interests_section', 'languages_section','customize_settings' 
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'last_edited', 'template_display']
     
@@ -397,10 +400,97 @@ class CVUpdateSerializer(serializers.ModelSerializer):
     """Serializer for updating CV basic info"""
     class Meta:
         model = CV
-        fields = ['title', 'template', 'is_active']
+        fields = ['title', 'template', 'is_active', 'customize_settings']  # ✅ AJOUTER ICI
     
     def validate_template(self, value):
         valid_templates = [choice[0] for choice in CV.TEMPLATE_CHOICES]
         if value not in valid_templates:
             raise serializers.ValidationError(f"Invalid template. Choose from: {', '.join(valid_templates)}")
         return value
+    
+    def validate_customize_settings(self, value):
+        """Validate customize_settings structure"""
+        if not isinstance(value, dict):
+            raise serializers.ValidationError("customize_settings must be a dictionary")
+        # Si on veut valider la structure, on peut le faire ici
+        return value
+
+
+
+
+# ==================== CV LINK SERIALIZERS ====================
+
+class CVLinkSerializer(serializers.ModelSerializer):
+    """Serializer pour les liens publics des CVs"""
+    public_url = serializers.SerializerMethodField()
+    full_public_url = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = CVLink
+        fields = [
+            'id',
+            'unique_token',
+            'public_url',
+            'full_public_url',
+            'is_active',
+            'view_count',
+            'last_viewed_at',
+            'created_at',
+            'updated_at'
+        ]
+        read_only_fields = [
+            'id',
+            'unique_token',
+            'public_url',
+            'full_public_url',
+            'view_count',
+            'last_viewed_at',
+            'created_at',
+            'updated_at'
+        ]
+    
+    def get_public_url(self, obj):
+        """Retourne l'URL relative du CV public"""
+        return f"/share/{obj.unique_token}"
+    
+    def get_full_public_url(self, obj):
+        """Retourne l'URL complète du CV public"""
+        request = self.context.get('request')
+        if request:
+            domain = request.build_absolute_uri('/').rstrip('/')
+            return f"{domain}/share/{obj.unique_token}"
+        return f"https://yourdomain.com/share/{obj.unique_token}"
+
+
+class CVLinkCreateSerializer(serializers.ModelSerializer):
+    """Serializer pour créer un lien public"""
+    public_url = serializers.SerializerMethodField()
+    full_public_url = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = CVLink
+        fields = [
+            'id',
+            'unique_token',
+            'public_url',
+            'full_public_url',
+            'is_active',
+            'created_at'
+        ]
+        read_only_fields = [
+            'id',
+            'unique_token',
+            'public_url',
+            'full_public_url',
+            'created_at'
+        ]
+    
+    def get_public_url(self, obj):
+        return f"/share/{obj.unique_token}"
+    
+    def get_full_public_url(self, obj):
+        request = self.context.get('request')
+        if request:
+            domain = request.build_absolute_uri('/').rstrip('/')
+            return f"{domain}/share/{obj.unique_token}"
+        return f"https://yourdomain.com/share/{obj.unique_token}"    

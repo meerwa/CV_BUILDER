@@ -5,6 +5,7 @@ import Login from './Login';
 import Signup from './Signup';
 import Dashboard from './components/Dashboard';
 import Home from './pages/Home';
+import PublicCVView from './pages/PublicCVView.js';  // ✅ AJOUTER CETTE LIGNE
 
 // 🔒 Protected Route
 const ProtectedRoute = ({ children, token }) => {
@@ -38,6 +39,7 @@ function App() {
           {/* Auth Routes */}
           <Route path="/login" element={<Login setToken={setToken} />} />
           <Route path="/signup" element={<Signup setToken={setToken} />} />
+        <Route path="/share/:token" element={<PublicCVView />} />  {/* ✅ Route publique */}
 
           {/* Home (Protected) */}
           <Route

@@ -113,6 +113,39 @@ export const cvAPI = {
     return response.data;
   },
 
+getLink: async (cvId) => {
+    const response = await api.get(`/cvs/${cvId}/link/`);
+    return response.data;
+  },
+
+  /**
+   * Create or regenerate public link for CV
+   * POST /api/cvs/{id}/link/
+   */
+  createLink: async (cvId) => {
+    const response = await api.post(`/cvs/${cvId}/link/`, {});
+    return response.data;
+  },
+
+  /**
+   * Toggle (activate/deactivate) public link
+   * PATCH /api/cvs/{id}/link/
+   */
+  toggleLink: async (cvId, isActive) => {
+    const response = await api.patch(`/cvs/${cvId}/link/`, {
+      is_active: isActive
+    });
+    return response.data;
+  },
+
+  /**
+   * Delete public link for CV
+   * DELETE /api/cvs/{id}/link/
+   */
+  deleteLink: async (cvId) => {
+    const response = await api.delete(`/cvs/${cvId}/link/`);
+    return response.data;
+  },
   /**
    * Get CV by ID with all details
    */
@@ -328,6 +361,8 @@ export const cvAPI = {
     const response = await api.get(`/cvs/${cvId}/languages/`);
     return response.data;
   },
+
+  
 
   /**
    * Update languages section for CV

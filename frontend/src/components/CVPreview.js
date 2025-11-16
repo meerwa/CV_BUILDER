@@ -20,8 +20,28 @@ function CVPreview({
   interestsData,
   languagesData,
   template = 'atlantic-blue',
+  customizeSettings = { // ✅ AJOUTER UNE VALEUR PAR DÉFAUT
+    typography: {
+      body_font: 'source-sans-pro',
+      heading_font: 'source-sans-pro',
+      body_size: 11,
+      heading_size: 16,
+      line_height: 1.5
+    },
+    colors: {
+      primary: '#1e3a5f',
+      secondary: '#ffffff',
+      text: '#333333',
+      accent: '#ff69b4'
+    },
+    layout: {
+      columns: 'two',
+      sidebar_width: '35'
+    }
+  },
   cvId
 }) {
+  console.log('🔍 CVPreview - customizeSettings:', customizeSettings); // ✅ AJOUTER
   
   const [zoom, setZoom] = useState(50); // Default 50% to fit viewport
 
@@ -48,7 +68,8 @@ function CVPreview({
       projectsData,
       certificatesData,
       interestsData,
-      languagesData
+      languagesData,
+      customizeSettings
     };
 
     switch (template) {

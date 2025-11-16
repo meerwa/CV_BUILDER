@@ -1,6 +1,6 @@
-// src/components/templates/CobaltEdgeTemplate.js - FIXED VERSION
+// src/components/templates/CobaltEdgeTemplate.js - WITH SECTION CUSTOMIZER INTEGRATION
 import React, { useState, useEffect } from 'react';
-import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart } from 'lucide-react';
+import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart, User, Briefcase, GraduationCap, Wrench, FolderOpen, Award, Languages as LanguagesIcon } from 'lucide-react';
 import { 
   A4_DIMENSIONS, 
   prepareSections, 
@@ -18,10 +18,146 @@ function CobaltEdgeTemplate({
   certificatesData,
   interestsData,
   languagesData,
+  customizeSettings, 
   fieldsOrder = ['email', 'phone', 'location', 'linkedin', 'website', 'github', 'nationality', 'dateOfBirth', 'drivingLicense', 'disability']
 }) {
   
   const [pages, setPages] = useState([]);
+
+  // ✅ EXTRAIRE LES SETTINGS DE TYPOGRAPHIE
+  const typography = customizeSettings?.typography || {
+    body_font: 'source-sans-pro',
+    heading_font: 'source-sans-pro',
+    body_size: 11,
+    heading_size: 16,
+    line_height: 1.5
+  };
+
+  const getFontFamily = (fontValue) => {
+    const fontMap = {
+      'source-sans-pro': "'Source Sans Pro', sans-serif",
+      'karla': "'Karla', sans-serif",
+      'mulish': "'Mulish', sans-serif",
+      'work-sans': "'Work Sans', sans-serif",
+      'open-sans': "'Open Sans', sans-serif",
+      'ibm-plex-sans': "'IBM Plex Sans', sans-serif",
+      'lato': "'Lato', serif",
+      'titillium-web': "'Titillium Web', serif",
+      'barlow': "'Barlow', serif",
+      'jost': "'Jost', monospace",
+      'fira-sans': "'Fira Sans', monospace",
+      'roboto': "'Roboto', monospace",
+      'rubik': "'Rubik', monospace",
+      'asap': "'Asap', monospace",
+      'nunito': "'Nunito', monospace"
+    };
+    return fontMap[fontValue] || "'Source Sans Pro', sans-serif";
+  };
+
+  const bodyFontFamily = getFontFamily(typography.body_font);
+  const headingFontFamily = getFontFamily(typography.heading_font);
+
+  // ✅ EXTRAIRE LES COULEURS PERSONNALISÉES
+  const colors = customizeSettings?.colors || {
+    primary: '#0f4c75',
+    secondary: '#ffffff',
+    text: '#333333',
+    accent: '#3498db'
+  };
+
+  // ✅ EXTRAIRE LES SETTINGS DE LAYOUT
+  const layout = customizeSettings?.layout || {
+    type: 'full-width',
+    sidebarWidth: 'medium',
+    spacing: 'normal',
+    margins: 'normal'
+  };
+
+  // ✅ EXTRAIRE LES SETTINGS DE SECTIONS
+  const sectionSettings = customizeSettings?.sections || {
+    order: ['profile', 'experience', 'education', 'skills', 'projects', 'certificates', 'languages', 'interests'],
+    visibility: {
+      profile: true,
+      experience: true,
+      education: true,
+      skills: true,
+      projects: true,
+      certificates: true,
+      languages: true,
+      interests: true
+    },
+    dividerStyle: 'line',
+    showIcons: true,
+    iconPosition: 'left'
+  };
+
+  // ✅ CALCULER L'ESPACEMENT EN FONCTION DU SETTING
+  const getSpacing = () => {
+    const spacingMap = {
+      'compact': { section: 'mb-4', entry: 'space-y-2', item: 'mb-1', grid: 'gap-y-1.5' },
+      'normal': { section: 'mb-6', entry: 'space-y-4', item: 'mb-3', grid: 'gap-y-2' },
+      'spacious': { section: 'mb-8', entry: 'space-y-6', item: 'mb-4', grid: 'gap-y-3' }
+    };
+    return spacingMap[layout.spacing] || spacingMap.normal;
+  };
+
+  // ✅ CALCULER LES MARGES EN FONCTION DU SETTING
+  const getMargins = () => {
+    const marginMap = {
+      'narrow': { header: 'px-10 py-6', content: 'px-10 py-6' },
+      'normal': { header: 'px-12 py-8', content: 'px-12 py-8' },
+      'wide': { header: 'px-14 py-10', content: 'px-14 py-10' }
+    };
+    return marginMap[layout.margins] || marginMap.normal;
+  };
+
+  // ✅ FONCTION POUR OBTENIR LE SÉPARATEUR
+  const renderDivider = () => {
+    switch (sectionSettings.dividerStyle) {
+      case 'none':
+        return null;
+      case 'line':
+        return (
+          <div className="pb-2" style={{ 
+            borderBottom: `2px solid ${colors.primary}`,
+            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
+          }}></div>
+        );
+      case 'dotted':
+        return (
+          <div className="pb-2" style={{ 
+            borderBottom: `2px dotted ${colors.primary}`,
+            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
+          }}></div>
+        );
+      case 'double':
+        return (
+          <div className="pb-2" style={{ 
+            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
+          }}>
+            <div className="mb-1" style={{ borderBottom: `1px solid ${colors.primary}` }}></div>
+            <div style={{ borderBottom: `1px solid ${colors.primary}` }}></div>
+          </div>
+        );
+      case 'thick':
+        return (
+          <div className="pb-2" style={{ 
+            borderBottom: `4px solid ${colors.primary}`,
+            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
+          }}></div>
+        );
+      default:
+        return (
+          <div className="pb-2" style={{ 
+            borderBottom: `2px solid ${colors.primary}`,
+            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
+          }}></div>
+        );
+    }
+  };
+
+  const spacing = getSpacing();
+  const margins = getMargins();
 
   useEffect(() => {
     try {
@@ -37,9 +173,31 @@ function CobaltEdgeTemplate({
         languagesData
       };
       
+      // ✅ PRÉPARER LES SECTIONS
       const sections = prepareSections(cvData);
       
-      if (sections.length === 0) {
+      // ✅ FILTRER LES SECTIONS VISIBLES
+      const visibleSections = sections.filter(section => 
+        sectionSettings.visibility[section.type] !== false
+      );
+      
+      // ✅ RÉORGANISER SELON L'ORDRE DÉFINI
+      const orderedSections = [];
+      sectionSettings.order.forEach(sectionType => {
+        const section = visibleSections.find(s => s.type === sectionType);
+        if (section) {
+          orderedSections.push(section);
+        }
+      });
+      
+      // Ajouter les sections non listées à la fin
+      visibleSections.forEach(section => {
+        if (!sectionSettings.order.includes(section.type)) {
+          orderedSections.push(section);
+        }
+      });
+      
+      if (orderedSections.length === 0) {
         setPages([{
           fullWidth: [],
           mainColumn: [],
@@ -49,7 +207,7 @@ function CobaltEdgeTemplate({
         return;
       }
       
-      const paginatedPages = paginateSections(sections);
+      const paginatedPages = paginateSections(orderedSections);
       
       if (paginatedPages.length === 0) {
         setPages([{
@@ -72,7 +230,8 @@ function CobaltEdgeTemplate({
     }
   }, [
     personalData, profileData, educationData, experienceData,
-    skillsData, projectsData, certificatesData, interestsData, languagesData
+    skillsData, projectsData, certificatesData, interestsData, languagesData,
+    sectionSettings // ✅ Ajouter sectionSettings comme dépendance
   ]);
 
   const renderHTML = (htmlString) => {
@@ -126,21 +285,52 @@ function CobaltEdgeTemplate({
     return urls[field];
   };
 
+  // ✅ FONCTION POUR OBTENIR L'ICÔNE DE SECTION
+  const getSectionIcon = (type) => {
+    if (!sectionSettings.showIcons) return null;
+    
+    const iconMap = {
+      profile: <User size={18} style={{ color: colors.primary }} />,
+      experience: <Briefcase size={18} style={{ color: colors.primary }} />,
+      education: <GraduationCap size={18} style={{ color: colors.primary }} />,
+      skills: <Wrench size={18} style={{ color: colors.primary }} />,
+      projects: <FolderOpen size={18} style={{ color: colors.primary }} />,
+      certificates: <Award size={18} style={{ color: colors.primary }} />,
+      languages: <LanguagesIcon size={18} style={{ color: colors.primary }} />,
+      interests: <Heart size={18} style={{ color: colors.primary }} />
+    };
+    
+    return iconMap[type] || null;
+  };
+
   const renderHeader = () => {
     return (
-      <div className="bg-[#0f4c75] text-white px-12 py-8">
+      <div className={`text-white ${margins.header}`} style={{ backgroundColor: colors.primary }}>
         <div className="flex items-start justify-between gap-8">
           {/* Left: Name and contact */}
           <div className="flex-1">
-            <h1 className="text-4xl font-bold mb-1">
+            <h1 
+              className="font-bold"
+              style={{ 
+                fontSize: `${typography.heading_size * 1.5}pt`,
+                marginBottom: `${spacing.item === 'mb-1' ? '4px' : spacing.item === 'mb-3' ? '8px' : '12px'}`
+              }}
+            >
               {personalData?.fullName || 'Your Name'}
             </h1>
-            <p className="text-xl italic text-blue-200 mb-4">
+            <p 
+              className="italic"
+              style={{ 
+                fontSize: `${typography.body_size * 1.2}pt`,
+                color: 'rgba(255, 255, 255, 0.8)',
+                marginBottom: `${spacing.item === 'mb-1' ? '12px' : spacing.item === 'mb-3' ? '16px' : '20px'}`
+              }}
+            >
               {personalData?.professionalTitle || 'Professional Title'}
             </p>
             
             {/* Contact info - grid layout */}
-            <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            <div className={`grid grid-cols-2 gap-x-6 ${spacing.grid} text-sm`}>
               {fieldsOrder.map(field => {
                 const value = getFieldValue(field);
                 const url = getFieldUrl(field);
@@ -178,17 +368,26 @@ function CobaltEdgeTemplate({
   };
 
   const renderSection = (section, pageIndex, sectionIndex) => {
-    // Use sectionId if available for unique keys
     const sectionKey = section.sectionId || `${section.type}-p${pageIndex}-s${sectionIndex}`;
+    const icon = getSectionIcon(section.type);
     
     return (
-      <section key={sectionKey} className="mb-6 break-inside-avoid">
+      <section key={sectionKey} className={`${spacing.section} break-inside-avoid`}>
         {section.heading && (
-          <h2 className="text-base font-bold text-[#0f4c75] mb-3 pb-2 border-b-2 border-[#0f4c75]">
-            {section.heading}
-          </h2>
+          <>
+            <div className="flex items-center gap-2">
+              {icon}
+              <h2 
+                className="text-base font-bold"
+                style={{ color: colors.primary }}
+              >
+                {section.heading}
+              </h2>
+            </div>
+            {renderDivider()}
+          </>
         )}
-        <div className={section.type === 'languages' ? 'grid grid-cols-2 gap-x-12 gap-y-3' : 'space-y-4'}>
+        <div className={section.type === 'languages' ? `grid grid-cols-2 gap-x-12 ${spacing.grid}` : spacing.entry}>
           {section.entries.map((entry) => renderEntry(section.type, entry))}
         </div>
       </section>
@@ -199,7 +398,7 @@ function CobaltEdgeTemplate({
     switch (type) {
       case 'profile':
         return (
-          <div key={entry.id} className="text-sm text-gray-700 leading-relaxed break-inside-avoid">
+          <div key={entry.id} className="text-sm leading-relaxed break-inside-avoid" style={{ color: colors.text }}>
             {renderHTML(entry.text)}
           </div>
         );
@@ -208,21 +407,21 @@ function CobaltEdgeTemplate({
         return (
           <div key={entry.id} className="break-inside-avoid">
             <div className="flex justify-between items-baseline mb-1">
-              <h3 className="text-sm font-bold text-gray-900">
+              <h3 className="text-sm font-bold" style={{ color: colors.primary }}>
                 {entry.job_title || entry.jobTitle}
               </h3>
-              <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
+              <span className="text-xs whitespace-nowrap ml-4" style={{ color: colors.text }}>
                 {formatDate(entry.start_date || entry.startDate)} – {entry.is_current || entry.isCurrent ? formatDate(new Date()) : formatDate(entry.end_date || entry.endDate)}
               </span>
             </div>
-            <p className="text-sm italic text-gray-700 mb-1">
+            <p className="text-sm italic mb-1" style={{ color: colors.text }}>
               {entry.employer}
             </p>
             {entry.location && (
-              <span className="text-xs text-gray-600">{entry.location}</span>
+              <span className="text-xs" style={{ color: colors.text }}>{entry.location}</span>
             )}
             {entry.description && (
-              <div className="text-xs text-gray-700 leading-relaxed mt-2">
+              <div className="text-xs leading-relaxed mt-2" style={{ color: colors.text }}>
                 {renderHTML(entry.description)}
               </div>
             )}
@@ -233,17 +432,17 @@ function CobaltEdgeTemplate({
         return (
           <div key={entry.id} className="break-inside-avoid">
             <div className="flex justify-between items-baseline mb-1">
-              <h3 className="text-sm font-bold text-gray-900">{entry.degree}</h3>
-              <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
+              <h3 className="text-sm font-bold" style={{ color: colors.primary }}>{entry.degree}</h3>
+              <span className="text-xs whitespace-nowrap ml-4" style={{ color: colors.text }}>
                 {formatDate(entry.start_date || entry.startDate)} – {entry.is_current || entry.isCurrent ? formatDate(new Date()) : formatDate(entry.end_date || entry.endDate)}
               </span>
             </div>
-            <p className="text-sm italic text-gray-700 mb-1">{entry.school}</p>
+            <p className="text-sm italic mb-1" style={{ color: colors.text }}>{entry.school}</p>
             {entry.location && (
-              <span className="text-xs text-gray-600">{entry.location}</span>
+              <span className="text-xs" style={{ color: colors.text }}>{entry.location}</span>
             )}
             {entry.description && (
-              <div className="text-xs text-gray-700 leading-relaxed mt-2">
+              <div className="text-xs leading-relaxed mt-2" style={{ color: colors.text }}>
                 {renderHTML(entry.description)}
               </div>
             )}
@@ -254,20 +453,20 @@ function CobaltEdgeTemplate({
         return (
           <div key={entry.id} className="break-inside-avoid">
             <div className="flex justify-between items-baseline mb-1">
-              <h3 className="text-sm font-bold text-gray-900">
+              <h3 className="text-sm font-bold" style={{ color: colors.primary }}>
                 {entry.project_title || entry.projectTitle}
               </h3>
               {(entry.start_date || entry.startDate) && (
-                <span className="text-xs text-gray-600 whitespace-nowrap ml-4">
+                <span className="text-xs whitespace-nowrap ml-4" style={{ color: colors.text }}>
                   {formatDate(entry.start_date || entry.startDate)} – {entry.is_ongoing || entry.isOngoing ? formatDate(new Date()) : formatDate(entry.end_date || entry.endDate)}
                 </span>
               )}
             </div>
             {entry.subtitle && (
-              <p className="text-xs text-gray-600 italic mb-1">{entry.subtitle}</p>
+              <p className="text-xs italic mb-1" style={{ color: colors.text }}>{entry.subtitle}</p>
             )}
             {entry.description && (
-              <div className="text-xs text-gray-700 leading-relaxed">
+              <div className="text-xs leading-relaxed" style={{ color: colors.text }}>
                 {renderHTML(entry.description)}
               </div>
             )}
@@ -277,8 +476,8 @@ function CobaltEdgeTemplate({
       case 'languages':
         return (
           <div key={entry.id} className="flex justify-between items-start break-inside-avoid">
-            <span className="text-sm font-bold text-gray-900">{entry.language}</span>
-            <span className="text-sm text-gray-600">
+            <span className="text-sm font-bold" style={{ color: colors.primary }}>{entry.language}</span>
+            <span className="text-sm" style={{ color: colors.text }}>
               {entry.language_level_display || entry.languageLevel || 'Not specified'}
             </span>
           </div>
@@ -286,12 +485,12 @@ function CobaltEdgeTemplate({
       
       case 'skills':
         return (
-          <div key={entry.id} className="text-sm text-gray-700 break-inside-avoid flex items-start gap-2">
-            <span className="text-gray-500">•</span>
-            <div>
+          <div key={entry.id} className="text-sm break-inside-avoid flex items-start gap-2">
+            <span style={{ color: colors.accent }}>•</span>
+            <div style={{ color: colors.text }}>
               <span className="font-medium">{entry.skill}</span>
               {entry.information && (
-                <span className="text-gray-600"> - {entry.information.replace(/<[^>]*>/g, '')}</span>
+                <span> - {entry.information.replace(/<[^>]*>/g, '')}</span>
               )}
             </div>
           </div>
@@ -300,11 +499,11 @@ function CobaltEdgeTemplate({
       case 'certificates':
         return (
           <div key={entry.id} className="break-inside-avoid flex items-start gap-2">
-            <span className="text-gray-500 text-sm">•</span>
+            <span className="text-sm" style={{ color: colors.accent }}>•</span>
             <div>
-              <p className="text-sm font-bold text-gray-900">{entry.certificate}</p>
+              <p className="text-sm font-bold" style={{ color: colors.primary }}>{entry.certificate}</p>
               {entry.additional_info && (
-                <p className="text-xs text-gray-600 mt-0.5">
+                <p className="text-xs mt-0.5" style={{ color: colors.text }}>
                   {entry.additional_info.replace(/<[^>]*>/g, '')}
                 </p>
               )}
@@ -314,9 +513,9 @@ function CobaltEdgeTemplate({
       
       case 'interests':
         return (
-          <div key={entry.id} className="text-sm text-gray-700 break-inside-avoid flex items-start gap-2">
-            <span className="text-gray-500">•</span>
-            <span>{entry.interest}</span>
+          <div key={entry.id} className="text-sm break-inside-avoid flex items-start gap-2">
+            <span style={{ color: colors.accent }}>•</span>
+            <span style={{ color: colors.text }}>{entry.interest}</span>
           </div>
         );
       
@@ -337,6 +536,23 @@ function CobaltEdgeTemplate({
   return (
     <div className="space-y-8">
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&family=Karla:wght@400;600;700&family=Mulish:wght@400;600;700&family=Work+Sans:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Lato:wght@400;700&family=Titillium+Web:wght@400;600;700&family=Barlow:wght@400;600;700&family=Jost:wght@400;600;700&family=Fira+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;500;700&family=Asap:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap');
+        
+        .cv-page {
+          --color-primary: ${colors.primary};
+          --color-secondary: ${colors.secondary};
+          --color-text: ${colors.text};
+          --color-accent: ${colors.accent};
+          font-family: ${bodyFontFamily};
+          font-size: ${typography.body_size}pt;
+          line-height: ${typography.line_height};
+          color: ${colors.text};
+        }
+        
+        .cv-page h1, .cv-page h2, .cv-page h3, .cv-page h4, .cv-page h5, .cv-page h6 {
+          font-family: ${headingFontFamily};
+        }
+        
         .cobalt-edge-template .rendered-html-content ul {
           margin: 4px 0;
           padding-left: 18px;
@@ -387,16 +603,17 @@ function CobaltEdgeTemplate({
       {pages.map((page, pageIndex) => (
         <div
           key={pageIndex}
-          className="cv-page cobalt-edge-template w-full bg-white"
+          className="cv-page cobalt-edge-template w-full"
           style={{ 
             height: `${A4_DIMENSIONS.HEIGHT_PX}px`,
             width: `${A4_DIMENSIONS.WIDTH_PX}px`,
-            maxWidth: '21cm'
+            maxWidth: '21cm',
+            backgroundColor: colors.secondary
           }}
         >
           {page.isFirstPage && renderHeader()}
           
-          <div className="px-12 py-8">
+          <div className={margins.content}>
             {page.fullWidth && page.fullWidth.map((section, sectionIndex) => 
               renderSection(section, pageIndex, sectionIndex)
             )}

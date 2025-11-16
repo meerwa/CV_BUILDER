@@ -1,29 +1,45 @@
 # api/views.py - COMPLETE WORKING VERSION
+# ==================== IMPORTS - COPIE CECI EN HAUT DE views.py ====================
+
 from rest_framework import generics, permissions, viewsets, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.permissions import AllowAny
+
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from django.shortcuts import get_object_or_404
-from django.http import HttpResponse
+from django.http import HttpResponse, FileResponse
+from django.utils import timezone
+from django.db import IntegrityError
+from django.db import models
 from google.oauth2 import id_token
 from google.auth.transport import requests
+
 import io
+from io import BytesIO
+from datetime import datetime
+import requests as requests_lib
+from PIL import Image as PILImage
+from urllib.parse import urlparse
+
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import cm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.units import cm, inch
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image, PageBreak
 
 from .models import (
     CV, PersonalInfo, ProfileSection, ProfileEntry,
     EducationSection, EducationEntry, ExperienceSection, ExperienceEntry,
     SkillsSection, SkillEntry, ProjectsSection, ProjectEntry,
     CertificatesSection, CertificateEntry, InterestsSection, InterestEntry,
-    LanguagesSection, LanguageEntry
+    LanguagesSection, LanguageEntry, CVLink
 )
+
 from .serializers import (
     RegisterSerializer, UserSerializer,
     CVListSerializer, CVCreateSerializer, CVDetailSerializer, CVUpdateSerializer,
@@ -35,10 +51,9 @@ from .serializers import (
     ProjectsSectionSerializer, ProjectEntrySerializer,
     CertificatesSectionSerializer, CertificateEntrySerializer,
     InterestsSectionSerializer, InterestEntrySerializer,
-    LanguagesSectionSerializer, LanguageEntrySerializer
+    LanguagesSectionSerializer, LanguageEntrySerializer,
+    CVLinkSerializer, CVLinkCreateSerializer
 )
-
-
 # ==================== AUTH VIEWS ====================
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -367,43 +382,317 @@ class CVViewSet(viewsets.ModelViewSet):
     # ==================== DOWNLOAD ENDPOINT ====================
     @action(detail=True, methods=['get'])
     def download(self, request, pk=None):
-        """Download CV as PDF - URL: /api/cvs/{id}/download/"""
+        """
+        Download CV as professional PDF
+        GET /api/cvs/{id}/download/
+        
+        ✅ PDF professionnel avec toutes les données
+        ✅ Inclut photo de profil
+        ✅ Design moderne et lisible
+        ✅ Sections organisées
+        """
+        try:
+            cv = self.get_object()
+            serializer = CVDetailSerializer(cv, context={'request': request})
+            cv_data = serializer.data
+            
+            # Créer le buffer PDF
+            pdf_buffer = BytesIO()
+            doc = SimpleDocTemplate(
+                pdf_buffer,
+                pagesize=A4,
+                rightMargin=1.5*cm,
+                leftMargin=1.5*cm,
+                topMargin=1.5*cm,
+                bottomMargin=1.5*cm
+            )
+            
+            elements = []
+            styles = getSampleStyleSheet()
+            
+            # ==================== CUSTOM STYLES ====================
+            title_style = ParagraphStyle(
+                'CustomTitle',
+                parent=styles['Heading1'],
+                fontSize=28,
+                textColor=colors.HexColor('#1e3a5f'),
+                spaceAfter=6,
+                fontName='Helvetica-Bold',
+                alignment=TA_CENTER
+            )
+            
+            subtitle_style = ParagraphStyle(
+                'Subtitle',
+                parent=styles['Normal'],
+                fontSize=12,
+                textColor=colors.HexColor('#666666'),
+                spaceAfter=12,
+                fontName='Helvetica',
+                alignment=TA_CENTER
+            )
+            
+            section_style = ParagraphStyle(
+                'SectionTitle',
+                parent=styles['Heading2'],
+                fontSize=13,
+                textColor=colors.HexColor('#1e3a5f'),
+                spaceAfter=8,
+                fontName='Helvetica-Bold',
+                borderColor=colors.HexColor('#e0e0e0'),
+                borderWidth=1,
+                borderPadding=5
+            )
+            
+            entry_title_style = ParagraphStyle(
+                'EntryTitle',
+                parent=styles['Heading3'],
+                fontSize=11,
+                textColor=colors.HexColor('#1e3a5f'),
+                spaceAfter=2,
+                fontName='Helvetica-Bold'
+            )
+            
+            entry_subtitle_style = ParagraphStyle(
+                'EntrySubtitle',
+                parent=styles['Normal'],
+                fontSize=10,
+                textColor=colors.HexColor('#666666'),
+                spaceAfter=2,
+                fontName='Helvetica-Oblique'
+            )
+            
+            normal_style = ParagraphStyle(
+                'NormalText',
+                parent=styles['Normal'],
+                fontSize=9,
+                textColor=colors.HexColor('#333333'),
+                spaceAfter=4,
+                alignment=TA_JUSTIFY
+            )
+            
+            # ==================== HEADER WITH PHOTO ====================
+            pi = cv_data.get('personal_info', {})
+            
+            # Colonne photo
+            photo_col = []
+            if pi.get('photo'):
+                try:
+                    photo_url = pi['photo']
+                    if photo_url.startswith('http'):
+                        response = requests_lib.get(photo_url, timeout=5)
+                        img = PILImage.open(BytesIO(response.content))
+                    
+                    img.thumbnail((1.2*inch, 1.2*inch))
+                    
+                    temp_img = BytesIO()
+                    img.save(temp_img, format='PNG')
+                    temp_img.seek(0)
+                    
+                    photo_col.append(Image(temp_img, width=1*inch, height=1*inch))
+                except Exception as e:
+                    print(f"Erreur photo: {e}")
+                    pass
+            
+            if not photo_col:
+                photo_col.append(Spacer(1*inch, 1*inch))
+            
+            # Colonne infos
+            info_col = [
+                Paragraph(pi.get('full_name', 'CV').upper(), title_style),
+                Paragraph(pi.get('professional_title', ''), subtitle_style),
+            ]
+            
+            # Contact info
+            contact_info = []
+            if pi.get('email'):
+                contact_info.append(f"📧 {pi['email']}")
+            if pi.get('phone'):
+                contact_info.append(f"📱 {pi['phone']}")
+            if pi.get('location'):
+                contact_info.append(f"📍 {pi['location']}")
+            
+            if contact_info:
+                info_col.append(Paragraph(" | ".join(contact_info), normal_style))
+            
+            # Créer la table header
+            header_table = Table([[photo_col, info_col]], colWidths=[1.3*inch, None])
+            header_table.setStyle(TableStyle([
+                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                ('VALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('LEFTPADDING', (0, 0), (-1, -1), 10),
+            ]))
+            
+            elements.append(header_table)
+            elements.append(Spacer(1, 0.3*cm))
+            
+            # ==================== PROFILE SECTION ====================
+            profile_section = cv_data.get('profile_section', {})
+            if profile_section.get('entries'):
+                elements.append(Paragraph("PROFILE", section_style))
+                for entry in profile_section['entries']:
+                    if entry.get('visible'):
+                        text = entry.get('text', '').replace('<div>', '').replace('</div>', '').replace('\r', ' ')
+                        elements.append(Paragraph(text, normal_style))
+                elements.append(Spacer(1, 0.2*cm))
+            
+            # ==================== EDUCATION SECTION ====================
+            education_section = cv_data.get('education_section', {})
+            if education_section.get('entries'):
+                elements.append(Paragraph("EDUCATION", section_style))
+                for entry in education_section['entries']:
+                    if entry.get('visible'):
+                        degree = entry.get('degree', 'N/A')
+                        school = entry.get('school', '')
+                        start = entry.get('start_date', '')
+                        end = entry.get('end_date', '')
+                        
+                        date_str = f"{start} - {end if end else 'Present'}" if start else ""
+                        
+                        elements.append(Paragraph(f"{degree} - {school}", entry_title_style))
+                        if date_str:
+                            elements.append(Paragraph(date_str, entry_subtitle_style))
+                        if entry.get('description'):
+                            elements.append(Paragraph(entry['description'], normal_style))
+                        elements.append(Spacer(1, 0.1*cm))
+                elements.append(Spacer(1, 0.2*cm))
+            
+            # ==================== EXPERIENCE SECTION ====================
+            experience_section = cv_data.get('experience_section', {})
+            if experience_section.get('entries'):
+                elements.append(Paragraph("PROFESSIONAL EXPERIENCE", section_style))
+                for entry in experience_section['entries']:
+                    if entry.get('visible'):
+                        title = entry.get('job_title', 'N/A')
+                        company = entry.get('employer', '')
+                        start = entry.get('start_date', '')
+                        end = entry.get('end_date', '')
+                        
+                        date_str = f"{start} - {end if end else 'Present'}" if start else ""
+                        
+                        elements.append(Paragraph(f"{title} at {company}", entry_title_style))
+                        if date_str:
+                            elements.append(Paragraph(date_str, entry_subtitle_style))
+                        if entry.get('description'):
+                            elements.append(Paragraph(entry['description'], normal_style))
+                        elements.append(Spacer(1, 0.1*cm))
+                elements.append(Spacer(1, 0.2*cm))
+            
+            # ==================== SKILLS SECTION ====================
+            skills_section = cv_data.get('skills_section', {})
+            if skills_section.get('entries'):
+                elements.append(Paragraph("SKILLS", section_style))
+                skills_list = []
+                for entry in skills_section['entries']:
+                    if entry.get('visible'):
+                        skill = entry.get('skill', '')
+                        level = entry.get('skill_level', '')
+                        skills_list.append(f"• {skill} ({level})" if level else f"• {skill}")
+                
+                if skills_list:
+                    elements.append(Paragraph(" | ".join(skills_list), normal_style))
+                elements.append(Spacer(1, 0.2*cm))
+            
+            # ==================== PROJECTS SECTION ====================
+            projects_section = cv_data.get('projects_section', {})
+            if projects_section.get('entries'):
+                elements.append(Paragraph("PROJECTS", section_style))
+                for entry in projects_section['entries']:
+                    if entry.get('visible'):
+                        title = entry.get('project_title', 'N/A')
+                        elements.append(Paragraph(title, entry_title_style))
+                        if entry.get('description'):
+                            elements.append(Paragraph(entry['description'], normal_style))
+                        elements.append(Spacer(1, 0.1*cm))
+                elements.append(Spacer(1, 0.2*cm))
+            
+            # ==================== LANGUAGES SECTION ====================
+            languages_section = cv_data.get('languages_section', {})
+            if languages_section.get('entries'):
+                elements.append(Paragraph("LANGUAGES", section_style))
+                langs = []
+                for entry in languages_section['entries']:
+                    if entry.get('visible'):
+                        lang = entry.get('language', '')
+                        level = entry.get('language_level', '')
+                        langs.append(f"• {lang} ({level})" if level else f"• {lang}")
+                
+                if langs:
+                    elements.append(Paragraph(" | ".join(langs), normal_style))
+            
+            # ==================== BUILD PDF ====================
+            doc.build(elements)
+            
+            pdf_buffer.seek(0)
+            
+            response = FileResponse(
+                pdf_buffer,
+                as_attachment=True,
+                filename=f"{cv.title}.pdf",
+                content_type='application/pdf'
+            )
+            
+            print(f'✅ PDF generated: {cv.title}')
+            return response
+            
+        except Exception as e:
+            print(f'❌ Error generating PDF: {str(e)}')
+            import traceback
+            traceback.print_exc()
+            return Response(
+                {'error': f'Failed to generate PDF: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    # ==================== PUBLIC LINK ENDPOINTS ====================
+    @action(detail=True, methods=['get', 'post', 'patch', 'delete'], url_path='link')
+    def link(self, request, pk=None):
+        """
+        Manage public link for CV
+        GET    /api/cvs/{id}/link/     - Get existing link
+        POST   /api/cvs/{id}/link/     - Create new link
+        PATCH  /api/cvs/{id}/link/     - Toggle link status (is_active)
+        DELETE /api/cvs/{id}/link/     - Delete link
+        """
         cv = self.get_object()
         
-        buffer = io.BytesIO()
-        doc = SimpleDocTemplate(
-            buffer,
-            pagesize=A4,
-            rightMargin=2*cm,
-            leftMargin=2*cm,
-            topMargin=2*cm,
-            bottomMargin=2*cm
-        )
+        if request.method == 'GET':
+            # Get existing link or return empty
+            cv_link = CVLink.objects.filter(cv=cv).first()
+            if not cv_link:
+                return Response({'detail': 'No public link found'}, status=status.HTTP_404_NOT_FOUND)
+            
+            serializer = CVLinkSerializer(cv_link, context={'request': request})
+            return Response(serializer.data)
         
-        elements = []
-        styles = getSampleStyleSheet()
+        elif request.method == 'POST':
+            # Create new link
+            cv_link, created = CVLink.objects.get_or_create(cv=cv)
+            serializer = CVLinkCreateSerializer(cv_link, context={'request': request})
+            return Response(serializer.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
         
-        title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
-            fontSize=24,
-            textColor=colors.HexColor('#1e3a5f'),
-            spaceAfter=6,
-            fontName='Helvetica-Bold'
-        )
+        elif request.method == 'PATCH':
+            # Toggle link status
+            cv_link = CVLink.objects.filter(cv=cv).first()
+            if not cv_link:
+                return Response({'detail': 'No public link found'}, status=status.HTTP_404_NOT_FOUND)
+            
+            is_active = request.data.get('is_active')
+            if is_active is not None:
+                cv_link.is_active = is_active
+                cv_link.save()
+            
+            serializer = CVLinkSerializer(cv_link, context={'request': request})
+            return Response(serializer.data)
         
-        # Build PDF content
-        if hasattr(cv, 'personal_info'):
-            pi = cv.personal_info
-            if pi.full_name:
-                elements.append(Paragraph(pi.full_name, title_style))
-        
-        doc.build(elements)
-        buffer.seek(0)
-        
-        response = HttpResponse(buffer, content_type='application/pdf')
-        response['Content-Disposition'] = f'attachment; filename="{cv.title}.pdf"'
-        return response
+        elif request.method == 'DELETE':
+            # Delete link
+            cv_link = CVLink.objects.filter(cv=cv).first()
+            if not cv_link:
+                return Response({'detail': 'No public link found'}, status=status.HTTP_404_NOT_FOUND)
+            
+            cv_link.delete()
+            return Response({'detail': 'Link deleted successfully'}, status=status.HTTP_204_NO_CONTENT)
+
 
 
 # ==================== ENTRY VIEWSETS ====================
@@ -541,3 +830,57 @@ class LanguageEntryViewSet(viewsets.ModelViewSet):
         cv = get_object_or_404(CV, id=cv_id, user=self.request.user)
         languages_section, created = LanguagesSection.objects.get_or_create(cv=cv)
         serializer.save(section=languages_section)
+        
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def share_cv_view(request, token):
+    """
+    Affiche publiquement un CV via son token unique
+    GET /api/share/{token}/
+    
+    ✅ CORRIGÉ:
+    - Incrémente le compteur UNE SEULE FOIS
+    - Pas de double appel
+    """
+    try:
+        # Récupérer le lien public
+        cv_link = get_object_or_404(CVLink, unique_token=token)
+        
+        # Vérifier que le lien est actif
+        if not cv_link.is_active:
+            return Response(
+                {'error': 'This public link has been deactivated'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        
+        # ✅ CORRIGÉ: Incrémenter DIRECTEMENT avec update() - une seule requête
+        CVLink.objects.filter(pk=cv_link.pk).update(
+            view_count=models.F('view_count') + 1,
+            last_viewed_at=timezone.now()
+        )
+        
+        # Rafraîchir le compteur
+        cv_link.refresh_from_db()
+        
+        # Récupérer le CV complet
+        cv = cv_link.cv
+        
+        print(f'✅ CV "{cv.title}" viewed - Total views: {cv_link.view_count}')
+        
+        # Retourner les détails du CV
+        serializer = CVDetailSerializer(cv, context={'request': request})
+        return Response(serializer.data)
+        
+    except CVLink.DoesNotExist:
+        return Response(
+            {'error': 'Public link not found'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+    except Exception as e:
+        print(f'❌ Error accessing public CV: {str(e)}')
+        import traceback
+        traceback.print_exc()
+        return Response(
+            {'error': 'Failed to retrieve CV'},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
