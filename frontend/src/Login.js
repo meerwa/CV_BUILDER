@@ -25,7 +25,7 @@ function Login({ setToken }) {
       setToken(res.data.access);
       navigate('/home');
     } catch (err) {
-      setError(err.response?.data?.error || 'Erreur de connexion');
+      setError(err.response?.data?.error || 'Login failed');
     } finally {
       setLoading(false);
     }
@@ -77,11 +77,11 @@ function Login({ setToken }) {
               <FileText className="text-white" size={32} />
             </div>
             <h1 className="text-4xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mb-2">
-              CVify
+              CVNest
             </h1>
             <p className="text-gray-600 text-sm flex items-center justify-center gap-1">
               <Sparkles size={14} className="text-pink-500" />
-              Bienvenue ! Connectez-vous à votre compte
+              Welcome back! Sign in to your account
             </p>
           </div>
 
@@ -106,7 +106,7 @@ function Login({ setToken }) {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="votre@email.com"
+                  placeholder="your@email.com"
                   value={form.email}
                   onChange={handleChange}
                   required
@@ -119,7 +119,7 @@ function Login({ setToken }) {
             {/* Champ Mot de passe */}
             <div className="group">
               <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
-                Mot de passe
+                Password
               </label>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-pink-500 transition-colors pointer-events-none z-10" size={20} />
@@ -146,11 +146,11 @@ function Login({ setToken }) {
               {loading ? (
                 <>
                   <div className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  Connexion en cours...
+                  Signing in...
                 </>
               ) : (
                 <>
-                  Se connecter
+                  Sign in
                   <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                 </>
               )}
@@ -181,12 +181,12 @@ function Login({ setToken }) {
 
           {/* Lien d'inscription */}
           <p className="mt-6 text-center text-sm text-gray-600">
-            Pas encore inscrit ?{' '}
+            Don't have an account?{' '}
             <Link
               to="/signup"
               className="font-semibold text-pink-600 hover:text-rose-600 transition-colors relative inline-block"
             >
-              <span className="relative z-10">Créer un compte</span>
+              <span className="relative z-10">Create account</span>
               <span className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-pink-400 to-rose-400 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></span>
             </Link>
           </p>

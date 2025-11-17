@@ -1,5 +1,6 @@
-// PersonalInfo.js
+// PersonalInfo.js - Updated with new collapsed design
 import React, { useState, useEffect } from 'react';
+import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Heart, Car, Edit2 } from 'lucide-react';
 import { cvAPI } from '../services/api';
 
 function PersonalInfo({ personalData, setPersonalData, fieldsOrder, setFieldsOrder, cvId }) {
@@ -23,16 +24,16 @@ function PersonalInfo({ personalData, setPersonalData, fieldsOrder, setFieldsOrd
   const [selectedFields, setSelectedFields] = useState([]);
 
   const allAvailableFields = [
-    { key: 'phone', label: 'Phone', icon: '📞', hasLink: false, required: true },
-    { key: 'email', label: 'Email', icon: '✉️', hasLink: false, required: true },
-    { key: 'location', label: 'Location', icon: '📍', hasLink: false },
-    { key: 'linkedin', label: 'LinkedIn', icon: '💼', hasLink: true },
-    { key: 'website', label: 'Website', icon: '🌐', hasLink: true },
-    { key: 'github', label: 'GitHub', icon: '💻', hasLink: true },
-    { key: 'nationality', label: 'Nationality', icon: '🌍', hasLink: false },
-    { key: 'dateOfBirth', label: 'Date of Birth', icon: '🎂', hasLink: false },
-    { key: 'disability', label: 'Disability', icon: '♿', hasLink: false },
-    { key: 'drivingLicense', label: 'Driving License', icon: '🚗', hasLink: false }
+    { key: 'phone', label: 'Phone', icon: Phone, hasLink: false, required: true },
+    { key: 'email', label: 'Email', icon: Mail, hasLink: false, required: true },
+    { key: 'location', label: 'Location', icon: MapPin, hasLink: false },
+    { key: 'linkedin', label: 'LinkedIn', icon: Linkedin, hasLink: true },
+    { key: 'website', label: 'Website', icon: Globe, hasLink: true },
+    { key: 'github', label: 'GitHub', icon: Github, hasLink: true },
+    { key: 'nationality', label: 'Nationality', icon: Flag, hasLink: false },
+    { key: 'dateOfBirth', label: 'Date of Birth', icon: Calendar, hasLink: false },
+    { key: 'disability', label: 'Disability', icon: Heart, hasLink: false },
+    { key: 'drivingLicense', label: 'Driving License', icon: Car, hasLink: false }
   ];
 
   useEffect(() => {
@@ -230,44 +231,65 @@ function PersonalInfo({ personalData, setPersonalData, fieldsOrder, setFieldsOrd
     return allAvailableFields.find(f => f.key === fieldKey);
   };
 
+  const getFieldIcon = (fieldKey) => {
+    const field = getFieldConfig(fieldKey);
+    if (!field) return null;
+    const IconComponent = field.icon;
+    return <IconComponent size={20} className="text-gray-500" />;
+  };
+
   return (
     <div style={styles.container}>
-      <style>{`
-        * {
-          box-sizing: border-box;
-        }
-      `}</style>
-
       {!isExpanded ? (
-        <div style={styles.collapsedView}>
+        <div 
+          style={styles.collapsedView}
+          onClick={() => setIsExpanded(true)}
+        >
           <button 
             style={styles.editButton}
-            onClick={() => setIsExpanded(true)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsExpanded(true);
+            }}
           >
-            ✏️
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
           </button>
           
           <div style={styles.collapsedContent}>
             <div style={styles.collapsedInfo}>
-              <h3 style={styles.collapsedName}>{personalData.fullName || 'Your Name'}</h3>
-              <p style={styles.collapsedTitle}>{personalData.professionalTitle || 'Professional Title'}</p>
+              <h2 style={styles.collapsedName}>
+                {personalData.fullName || 'Your Name'}
+              </h2>
               
               <div style={styles.collapsedFields}>
-                {selectedFields.map(fieldKey => {
-                  const field = getFieldConfig(fieldKey);
-                  const value = personalData[fieldKey];
-                  if (!value || !field) return null;
-                  return (
-                    <p key={fieldKey} style={styles.collapsedField}>
-                      <span style={styles.fieldIcon}>{field.icon}</span>
-                      <span>{value}</span>
-                    </p>
-                  );
-                })}
+                {/* Only show email, phone, and location */}
+                {personalData.email && (
+                  <div style={styles.collapsedField}>
+                    <Mail size={20} style={{ color: '#6b7280', flexShrink: 0 }} />
+                    <span style={styles.fieldValue}>{personalData.email}</span>
+                  </div>
+                )}
+                {personalData.phone && (
+                  <div style={styles.collapsedField}>
+                    <Phone size={20} style={{ color: '#6b7280', flexShrink: 0 }} />
+                    <span style={styles.fieldValue}>{personalData.phone}</span>
+                  </div>
+                )}
+                {personalData.location && (
+                  <div style={styles.collapsedField}>
+                    <MapPin size={20} style={{ color: '#6b7280', flexShrink: 0 }} />
+                    <span style={styles.fieldValue}>{personalData.location}</span>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div style={styles.collapsedPhoto}>
+            <div 
+              style={styles.collapsedPhoto}
+            >
               {personalData.photo ? (
                 <img 
                   src={personalData.photo} 
@@ -276,7 +298,10 @@ function PersonalInfo({ personalData, setPersonalData, fieldsOrder, setFieldsOrd
                 />
               ) : (
                 <div style={styles.photoPlaceholder}>
-                  📷
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#adb5bd" strokeWidth="1.5">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
                 </div>
               )}
             </div>
@@ -328,6 +353,7 @@ function PersonalInfo({ personalData, setPersonalData, fieldsOrder, setFieldsOrd
             {selectedFields.map((fieldKey, index) => {
               const field = getFieldConfig(fieldKey);
               if (!field) return null;
+              const IconComponent = field.icon;
               
               return (
                 <div
@@ -343,7 +369,7 @@ function PersonalInfo({ personalData, setPersonalData, fieldsOrder, setFieldsOrd
                     {field.required && <span style={styles.required}> (required)</span>}
                   </label>
                   <div style={styles.inputWrapper}>
-                    <span style={styles.icon}>{field.icon}</span>
+                    <IconComponent size={18} className="text-gray-400" />
                     <input
                       type={fieldKey === 'dateOfBirth' ? 'date' : fieldKey === 'email' ? 'email' : 'text'}
                       value={personalData[fieldKey] || ''}
@@ -490,88 +516,89 @@ function PersonalInfo({ personalData, setPersonalData, fieldsOrder, setFieldsOrd
 const styles = {
   container: {
     background: '#fff',
-    borderRadius: '12px',
+    borderRadius: '16px',
     border: '1px solid #f0f0f0',
     boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
     overflow: 'hidden',
   },
   collapsedView: {
-    padding: '24px',
+    padding: '32px',
     position: 'relative',
+    minHeight: '180px',
     cursor: 'pointer',
-    transition: 'all 0.3s ease',
+    transition: 'background 0.2s ease',
   },
   editButton: {
     position: 'absolute',
-    top: '16px',
-    right: '16px',
-    width: '40px',
-    height: '40px',
-    borderRadius: '8px',
+    top: '20px',
+    right: '20px',
+    width: '44px',
+    height: '44px',
+    borderRadius: '50%',
     border: 'none',
-    background: '#f5f5f5',
-    color: '#333',
+    background: 'linear-gradient(135deg, #ff1493 0%, #ff69b4 100%)',
+    color: '#fff',
     cursor: 'pointer',
-    fontSize: '18px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 2px 8px rgba(255, 20, 147, 0.3)',
     transition: 'all 0.2s ease',
   },
   collapsedContent: {
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: '24px',
+    alignItems: 'center',
+    gap: '32px',
   },
   collapsedInfo: {
     flex: 1,
   },
   collapsedName: {
-    fontSize: '20px',
+    fontSize: '28px',
     fontWeight: '700',
-    margin: '0 0 8px 0',
+    margin: '0 0 24px 0',
     color: '#1a1a1a',
-  },
-  collapsedTitle: {
-    fontSize: '14px',
-    color: '#666',
-    margin: '0 0 16px 0',
-    fontWeight: '500',
+    letterSpacing: '-0.5px',
   },
   collapsedFields: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '8px',
+    gap: '16px',
   },
   collapsedField: {
-    margin: '0',
-    fontSize: '13px',
-    color: '#555',
     display: 'flex',
     alignItems: 'center',
-    gap: '8px',
+    gap: '12px',
   },
-  fieldIcon: {
-    fontSize: '16px',
+  fieldValue: {
+    fontSize: '15px',
+    color: '#2c3e50',
+    fontWeight: '500',
   },
   collapsedPhoto: {
     flexShrink: 0,
+    cursor: 'pointer',
+    transition: 'opacity 0.2s ease',
+    marginTop: '8px',
   },
   photoImage: {
-    width: '120px',
-    height: '120px',
-    borderRadius: '12px',
+    width: '140px',
+    height: '140px',
+    borderRadius: '50%',
     objectFit: 'cover',
-    border: '2px solid #f0f0f0',
+    border: '3px solid #e5e7eb',
   },
   photoPlaceholder: {
-    width: '120px',
-    height: '120px',
-    borderRadius: '12px',
-    background: '#f9f9f9',
-    border: '2px dashed #e0e0e0',
+    width: '140px',
+    height: '140px',
+    borderRadius: '50%',
+    background: '#f3f4f6',
+    border: '2px solid #e5e7eb',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontSize: '32px',
+    color: '#adb5bd',
   },
   formSection: {
     padding: '28px',
@@ -613,7 +640,7 @@ const styles = {
   photoCircle: {
     width: '140px',
     height: '140px',
-    borderRadius: '12px',
+    borderRadius: '50%',
     cursor: 'pointer',
     overflow: 'hidden',
     border: '2px solid #f0f0f0',
@@ -667,13 +694,9 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     background: '#fff',
-    padding: '6px 8px',
+    padding: '8px 12px',
     borderRadius: '6px',
     border: '1px solid #e8e8e8',
-  },
-  icon: {
-    fontSize: '16px',
-    flexShrink: 0,
   },
   wrapperInput: {
     flex: 1,

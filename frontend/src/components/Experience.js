@@ -1,8 +1,8 @@
-// Experience.js
+// Experience.js - Updated with Briefcase Icon
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { experienceAPI, cvAPI } from '../services/api';
-import '../css/Education.css'; // Reusing same CSS
+import '../css/Education.css';
 
 function Experience({ experienceData, setExperienceData, cvId }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -12,7 +12,6 @@ function Experience({ experienceData, setExperienceData, cvId }) {
   const [draggedItem, setDraggedItem] = useState(null);
   const [entriesOrder, setEntriesOrder] = useState([]);
   
-  // Form state for editing entry
   const [formData, setFormData] = useState({
     jobTitle: '',
     employer: '',
@@ -307,7 +306,9 @@ function Experience({ experienceData, setExperienceData, cvId }) {
         <div className="education-collapsed" onClick={() => setIsExpanded(true)}>
           <div className="education-header-collapsed">
             <div className="education-icon-title">
-              <span className="education-icon">💼</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="education-icon">
+                <path d="M14 6V4h-4v2h4zM4 8v11h16V8H4zm16-2c1.11 0 2 .89 2 2v11c0 1.11-.89 2-2 2H4c-1.11 0-2-.89-2-2l.01-11c0-1.11.88-2 1.99-2h4V4c0-1.11.89-2 2-2h4c1.11 0 2 .89 2 2v2h4z"/>
+              </svg>
               <h3>{experienceData?.heading || 'Professional Experience'}</h3>
             </div>
             <svg 
@@ -327,7 +328,10 @@ function Experience({ experienceData, setExperienceData, cvId }) {
         <div className="education-expanded">
           <div className="education-header-expanded">
             <div className="education-icon-title">
-              <span className="education-icon">💼</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="education-icon">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
               <h3>{experienceData?.heading || 'Professional Experience'}</h3>
             </div>
             <div className="header-actions">

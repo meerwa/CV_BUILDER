@@ -1,4 +1,4 @@
-// Interests.js - FIXED VERSION
+// Interests.js - Updated with Guitar Icon
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { interestAPI, cvAPI } from '../services/api';
@@ -283,7 +283,9 @@ function Interests({ interestsData, setInterestsData, cvId }) {
         <div className="education-collapsed" onClick={() => setIsExpanded(true)}>
           <div className="education-header-collapsed">
             <div className="education-icon-title">
-              <span className="education-icon">❤️</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="education-icon">
+                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+              </svg>
               <h3>{interestsData?.heading || 'Interests'}</h3>
             </div>
             <svg 
@@ -303,7 +305,9 @@ function Interests({ interestsData, setInterestsData, cvId }) {
         <div className="education-expanded">
           <div className="education-header-expanded">
             <div className="education-icon-title">
-              <span className="education-icon">❤️</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="education-icon">
+                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+              </svg>
               <h3>{interestsData?.heading || 'Interests'}</h3>
             </div>
             <div className="header-actions">

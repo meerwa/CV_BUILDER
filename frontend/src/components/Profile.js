@@ -1,4 +1,4 @@
-//Profile.js - FIXED
+//Profile.js - Updated with User Card Icon
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { profileAPI, cvAPI } from '../services/api';
@@ -17,7 +17,6 @@ function Profile({ profileData, setProfileData, cvId }) {
     if (profileData) {
       setHeadingText(profileData.heading || 'Profile');
       
-      // Initialize entries order
       if (profileData.entries_order && profileData.entries_order.length > 0) {
         setEntriesOrder(profileData.entries_order);
       } else if (profileData.entries) {
@@ -26,7 +25,6 @@ function Profile({ profileData, setProfileData, cvId }) {
     }
   }, [profileData]);
 
-  // Get ordered entries based on entriesOrder
   const getOrderedEntries = () => {
     if (!profileData?.entries) return [];
     
@@ -43,7 +41,6 @@ function Profile({ profileData, setProfileData, cvId }) {
       .map(id => entriesMap[id])
       .filter(entry => entry !== undefined);
     
-    // Add any entries not in the order list
     const orderedIds = new Set(entriesOrder);
     const remaining = profileData.entries.filter(entry => !orderedIds.has(entry.id));
     
@@ -54,7 +51,6 @@ function Profile({ profileData, setProfileData, cvId }) {
     if (!cvId) return;
     
     try {
-      // ✅ FIX: L'API renvoie directement l'objet, pas response.data
       const newEntry = await profileAPI.create(cvId, {
         text: '',
         visible: true,
@@ -73,11 +69,9 @@ function Profile({ profileData, setProfileData, cvId }) {
       
       setEntriesOrder(newOrder);
       
-      // Open modal immediately
       setEditingEntry(newEntry.id);
       setEditText('');
       
-      // Save the new order
       await saveEntriesOrder(newOrder);
     } catch (error) {
       console.error('❌ Error adding entry:', error);
@@ -149,7 +143,6 @@ function Profile({ profileData, setProfileData, cvId }) {
         setEditText('');
       }
       
-      // Save the new order
       await saveEntriesOrder(newOrder);
       
       console.log('✅ Profile entry deleted');
@@ -259,7 +252,9 @@ function Profile({ profileData, setProfileData, cvId }) {
         <div className="profile-collapsed" onClick={() => setIsExpanded(true)}>
           <div className="profile-header-collapsed">
             <div className="profile-icon-title">
-              <span className="profile-icon">👤</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="profile-icon">
+                <path d="M22 3H2C.9 3 0 3.9 0 5v14c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H2V5h20v14zM14 17v-1.5c0-1.4-1.1-2.5-2.5-2.5S9 14.1 9 15.5V17H7v-1.5C7 13 9 11 11.5 11s4.5 2 4.5 4.5V17h-2zm-2.5-7c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+              </svg>
               <h3>{profileData?.heading || 'Profile'}</h3>
             </div>
             <svg 
@@ -279,7 +274,9 @@ function Profile({ profileData, setProfileData, cvId }) {
         <div className="profile-expanded">
           <div className="profile-header-expanded">
             <div className="profile-icon-title">
-              <span className="profile-icon">👤</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="profile-icon">
+                <path d="M22 3H2C.9 3 0 3.9 0 5v14c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H2V5h20v14zM14 17v-1.5c0-1.4-1.1-2.5-2.5-2.5S9 14.1 9 15.5V17H7v-1.5C7 13 9 11 11.5 11s4.5 2 4.5 4.5V17h-2zm-2.5-7c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+              </svg>
               <h3>{profileData?.heading || 'Profile'}</h3>
             </div>
             <div className="header-actions">
@@ -344,7 +341,6 @@ function Profile({ profileData, setProfileData, cvId }) {
         </div>
       )}
 
-      {/* Heading Edit Modal */}
       {editingHeading && (
         <div className="edit-modal-overlay" onClick={() => setEditingHeading(false)}>
           <div className="edit-modal-small" onClick={(e) => e.stopPropagation()}>
@@ -377,7 +373,6 @@ function Profile({ profileData, setProfileData, cvId }) {
         </div>
       )}
 
-      {/* Entry Edit Modal */}
       {editingEntry !== null && (
         <div className="edit-modal-overlay" onClick={() => setEditingEntry(null)}>
           <div className="edit-modal" onClick={(e) => e.stopPropagation()}>

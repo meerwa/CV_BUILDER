@@ -1,4 +1,4 @@
-// Projects.js - COMPLETELY FIXED
+// Projects.js - Updated with Folder Icon
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { projectAPI, cvAPI } from '../services/api';
@@ -316,7 +316,9 @@ function Projects({ projectsData, setProjectsData, cvId }) {
         <div className="education-collapsed" onClick={() => setIsExpanded(true)}>
           <div className="education-header-collapsed">
             <div className="education-icon-title">
-              <span className="education-icon">📁</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="education-icon">
+                <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/>
+              </svg>
               <h3>{projectsData?.heading || 'Projects'}</h3>
             </div>
             <svg 
@@ -336,7 +338,9 @@ function Projects({ projectsData, setProjectsData, cvId }) {
         <div className="education-expanded">
           <div className="education-header-expanded">
             <div className="education-icon-title">
-              <span className="education-icon">📁</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="education-icon">
+                <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/>
+              </svg>
               <h3>{projectsData?.heading || 'Projects'}</h3>
             </div>
             <div className="header-actions">

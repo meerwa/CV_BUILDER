@@ -26,9 +26,9 @@ function Signup() {
         if (data.email) setError(data.email[0]);
         else if (data.username) setError(data.username[0]);
         else if (data.detail) setError(data.detail);
-        else setError('Erreur lors de l\'inscription');
+        else setError('Registration error');
       } else {
-        setError('Erreur lors de l\'inscription');
+        setError('Registration error');
       }
       console.error(data);
     } finally {
@@ -46,7 +46,7 @@ function Signup() {
       });
       navigate('/login');
     } catch (err) {
-      setError('Inscription Google échouée');
+      setError('Google signup failed');
       console.error(err.response?.data || err);
     } finally {
       setLoading(false);
@@ -72,11 +72,11 @@ function Signup() {
               <FileText className="text-white" size={32} />
             </div>
             <h1 className="text-4xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mb-2">
-              CVify
+              CVNest
             </h1>
             <p className="text-gray-600 text-sm flex items-center justify-center gap-1">
               <Sparkles size={14} className="text-pink-500" />
-              Créez votre compte et commencez gratuitement
+              Create your account and start
             </p>
           </div>
 
@@ -93,7 +93,7 @@ function Signup() {
             {/* Champ Nom d'utilisateur */}
             <div className="group">
               <label htmlFor="username" className="block text-sm font-semibold text-gray-700 mb-2">
-                Nom d'utilisateur
+                Username
               </label>
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-pink-500 transition-colors pointer-events-none z-10" size={20} />
@@ -101,7 +101,7 @@ function Signup() {
                   id="username"
                   name="username"
                   type="text"
-                  placeholder="Choisissez un nom d'utilisateur"
+                  placeholder="Choose a username"
                   value={form.username}
                   onChange={handleChange}
                   required
@@ -122,7 +122,7 @@ function Signup() {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="votre.email@exemple.com"
+                  placeholder="your.email@example.com"
                   value={form.email}
                   onChange={handleChange}
                   required
@@ -135,7 +135,7 @@ function Signup() {
             {/* Champ Mot de passe */}
             <div className="group">
               <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
-                Mot de passe
+                Password
               </label>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-pink-500 transition-colors pointer-events-none z-10" size={20} />
@@ -143,7 +143,7 @@ function Signup() {
                   id="password"
                   name="password"
                   type="password"
-                  placeholder="Créez un mot de passe sécurisé"
+                  placeholder="Create a secure password"
                   value={form.password}
                   onChange={handleChange}
                   required
@@ -154,7 +154,7 @@ function Signup() {
               </div>
               <p className="mt-2 text-xs text-gray-500 flex items-center gap-1.5">
                 <Check size={14} className="text-pink-500" />
-                Minimum 6 caractères
+                Minimum 6 characters
               </p>
             </div>
 
@@ -167,11 +167,11 @@ function Signup() {
               {loading ? (
                 <>
                   <div className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  Création en cours...
+                  Creating account...
                 </>
               ) : (
                 <>
-                  Créer mon compte
+                  Create account
                   <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                 </>
               )}
@@ -202,17 +202,17 @@ function Signup() {
 
           {/* Lien de connexion */}
           <p className="mt-6 text-center text-sm text-gray-600">
-            Vous avez déjà un compte ?{' '}
+            Already have an account?{' '}
             <Link
               to="/login"
               className="font-semibold text-pink-600 hover:text-rose-600 transition-colors relative inline-block"
             >
-              Se connecter
+              Sign in
             </Link>
           </p>
 
           {/* Conditions d'utilisation */}
-          <p className="mt-4 text-center text-xs text-gray-500 leading-relaxed">
+          {/* <p className="mt-4 text-center text-xs text-gray-500 leading-relaxed">
             En vous inscrivant, vous acceptez nos{' '}
             <a href="#" onClick={(e) => e.preventDefault()} className="text-pink-600 hover:text-rose-600 transition-colors underline">
               Conditions d'utilisation
@@ -221,7 +221,7 @@ function Signup() {
             <a href="#" onClick={(e) => e.preventDefault()} className="text-pink-600 hover:text-rose-600 transition-colors underline">
               Politique de confidentialité
             </a>
-          </p>
+          </p> */}
         </div>
       </div>
 

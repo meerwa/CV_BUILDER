@@ -1,4 +1,4 @@
-//Education.js - FIXED
+//Education.js - COMPLETE UPDATED WITH GRADUATION CAP ICON
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { educationAPI, cvAPI } from '../services/api';
@@ -12,7 +12,6 @@ function Education({ educationData, setEducationData, cvId }) {
   const [draggedItem, setDraggedItem] = useState(null);
   const [entriesOrder, setEntriesOrder] = useState([]);
   
-  // Form state for editing entry
   const [formData, setFormData] = useState({
     degree: '',
     school: '',
@@ -27,7 +26,6 @@ function Education({ educationData, setEducationData, cvId }) {
     if (educationData) {
       setHeadingText(educationData.heading || 'Education');
       
-      // Initialize entries order
       if (educationData.entries_order && educationData.entries_order.length > 0) {
         setEntriesOrder(educationData.entries_order);
       } else if (educationData.entries) {
@@ -62,7 +60,6 @@ function Education({ educationData, setEducationData, cvId }) {
     if (!cvId) return;
     
     try {
-      // ✅ FIX: L'API renvoie directement l'objet, pas response.data
       const newEntry = await educationAPI.create(cvId, {
         degree: '',
         school: '',
@@ -87,7 +84,6 @@ function Education({ educationData, setEducationData, cvId }) {
       
       setEntriesOrder(newOrder);
       
-      // Open modal immediately
       setEditingEntry(newEntry.id);
       setFormData({
         degree: '',
@@ -128,7 +124,6 @@ function Education({ educationData, setEducationData, cvId }) {
     try {
       const entry = educationData.entries.find(e => e.id === editingEntry);
       
-      // ✅ Prepare data - clean empty URLs
       const dataToSave = {
         degree: formData.degree || '',
         school: formData.school || '',
@@ -140,7 +135,6 @@ function Education({ educationData, setEducationData, cvId }) {
         order: entry?.order ?? 0
       };
       
-      // ✅ Only add school_url if it's not empty
       if (formData.schoolUrl && formData.schoolUrl.trim() !== '') {
         dataToSave.school_url = formData.schoolUrl;
       }
@@ -306,7 +300,9 @@ function Education({ educationData, setEducationData, cvId }) {
         <div className="education-collapsed" onClick={() => setIsExpanded(true)}>
           <div className="education-header-collapsed">
             <div className="education-icon-title">
-              <span className="education-icon">🎓</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="education-icon">
+                <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+              </svg>
               <h3>{educationData?.heading || 'Education'}</h3>
             </div>
             <svg 
@@ -326,7 +322,9 @@ function Education({ educationData, setEducationData, cvId }) {
         <div className="education-expanded">
           <div className="education-header-expanded">
             <div className="education-icon-title">
-              <span className="education-icon">🎓</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="education-icon">
+                <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+              </svg>
               <h3>{educationData?.heading || 'Education'}</h3>
             </div>
             <div className="header-actions">
