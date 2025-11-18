@@ -59,7 +59,7 @@ function ClassicTemplate({
 
   // ✅ EXTRAIRE LES COULEURS PERSONNALISÉES
   const colors = customizeSettings?.colors || {
-    primary: '#1e3a5f',
+    primary: '#000000',
     secondary: '#ffffff',
     text: '#333333',
     accent: '#ff69b4'

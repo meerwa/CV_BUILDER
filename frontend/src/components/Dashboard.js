@@ -13,7 +13,6 @@ import Languages from './Languages';
 import CVPreview from './CVPreview';
 import Customize from './Customize'; // ✅ AJOUTER CETTE LIGNE
 import Links from './Links';
-
 import { cvAPI } from '../services/api';
 
 // ==================== ADD CONTENT MODAL ====================

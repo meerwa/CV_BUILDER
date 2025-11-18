@@ -393,21 +393,8 @@ const ContextMenu = ({ resume, onEdit, onDuplicate, onDelete, position, onClose 
         <Edit2 size={16} />
         <span className="font-medium">Edit title</span>
       </button>
-      <button
-        className="w-full px-4 py-2.5 text-left hover:bg-gray-50 transition-colors flex items-center gap-3 text-gray-700"
-        onClick={() => { onDuplicate(); onClose(); }}
-      >
-        <Copy size={16} />
-        <span className="font-medium">Duplicate</span>
-      </button>
-      <button
-        className="w-full px-4 py-2.5 text-left transition-colors flex items-center gap-3 text-gray-400 cursor-not-allowed relative"
-        disabled
-      >
-        <Languages size={16} />
-        <span className="font-medium">AI translate</span>
-        <span className="ml-auto text-xs bg-gray-100 px-2 py-0.5 rounded-full">Beta</span>
-      </button>
+      
+     
       <div className="h-px bg-gray-100 my-2"></div>
       <button
         className="w-full px-4 py-2.5 text-left hover:bg-rose-50 transition-colors flex items-center gap-3 text-rose-600"

@@ -22,14 +22,11 @@ const ATLANTIC_CONFIG = {
 };
 
 export function getFirstPageContentHeight() {
-  let height = A4_DIMENSIONS.HEIGHT_PX;
-  height -= (ATLANTIC_CONFIG.borderWidth * 2);
-  height -= (ATLANTIC_CONFIG.topMargin + ATLANTIC_CONFIG.bottomMargin);
-  height -= ATLANTIC_CONFIG.headerHeight;
-  height -= (ATLANTIC_CONFIG.safeZoneTop + ATLANTIC_CONFIG.safeZoneBottom);
-  return height;
+  let height = A4_DIMENSIONS.HEIGHT_PX; // 1123px
+  height -= ATLANTIC_CONFIG.topMargin; // -60
+  height -= ATLANTIC_CONFIG.bottomMargin; // -60
+  return height - 100; // ✅ Marge de sécurité réduite de 25+25 à 100 total
 }
-
 export function getContinuationPageContentHeight() {
   let height = A4_DIMENSIONS.HEIGHT_PX;
   height -= (ATLANTIC_CONFIG.borderWidth * 2);
@@ -286,7 +283,7 @@ export function paginateSections(sections) {
       const needsHeading = isFirstChunkOfThisSection;
       const heightNeeded = (needsHeading ? headingHeight : 0) + entryHeight;
       
-      if (mainColumnHeight + heightNeeded > maxHeight) {
+if (mainColumnHeight + heightNeeded > maxHeight * 0.95) {
         if (currentSectionEntries.length > 0) {
           currentPage.mainColumn.push({
             type: section.type,
@@ -316,9 +313,10 @@ export function paginateSections(sections) {
   });
   
   // Push the last page with main column content
-  if (currentPage.mainColumn.length > 0) {
-    pages.push(currentPage);
-  }
+// ✅ CORRECTION : Push the last page même si mainColumn est vide (pour sidebar seule)
+if (currentPage.mainColumn.length > 0 || currentPage.isFirstPage) {
+  pages.push(currentPage);
+}
   
   // Now process sidebar sections - distribute them across existing pages
   let currentPageIndex = 0;

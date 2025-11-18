@@ -10,15 +10,15 @@ export const A4_DIMENSIONS = {
 
 // Classic template configuration
 const CLASSIC_CONFIG = {
-  headerHeight: 180,
-  topMargin: 64,
-  bottomMargin: 64,
-  leftMargin: 64,
-  rightMargin: 64,
+  headerHeight: 120,  // ✅ Hauteur du header
+  topMargin: 48,      // ✅ Réduit de 64 à 48
+  bottomMargin: 48,   // ✅ Réduit de 64 à 48
+  leftMargin: 48,     // ✅ Réduit de 64 à 48
+  rightMargin: 48,    // ✅ Réduit de 64 à 48
   borderWidth: 0,
   sectionSpacing: 16,
-  safeZoneTop: 20,
-  safeZoneBottom: 20,
+  safeZoneTop: 10,    // ✅ Réduit de 20 à 10
+  safeZoneBottom: 10, // ✅ Réduit de 20 à 10
 };
 
 export function getFirstPageContentHeight() {

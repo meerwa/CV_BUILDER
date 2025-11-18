@@ -1,4 +1,4 @@
-// src/utils/pagination-cyan-gray.js - CYAN GRAY SPECIFIC PAGINATION
+// src/utils/paginationcyangray.js - VERSION CORRIGÉE COMPLÈTE
 
 export const A4_DIMENSIONS = {
   WIDTH_PX: 794,
@@ -8,15 +8,15 @@ export const A4_DIMENSIONS = {
 };
 
 export const TEMPLATE_CONFIG = {
-  headerHeight: 190,
+  headerHeight: 180,  // Réduit pour plus d'espace
   topMargin: 50,
   bottomMargin: 50,
   leftMargin: 50,
   rightMargin: 50,
   borderWidth: 14,
-  sectionSpacing: 16,
-  safeZoneTop: 20,
-  safeZoneBottom: 30,
+  sectionSpacing: 14,  // Réduit
+  safeZoneTop: 15,     // Réduit
+  safeZoneBottom: 20,  // Réduit
 };
 
 export function getFirstPageContentHeight() {
@@ -42,59 +42,65 @@ export function estimateEntryHeight(entry, sectionType) {
   switch (sectionType) {
     case 'profile':
       const textLength = entry.text?.replace(/<[^>]*>/g, '').length || 0;
-      const lines = Math.ceil(textLength / 110); // Even more chars per line
-      height = lines * 14 + 8; // Further reduced
+      const lines = Math.ceil(textLength / 100);
+      height = lines * 15 + 6;
       break;
       
     case 'experience':
     case 'education':
-      height = 38; // Further reduced from 45
+      height = 42;
       if (entry.description) {
         const descLength = entry.description.replace(/<[^>]*>/g, '').length;
-        const descLines = Math.ceil(descLength / 75); // More chars per line
-        height += descLines * 11; // Further reduced
+        const descLines = Math.ceil(descLength / 80);
+        height += descLines * 13;
       }
-      height += 8; // Further reduced from 10
+      height += 10;
       break;
       
     case 'projects':
-      height = 36; // Further reduced from 42
-      if (entry.subtitle) height += 12; // Reduced from 14
+      height = 38;
+      if (entry.subtitle) height += 14;
       if (entry.description) {
         const descLength = entry.description.replace(/<[^>]*>/g, '').length;
-        const descLines = Math.ceil(descLength / 75); // More chars per line
-        height += descLines * 11; // Further reduced
+        const descLines = Math.ceil(descLength / 80);
+        height += descLines * 13;
       }
-      height += 8; // Further reduced from 10
+      height += 10;
       break;
       
     case 'skills':
-      height = 28; // Further reduced from 32
-      if (entry.information) height += 13; // Reduced from 15
+      height = 32;
+      if (entry.information) {
+        const infoLength = entry.information.replace(/<[^>]*>/g, '').length;
+        height += Math.ceil(infoLength / 50) * 12;
+      }
       break;
       
     case 'languages':
-      height = 26; // Further reduced from 30
+      height = 32;
       break;
       
     case 'certificates':
-      height = 30; // Further reduced from 34
-      if (entry.additional_info) height += 12; // Reduced from 14
+      height = 34;
+      if (entry.additional_info) {
+        const infoLength = entry.additional_info.replace(/<[^>]*>/g, '').length;
+        height += Math.ceil(infoLength / 50) * 12;
+      }
       break;
       
     case 'interests':
-      height = 20; // Further reduced from 22
+      height = 22;
       break;
       
     default:
-      height = 35; // Further reduced from 40
+      height = 40;
   }
   
   return height;
 }
 
 export function getSectionHeadingHeight() {
-  return 32; // Further reduced from 38 to save more space
+  return 36;
 }
 
 function getOrderedEntries(entries, entriesOrder) {
@@ -268,138 +274,150 @@ export function paginateSections(sections) {
   fullWidthSections.forEach(section => {
     const headingHeight = getSectionHeadingHeight();
     let currentSectionEntries = [];
-    let isFirstChunkOfThisSection = true;
+    let needsHeadingForSection = true;
     
-    section.entries.forEach((entry) => {
+    section.entries.forEach((entry, entryIndex) => {
       const entryHeight = estimateEntryHeight(entry, section.type);
-      const needsHeading = isFirstChunkOfThisSection;
-      const heightNeeded = (needsHeading ? headingHeight : 0) + entryHeight;
+      const heightWithHeading = needsHeadingForSection ? headingHeight : 0;
+      const totalHeight = heightWithHeading + entryHeight;
       
-      if (mainColumnHeight + heightNeeded > maxHeight) {
-        if (currentSectionEntries.length > 0) {
-          currentPage.fullWidth.push({
-            type: section.type,
-            heading: isFirstChunkOfThisSection ? section.heading : null,
-            entries: currentSectionEntries,
-            sectionId: `${section.type}-${sectionCounter++}`
-          });
-          isFirstChunkOfThisSection = false;
-        }
+      // Si on dépasse, on sauvegarde et on change de page
+      if (mainColumnHeight + totalHeight > maxHeight && currentSectionEntries.length > 0) {
+        currentPage.fullWidth.push({
+          type: section.type,
+          heading: needsHeadingForSection ? section.heading : null,
+          entries: currentSectionEntries,
+          sectionId: `${section.type}-${sectionCounter++}`
+        });
         
+        needsHeadingForSection = false;
         startNewPage();
         currentSectionEntries = [];
       }
       
       currentSectionEntries.push(entry);
-      mainColumnHeight += (needsHeading ? headingHeight : 0) + entryHeight;
+      mainColumnHeight += (needsHeadingForSection ? headingHeight : 0) + entryHeight;
+      needsHeadingForSection = false;
     });
     
+    // Ajouter les entrées restantes
     if (currentSectionEntries.length > 0) {
+      const finalHeading = currentPage.fullWidth.find(s => s.type === section.type) ? null : section.heading;
       currentPage.fullWidth.push({
         type: section.type,
-        heading: isFirstChunkOfThisSection ? section.heading : null,
+        heading: finalHeading,
         entries: currentSectionEntries,
         sectionId: `${section.type}-${sectionCounter++}`
       });
     }
   });
   
-  // Sync column heights after full-width
+  // Synchroniser les hauteurs des colonnes
   sidebarLeftHeight = mainColumnHeight;
   sidebarRightHeight = mainColumnHeight;
   
-  // Process sidebar columns
-  let leftIndex = 0, leftEntryIndex = 0;
-  let rightIndex = 0, rightEntryIndex = 0;
+  // Process sidebar sections
+  let leftIndex = 0, leftEntryIndex = 0, leftSectionStarted = false;
+  let rightIndex = 0, rightEntryIndex = 0, rightSectionStarted = false;
   
   const hasMore = () => {
     return leftIndex < sidebarLeftSections.length || rightIndex < sidebarRightSections.length;
   };
   
   while (hasMore()) {
-    let somethingAdded = false;
+    let addedSomething = false;
     
-    // Try left column
+    // Essayer d'ajouter à gauche
     if (leftIndex < sidebarLeftSections.length) {
       const section = sidebarLeftSections[leftIndex];
       
       if (leftEntryIndex < section.entries.length) {
-        const needsHeading = leftEntryIndex === 0;
+        const needsHeading = !leftSectionStarted;
         const headingHeight = needsHeading ? getSectionHeadingHeight() : 0;
         const entry = section.entries[leftEntryIndex];
         const entryHeight = estimateEntryHeight(entry, section.type);
-        const heightNeeded = headingHeight + entryHeight;
+        const totalHeight = headingHeight + entryHeight;
         
-        if (sidebarLeftHeight + heightNeeded <= maxHeight) {
+        if (sidebarLeftHeight + totalHeight <= maxHeight) {
           let pageSection = currentPage.sidebarLeft.find(s => s.type === section.type);
           if (!pageSection) {
-            pageSection = { 
+            pageSection = {
               type: section.type,
-              heading: needsHeading ? section.heading : null, 
-              entries: [] 
+              heading: needsHeading ? section.heading : null,
+              entries: []
             };
             currentPage.sidebarLeft.push(pageSection);
           }
+          
           pageSection.entries.push(entry);
-          sidebarLeftHeight += heightNeeded;
+          sidebarLeftHeight += totalHeight;
           leftEntryIndex++;
-          somethingAdded = true;
+          leftSectionStarted = true;
+          addedSomething = true;
           
           if (leftEntryIndex >= section.entries.length) {
             leftIndex++;
             leftEntryIndex = 0;
+            leftSectionStarted = false;
           }
         }
       } else {
         leftIndex++;
         leftEntryIndex = 0;
+        leftSectionStarted = false;
       }
     }
     
-    // Try right column
+    // Essayer d'ajouter à droite
     if (rightIndex < sidebarRightSections.length) {
       const section = sidebarRightSections[rightIndex];
       
       if (rightEntryIndex < section.entries.length) {
-        const needsHeading = rightEntryIndex === 0;
+        const needsHeading = !rightSectionStarted;
         const headingHeight = needsHeading ? getSectionHeadingHeight() : 0;
         const entry = section.entries[rightEntryIndex];
         const entryHeight = estimateEntryHeight(entry, section.type);
-        const heightNeeded = headingHeight + entryHeight;
+        const totalHeight = headingHeight + entryHeight;
         
-        if (sidebarRightHeight + heightNeeded <= maxHeight) {
+        if (sidebarRightHeight + totalHeight <= maxHeight) {
           let pageSection = currentPage.sidebarRight.find(s => s.type === section.type);
           if (!pageSection) {
-            pageSection = { 
+            pageSection = {
               type: section.type,
-              heading: needsHeading ? section.heading : null, 
-              entries: [] 
+              heading: needsHeading ? section.heading : null,
+              entries: []
             };
             currentPage.sidebarRight.push(pageSection);
           }
+          
           pageSection.entries.push(entry);
-          sidebarRightHeight += heightNeeded;
+          sidebarRightHeight += totalHeight;
           rightEntryIndex++;
-          somethingAdded = true;
+          rightSectionStarted = true;
+          addedSomething = true;
           
           if (rightEntryIndex >= section.entries.length) {
             rightIndex++;
             rightEntryIndex = 0;
+            rightSectionStarted = false;
           }
         }
       } else {
         rightIndex++;
         rightEntryIndex = 0;
+        rightSectionStarted = false;
       }
     }
     
-    if (!somethingAdded && hasMore()) {
+    // Si on n'a rien pu ajouter mais qu'il reste du contenu, nouvelle page
+    if (!addedSomething && hasMore()) {
       startNewPage();
       sidebarLeftHeight = 0;
       sidebarRightHeight = 0;
     }
   }
   
+  // Ajouter la dernière page si elle a du contenu
   if (currentPage.fullWidth.length > 0 || currentPage.sidebarLeft.length > 0 || currentPage.sidebarRight.length > 0) {
     pages.push(currentPage);
   }

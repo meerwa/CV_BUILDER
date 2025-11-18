@@ -91,15 +91,26 @@ function CobaltEdgeTemplate({
     iconPosition: 'left'
   };
 
-  // ✅ CALCULER L'ESPACEMENT EN FONCTION DU SETTING
-  const getSpacing = () => {
-    const spacingMap = {
-      'compact': { section: 'mb-4', entry: 'space-y-2', item: 'mb-1', grid: 'gap-y-1.5' },
-      'normal': { section: 'mb-6', entry: 'space-y-4', item: 'mb-3', grid: 'gap-y-2' },
-      'spacious': { section: 'mb-8', entry: 'space-y-6', item: 'mb-4', grid: 'gap-y-3' }
-    };
-    return spacingMap[layout.spacing] || spacingMap.normal;
+const getSpacing = () => {
+  const spacingMap = {
+    'compact': { 
+      section: 'mb-2',      // Réduit
+      entry: 'space-y-1',
+      grid: 'gap-y-1' 
+    },
+    'normal': { 
+      section: 'mb-3',      // Réduit de mb-4 → mb-3
+      entry: 'space-y-1.5', // Réduit de space-y-2 → space-y-1.5
+      grid: 'gap-y-1.5'     // Réduit
+    },
+    'spacious': { 
+      section: 'mb-5',      // Réduit de mb-6 → mb-5
+      entry: 'space-y-2',   // Réduit
+      grid: 'gap-y-2'       // Réduit
+    }
   };
+  return spacingMap[layout.spacing] || spacingMap.normal;
+};
 
   // ✅ CALCULER LES MARGES EN FONCTION DU SETTING
   const getMargins = () => {
@@ -112,49 +123,49 @@ function CobaltEdgeTemplate({
   };
 
   // ✅ FONCTION POUR OBTENIR LE SÉPARATEUR
-  const renderDivider = () => {
-    switch (sectionSettings.dividerStyle) {
-      case 'none':
-        return null;
-      case 'line':
-        return (
-          <div className="pb-2" style={{ 
-            borderBottom: `2px solid ${colors.primary}`,
-            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
-          }}></div>
-        );
-      case 'dotted':
-        return (
-          <div className="pb-2" style={{ 
-            borderBottom: `2px dotted ${colors.primary}`,
-            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
-          }}></div>
-        );
-      case 'double':
-        return (
-          <div className="pb-2" style={{ 
-            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
-          }}>
-            <div className="mb-1" style={{ borderBottom: `1px solid ${colors.primary}` }}></div>
-            <div style={{ borderBottom: `1px solid ${colors.primary}` }}></div>
-          </div>
-        );
-      case 'thick':
-        return (
-          <div className="pb-2" style={{ 
-            borderBottom: `4px solid ${colors.primary}`,
-            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
-          }}></div>
-        );
-      default:
-        return (
-          <div className="pb-2" style={{ 
-            borderBottom: `2px solid ${colors.primary}`,
-            marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-3' ? '12px' : '16px'}` 
-          }}></div>
-        );
-    }
-  };
+ const renderDivider = () => {
+  switch (sectionSettings.dividerStyle) {
+    case 'none':
+      return null;
+    case 'line':
+      return (
+        <div className="pb-1" style={{  // Changé de pb-2 → pb-1
+          borderBottom: `2px solid ${colors.primary}`,
+          marginBottom: '6px'  // Réduit de 8px/12px/16px → 6px
+        }}></div>
+      );
+    case 'dotted':
+      return (
+        <div className="pb-1" style={{ 
+          borderBottom: `2px dotted ${colors.primary}`,
+          marginBottom: '6px'
+        }}></div>
+      );
+    case 'double':
+      return (
+        <div className="pb-1" style={{ 
+          marginBottom: '6px'
+        }}>
+          <div className="mb-0.5" style={{ borderBottom: `1px solid ${colors.primary}` }}></div>
+          <div style={{ borderBottom: `1px solid ${colors.primary}` }}></div>
+        </div>
+      );
+    case 'thick':
+      return (
+        <div className="pb-1" style={{ 
+          borderBottom: `4px solid ${colors.primary}`,
+          marginBottom: '6px'
+        }}></div>
+      );
+    default:
+      return (
+        <div className="pb-1" style={{ 
+          borderBottom: `2px solid ${colors.primary}`,
+          marginBottom: '6px'
+        }}></div>
+      );
+  }
+};
 
   const spacing = getSpacing();
   const margins = getMargins();
@@ -373,9 +384,9 @@ function CobaltEdgeTemplate({
     
     return (
       <section key={sectionKey} className={`${spacing.section} break-inside-avoid`}>
-        {section.heading && (
+         {section.heading && (
           <>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 mb-1">
               {icon}
               <h2 
                 className="text-base font-bold"
@@ -385,6 +396,7 @@ function CobaltEdgeTemplate({
               </h2>
             </div>
             {renderDivider()}
+            
           </>
         )}
         <div className={section.type === 'languages' ? `grid grid-cols-2 gap-x-12 ${spacing.grid}` : spacing.entry}>

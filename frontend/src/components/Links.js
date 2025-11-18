@@ -28,7 +28,7 @@ function Links({ cvId }) {
       setCvLink(response);
     } catch (err) {
       console.error('❌ Error loading CV link:', err);
-      setError('Failed to load link information');
+      setError('');
     } finally {
       setLoading(false);
     }

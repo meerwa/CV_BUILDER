@@ -209,18 +209,35 @@ export function prepareSections(cvData) {
   }
   
   // Languages - LEFT sidebar
-  if (cvData.languagesData?.entries?.some(e => e.visible)) {
-    const orderedEntries = getOrderedEntries(
-      cvData.languagesData.entries.filter(e => e.visible),
-      cvData.languagesData.entries_order
-    );
-    sections.push({
-      type: 'languages',
-      heading: cvData.languagesData.heading || 'LANGUAGES',
-      entries: orderedEntries,
-      layout: 'sidebar-left'
-    });
-  }
+ // Dans paginationflower.js, remplacer la section Languages par :
+
+// Languages - LEFT sidebar
+if (cvData.languagesData?.entries?.some(e => e.visible)) {
+  const languageLevelMap = {
+    'basic': 'Basic',
+    'conversational': 'Conversational',
+    'proficient': 'Proficient',
+    'fluent': 'Fluent',
+    'native': 'Native/Bilingual'
+  };
+  
+  const orderedEntries = getOrderedEntries(
+    cvData.languagesData.entries.filter(e => e.visible),
+    cvData.languagesData.entries_order
+  ).map(entry => ({
+    ...entry,
+    language_level_display: entry.language_level 
+      ? (languageLevelMap[entry.language_level] || entry.language_level)
+      : null
+  }));
+  
+  sections.push({
+    type: 'languages',
+    heading: cvData.languagesData.heading || 'LANGUAGES',
+    entries: orderedEntries,
+    layout: 'sidebar-left'
+  });
+}
   
   // Interests - RIGHT sidebar
   if (cvData.interestsData?.entries?.some(e => e.visible)) {

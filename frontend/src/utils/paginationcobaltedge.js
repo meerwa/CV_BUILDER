@@ -9,16 +9,17 @@ export const A4_DIMENSIONS = {
 };
 
 // Cobalt Edge template configuration
+// Cobalt Edge template configuration
 export const COBALT_EDGE_CONFIG = {
-  headerHeight: 200,
+  headerHeight: 180,      // Réduit de 200 → 180
   topMargin: 0,
   bottomMargin: 0,
   leftMargin: 48,
   rightMargin: 48,
   borderWidth: 0,
-  sectionSpacing: 24,
-  safeZoneTop: 32,
-  safeZoneBottom: 32,
+  sectionSpacing: 12,     // Réduit de 24 → 12
+  safeZoneTop: 20,        // Réduit de 32 → 20
+  safeZoneBottom: 20,     // Réduit de 32 → 20
 };
 
 export function getFirstPageContentHeight() {
@@ -37,66 +38,35 @@ export function getContinuationPageContentHeight() {
 }
 
 export function estimateEntryHeight(entry, sectionType) {
-  let height = 0;
-  
   switch (sectionType) {
     case 'profile':
-      const textLength = entry.text?.replace(/<[^>]*>/g, '').length || 0;
-      const lines = Math.ceil(textLength / 110);
-      height = lines * 16 + 8;
-      break;
-      
+      const len = (entry.text || '').replace(/<[^>]*>/g, '').length;
+      return Math.ceil(len / 100) * 16 + 10;  // Plus compact
+
     case 'experience':
     case 'education':
-      height = 50; // Reduced from 60
-      if (entry.description) {
-        const descLength = entry.description.replace(/<[^>]*>/g, '').length;
-        const descLines = Math.ceil(descLength / 75); // Increased from 60
-        height += descLines * 12; // Reduced from 14
-      }
-      height += 12; // Reduced from 16
-      break;
-      
     case 'projects':
-      height = 45; // Reduced from 55
-      if (entry.subtitle) height += 16; // Reduced from 18
+      let h = 55;  // Réduit de 78 → 55
       if (entry.description) {
-        const descLength = entry.description.replace(/<[^>]*>/g, '').length;
-        const descLines = Math.ceil(descLength / 75);
-        height += descLines * 12;
+        const lines = Math.ceil(entry.description.replace(/<[^>]*>/g, '').length / 90);
+        h += lines * 14;  // Réduit de 17 → 14
       }
-      height += 12;
-      break;
-      
+      return h + 10;  // Réduit de 20 → 10
+
     case 'skills':
-      height = 24; // Reduced from 28
-      if (entry.information) height += 10; // Reduced from 12
-      break;
-      
     case 'languages':
-      height = 32; // Reduced from 36
-      break;
-      
     case 'certificates':
-      height = 38; // Reduced from 42
-      if (entry.additional_info) height += 16; // Reduced from 18
-      break;
-      
     case 'interests':
-      height = 22; // Reduced from 24
-      break;
-      
+      return 24;  // Réduit de 36 → 24
+
     default:
-      height = 40; // Reduced from 45
+      return 50;  // Réduit de 80 → 50
   }
-  
-  return height;
 }
 
 export function getSectionHeadingHeight() {
-  return 40; // Reduced from 48
+  return 38;  // Réduit de 56 → 38
 }
-
 function getOrderedEntries(entries, entriesOrder) {
   if (!entries || entries.length === 0) return [];
   if (!entriesOrder || entriesOrder.length === 0) return entries;
@@ -185,18 +155,35 @@ export function prepareSections(cvData) {
     });
   }
   
-  if (cvData.languagesData?.entries?.some(e => e.visible)) {
-    const orderedEntries = getOrderedEntries(
-      cvData.languagesData.entries.filter(e => e.visible),
-      cvData.languagesData.entries_order
-    );
-    sections.push({
-      type: 'languages',
-      heading: cvData.languagesData.heading || 'LANGUAGES',
-      entries: orderedEntries,
-      layout: 'full-width'
-    });
-  }
+  // Dans paginationflower.js, remplacer la section Languages par :
+
+// Languages - LEFT sidebar
+if (cvData.languagesData?.entries?.some(e => e.visible)) {
+  const languageLevelMap = {
+    'basic': 'Basic',
+    'conversational': 'Conversational',
+    'proficient': 'Proficient',
+    'fluent': 'Fluent',
+    'native': 'Native/Bilingual'
+  };
+  
+  const orderedEntries = getOrderedEntries(
+    cvData.languagesData.entries.filter(e => e.visible),
+    cvData.languagesData.entries_order
+  ).map(entry => ({
+    ...entry,
+    language_level_display: entry.language_level 
+      ? (languageLevelMap[entry.language_level] || entry.language_level)
+      : null
+  }));
+  
+  sections.push({
+    type: 'languages',
+    heading: cvData.languagesData.heading || 'LANGUAGES',
+    entries: orderedEntries,
+    layout: 'sidebar-left'
+  });
+}
   
   if (cvData.certificatesData?.entries?.some(e => e.visible)) {
     const orderedEntries = getOrderedEntries(

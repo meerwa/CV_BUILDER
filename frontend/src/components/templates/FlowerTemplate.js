@@ -1,4 +1,4 @@
-// src/components/templates/FlowerTemplate.js - FULL LAYOUT INTEGRATION
+// src/components/templates/FlowerTemplate.js - FULL LAYOUT INTEGRATION FIXED
 import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart, User, Briefcase, GraduationCap, FolderOpen, Wrench, Languages, Award } from 'lucide-react';
 import { 
@@ -112,16 +112,6 @@ function FlowerTemplate({
     return marginMap[layout.margins] || marginMap.normal;
   };
 
-  // ✅ CALCULER LA LARGEUR DE LA SIDEBAR
-  const getSidebarWidth = () => {
-    const widthMap = {
-      'small': '28%',
-      'medium': '33%',
-      'large': '40%'
-    };
-    return widthMap[layout.sidebarWidth] || '33%';
-  };
-
   // ✅ FONCTION POUR OBTENIR LE SÉPARATEUR
   const renderDivider = () => {
     const primaryColor = colors ? colors.primary : '#5a7c5e';
@@ -182,7 +172,6 @@ function FlowerTemplate({
 
   const spacing = getSpacing();
   const margins = getMargins();
-  const sidebarWidth = getSidebarWidth();
 
   useEffect(() => {
     try {
@@ -198,8 +187,11 @@ function FlowerTemplate({
         languagesData
       };
       
+      console.log('🌸 FlowerTemplate - Preparing sections...');
+      
       // ✅ PRÉPARER LES SECTIONS
       const sections = prepareSections(cvData);
+      console.log('🌸 FlowerTemplate - Prepared sections:', sections);
       
       // ✅ FILTRER LES SECTIONS VISIBLES
       const visibleSections = sections.filter(section => 
@@ -222,23 +214,26 @@ function FlowerTemplate({
         }
       });
       
+      console.log('🌸 FlowerTemplate - Ordered sections:', orderedSections);
+      
       if (orderedSections.length === 0) {
         setPages([{
           fullWidth: [],
-          sidebar: [],
-          mainColumn: [],
+          sidebarLeft: [],
+          sidebarRight: [],
           isFirstPage: true
         }]);
         return;
       }
       
       const paginatedPages = paginateSections(orderedSections);
+      console.log('🌸 FlowerTemplate - Paginated pages:', paginatedPages);
       
       if (paginatedPages.length === 0) {
         setPages([{
           fullWidth: [],
-          sidebar: [],
-          mainColumn: [],
+          sidebarLeft: [],
+          sidebarRight: [],
           isFirstPage: true
         }]);
       } else {
@@ -248,8 +243,8 @@ function FlowerTemplate({
       console.error('❌ Flower - Error:', error);
       setPages([{
         fullWidth: [],
-        sidebar: [],
-        mainColumn: [],
+        sidebarLeft: [],
+        sidebarRight: [],
         isFirstPage: true
       }]);
     }
@@ -644,35 +639,6 @@ function FlowerTemplate({
     }
   };
 
-  // ✅ FONCTION POUR ORGANISER LES SECTIONS SELON LE LAYOUT
-  const organizePageContent = (page) => {
-    const result = {
-      fullWidth: [],
-      sidebar: [],
-      mainColumn: []
-    };
-
-    if (!page.fullWidth) return result;
-
-    // Sections toujours en full-width
-    const fullWidthTypes = ['profile'];
-    
-    // Sections pour sidebar (si layout avec sidebar)
-    const sidebarTypes = ['languages', 'interests', 'certificates'];
-
-    page.fullWidth?.forEach(section => {
-      if (fullWidthTypes.includes(section.type)) {
-        result.fullWidth.push(section);
-      } else if ((layout.type === 'sidebar-left' || layout.type === 'sidebar-right') && sidebarTypes.includes(section.type)) {
-        result.sidebar.push(section);
-      } else {
-        result.mainColumn.push(section);
-      }
-    });
-
-    return result;
-  };
-
   if (pages.length === 0) {
     return (
       <div className="p-10 text-center">
@@ -778,105 +744,36 @@ function FlowerTemplate({
         }
       `}</style>
 
-      {pages.map((page, pageIndex) => {
-        const organizedContent = organizePageContent(page);
-
-        return (
-          <div
-            key={pageIndex}
-            className="flower-page-wrapper"
-          >
-            <div className="flower-content-wrapper">
-              <div className="cv-page flower-template w-full h-full">
-                <div className={margins.inner}>
-                  {page.isFirstPage && renderHeader()}
-                  
-                  {/* ✅ SINGLE COLUMN LAYOUT */}
-                  {layout.type === 'single-column' && (
-                    <div>
-                      {organizedContent.fullWidth.map((section, idx) => 
-                        renderSection(section, pageIndex, `fw-${idx}`)
-                      )}
-                      {organizedContent.mainColumn.map((section, idx) => 
-                        renderSection(section, pageIndex, `mc-${idx}`)
-                      )}
-                      {organizedContent.sidebar.map((section, idx) => 
-                        renderSection(section, pageIndex, `sb-${idx}`)
-                      )}
-                    </div>
-                  )}
-
-                  {/* ✅ TWO COLUMN LAYOUT */}
-                  {layout.type === 'two-column' && (
-                    <div>
-                      {organizedContent.fullWidth.map((section, idx) => 
-                        renderSection(section, pageIndex, `fw-${idx}`)
-                      )}
-                      <div className="grid grid-cols-2 gap-6">
-                        <div>
-                          {organizedContent.mainColumn.slice(0, Math.ceil(organizedContent.mainColumn.length / 2)).map((section, idx) => 
-                            renderSection(section, pageIndex, `mc-l-${idx}`)
-                          )}
-                        </div>
-                        <div>
-                          {organizedContent.mainColumn.slice(Math.ceil(organizedContent.mainColumn.length / 2)).map((section, idx) => 
-                            renderSection(section, pageIndex, `mc-r-${idx}`)
-                          )}
-                          {organizedContent.sidebar.map((section, idx) => 
-                            renderSection(section, pageIndex, `sb-${idx}`)
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* ✅ SIDEBAR LEFT LAYOUT */}
-                  {layout.type === 'sidebar-left' && (
-                    <div>
-                      {organizedContent.fullWidth.map((section, idx) => 
-                        renderSection(section, pageIndex, `fw-${idx}`)
-                      )}
-                      <div className="flex gap-6" style={{ display: 'flex' }}>
-                        <div style={{ width: sidebarWidth }}>
-                          {organizedContent.sidebar.map((section, idx) => 
-                            renderSection(section, pageIndex, `sb-${idx}`)
-                          )}
-                        </div>
-                        <div style={{ width: `calc(100% - ${sidebarWidth})` }}>
-                          {organizedContent.mainColumn.map((section, idx) => 
-                            renderSection(section, pageIndex, `mc-${idx}`)
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* ✅ SIDEBAR RIGHT LAYOUT */}
-                  {layout.type === 'sidebar-right' && (
-                    <div>
-                      {organizedContent.fullWidth.map((section, idx) => 
-                        renderSection(section, pageIndex, `fw-${idx}`)
-                      )}
-                      <div className="flex gap-6" style={{ display: 'flex' }}>
-                        <div style={{ width: `calc(100% - ${sidebarWidth})` }}>
-                          {organizedContent.mainColumn.map((section, idx) => 
-                            renderSection(section, pageIndex, `mc-${idx}`)
-                          )}
-                        </div>
-                        <div style={{ width: sidebarWidth }}>
-                          {organizedContent.sidebar.map((section, idx) => 
-                            renderSection(section, pageIndex, `sb-${idx}`)
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
+      {pages.map((page, pageIndex) => (
+        <div
+          key={pageIndex}
+          className="flower-page-wrapper"
+        >
+          <div className="flower-content-wrapper">
+            <div className="cv-page flower-template w-full h-full">
+              <div className={margins.inner}>
+                {/* ✅ HEADER UNIQUEMENT SUR LA PREMIÈRE PAGE */}
+                {page.isFirstPage && renderHeader()}
+                
+                {/* ✅ SECTIONS FULL-WIDTH */}
+                {page.fullWidth?.map((section, idx) => 
+                  renderSection(section, pageIndex, `fw-${idx}`)
+                )}
+                
+                {/* ✅ SECTIONS SIDEBAR LEFT */}
+                {page.sidebarLeft?.map((section, idx) => 
+                  renderSection(section, pageIndex, `sl-${idx}`)
+                )}
+                
+                {/* ✅ SECTIONS SIDEBAR RIGHT */}
+                {page.sidebarRight?.map((section, idx) => 
+                  renderSection(section, pageIndex, `sr-${idx}`)
+                )}
               </div>
             </div>
           </div>
-        );
-      })}
+        </div>
+      ))}
     </div>
   );
 }

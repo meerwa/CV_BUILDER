@@ -152,12 +152,7 @@ function PublicCVView() {
           <AlertCircle size={48} className="mx-auto text-red-500 mb-4" />
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Oops!</h2>
           <p className="text-gray-600 mb-6">{error}</p>
-          <button
-            onClick={() => navigate('/')}
-            className="w-full px-6 py-3 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold rounded-xl hover:from-pink-600 hover:to-rose-600 transition-all"
-          >
-            Back to Home
-          </button>
+          
         </div>
       </div>
     );

@@ -1,4 +1,4 @@
-// Certificates.js - FIXED VERSION
+// Certificates.js - COMPLETE CODE WITH AWARD ICON
 import React, { useState, useEffect } from 'react';
 import RichTextEditor from './RichTextEditor';
 import { certificateAPI, cvAPI } from '../services/api';
@@ -265,13 +265,32 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
 
   const orderedEntries = getOrderedEntries();
 
+  // Award Icon SVG Component
+  const AwardIcon = () => (
+    <svg 
+      width="24" 
+      height="24" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="8" r="7"></circle>
+      <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+    </svg>
+  );
+
   return (
     <div className="education-container">
       {!isExpanded ? (
         <div className="education-collapsed" onClick={() => setIsExpanded(true)}>
           <div className="education-header-collapsed">
             <div className="education-icon-title">
-              <span className="education-icon">🏆</span>
+              <span className="education-icon">
+                <AwardIcon />
+              </span>
               <h3>{certificatesData?.heading || 'Certificates'}</h3>
             </div>
             <svg 
@@ -291,7 +310,9 @@ function Certificates({ certificatesData, setCertificatesData, cvId }) {
         <div className="education-expanded">
           <div className="education-header-expanded">
             <div className="education-icon-title">
-              <span className="education-icon">🏆</span>
+              <span className="education-icon">
+                <AwardIcon />
+              </span>
               <h3>{certificatesData?.heading || 'Certificates'}</h3>
             </div>
             <div className="header-actions">

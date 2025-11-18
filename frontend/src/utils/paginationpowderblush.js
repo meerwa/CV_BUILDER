@@ -1,4 +1,4 @@
-// src/utils/powderBlushPagination.js - Powder Blush Template Pagination
+// src/utils/powderBlushPagination.js - Powder Blush Template Pagination - FIXED
 
 // A4 dimensions in pixels at 96 DPI
 export const A4_DIMENSIONS = {
@@ -10,16 +10,16 @@ export const A4_DIMENSIONS = {
 
 // Powder Blush template configuration
 export const POWDER_BLUSH_CONFIG = {
-  headerHeight: 240,
+  headerHeight: 230,   // ✅ Réduit de 240 à 230
   topMargin: 50,
   bottomMargin: 50,
   leftMargin: 50,
   rightMargin: 50,
   borderWidth: 12,
-  sectionSpacing: 16,
-  safeZoneTop: 20,
-  safeZoneBottom: 30,
-  mainColumnRatio: 1.8, // Main column is 1.8x wider than sidebar
+  sectionSpacing: 12,  // ✅ Réduit de 16 à 12
+  safeZoneTop: 5,      // ✅ Réduit de 10 à 5
+  safeZoneBottom: 10,  // ✅ Réduit de 15 à 10
+  mainColumnRatio: 1.8,
   sidebarRatio: 1
 };
 
@@ -30,6 +30,7 @@ export function getFirstPageContentHeight() {
   height -= (config.topMargin + config.bottomMargin);
   height -= config.headerHeight;
   height -= (config.safeZoneTop + config.safeZoneBottom);
+  console.log('📏 First page content height:', height, 'px');
   return height;
 }
 
@@ -39,6 +40,7 @@ export function getContinuationPageContentHeight() {
   height -= (config.borderWidth * 2);
   height -= (config.topMargin + config.bottomMargin);
   height -= (config.safeZoneTop + config.safeZoneBottom);
+  console.log('📏 Continuation page content height:', height, 'px');
   return height;
 }
 
@@ -54,13 +56,13 @@ export function estimateEntryHeight(entry, sectionType) {
       
     case 'experience':
     case 'education':
-      height = 55;
+      height = 48; // ✅ Réduit de 55 à 48
       if (entry.description) {
         const descLength = entry.description.replace(/<[^>]*>/g, '').length;
-        const descLines = Math.ceil(descLength / 55);
-        height += descLines * 13;
+        const descLines = Math.ceil(descLength / 60); // ✅ Ajusté de 55 à 60 chars/ligne
+        height += descLines * 12; // ✅ Réduit de 13 à 12
       }
-      height += 12;
+      height += 10; // ✅ Réduit de 12 à 10
       break;
       
     case 'projects':
@@ -75,21 +77,21 @@ export function estimateEntryHeight(entry, sectionType) {
       break;
       
     case 'skills':
-      height = 38;
-      if (entry.information) height += 18;
+      height = 24; // ✅ Réduit de 28 à 24
+      if (entry.information) height += 12; // ✅ Réduit de 14 à 12
       break;
       
     case 'languages':
-      height = 35;
+      height = 22; // ✅ Réduit de 25 à 22
       break;
       
     case 'certificates':
-      height = 40;
-      if (entry.additional_info) height += 16;
+      height = 28; // ✅ Réduit de 32 à 28
+      if (entry.additional_info) height += 12; // ✅ Réduit de 14 à 12
       break;
       
     case 'interests':
-      height = 25;
+      height = 18; // ✅ Réduit de 20 à 18
       break;
       
     default:
@@ -100,7 +102,7 @@ export function estimateEntryHeight(entry, sectionType) {
 }
 
 export function getSectionHeadingHeight() {
-  return 45;
+  return 30; // ✅ Réduit de 35 à 30
 }
 
 function getOrderedEntries(entries, entriesOrder) {
@@ -290,7 +292,8 @@ export function paginateSections(sections) {
       
       console.log(`  Entry ${idx + 1}: ${entryHeight}px, total needed ${heightNeeded}px, current ${mainColumnHeight}px/${maxHeight}px`);
       
-      if (mainColumnHeight + heightNeeded > maxHeight) {
+      // ✅ Ajouter une marge de tolérance de 5px
+      if (mainColumnHeight + heightNeeded > maxHeight + 5) {
         console.log(`  ⚠️ Page full! Moving to next page.`);
         if (currentSectionEntries.length > 0) {
           currentPage.fullWidth.push({
@@ -355,7 +358,8 @@ export function paginateSections(sections) {
         
         console.log(`    Main column: ${section.type} entry ${mainEntryIndex + 1}, need ${heightNeeded}px, have ${mainColumnHeight}px/${maxHeight}px`);
         
-        if (mainColumnHeight + heightNeeded <= maxHeight) {
+        // ✅ Ajouter une marge de tolérance de 5px
+        if (mainColumnHeight + heightNeeded <= maxHeight + 5) {
           let pageSection = currentPage.mainColumn.find(s => s.type === section.type);
           if (!pageSection) {
             pageSection = { ...section, entries: [], heading: needsHeading ? section.heading : null };
@@ -388,7 +392,8 @@ export function paginateSections(sections) {
         
         console.log(`    Sidebar: ${section.type} entry ${sidebarEntryIndex + 1}, need ${heightNeeded}px, have ${sidebarHeight}px/${maxHeight}px`);
         
-        if (sidebarHeight + heightNeeded <= maxHeight) {
+        // ✅ Ajouter une marge de tolérance de 5px
+        if (sidebarHeight + heightNeeded <= maxHeight + 5) {
           let pageSection = currentPage.sidebar.find(s => s.type === section.type);
           if (!pageSection) {
             pageSection = { ...section, entries: [], heading: needsHeading ? section.heading : null };

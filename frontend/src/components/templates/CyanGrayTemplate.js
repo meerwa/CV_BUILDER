@@ -111,7 +111,7 @@ function CyanGrayTemplate({
     return marginMap[layout.margins] || marginMap.normal;
   };
 
-  // ✅ FONCTION POUR OBTENIR LE SÉPARATEUR
+ // ✅ FONCTION POUR OBTENIR LE SÉPARATEUR - CORRECTION: largeur complète au lieu de w-1/2
   const renderDivider = () => {
     switch (sectionSettings.dividerStyle) {
       case 'none':
@@ -119,7 +119,7 @@ function CyanGrayTemplate({
       case 'line':
         return (
           <div 
-            className="pb-1 border-b-2 w-1/2"
+            className="pb-1 border-b-2 w-full"
             style={{ 
               borderColor: colors.primary,
               marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}`
@@ -129,7 +129,7 @@ function CyanGrayTemplate({
       case 'dotted':
         return (
           <div 
-            className="pb-1 border-b-2 border-dotted w-1/2"
+            className="pb-1 border-b-2 border-dotted w-full"
             style={{ 
               borderColor: colors.primary,
               marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}`
@@ -139,7 +139,7 @@ function CyanGrayTemplate({
       case 'double':
         return (
           <div 
-            className="pb-1 w-1/2"
+            className="pb-1 w-full"
             style={{ marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}` }}
           >
             <div className="mb-1 border-b" style={{ borderColor: colors.primary }}></div>
@@ -149,7 +149,7 @@ function CyanGrayTemplate({
       case 'thick':
         return (
           <div 
-            className="pb-1 border-b-4 w-1/2"
+            className="pb-1 border-b-4 w-full"
             style={{ 
               borderColor: colors.primary,
               marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}`
@@ -159,7 +159,7 @@ function CyanGrayTemplate({
       default:
         return (
           <div 
-            className="pb-1 border-b-2 w-1/2"
+            className="pb-1 border-b-2 w-full"
             style={{ 
               borderColor: colors.primary,
               marginBottom: `${spacing.item === 'mb-1' ? '8px' : spacing.item === 'mb-1.5' ? '10px' : '12px'}`
@@ -168,7 +168,6 @@ function CyanGrayTemplate({
         );
     }
   };
-
   const spacing = getSpacing();
   const margins = getMargins();
 
