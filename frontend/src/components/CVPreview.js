@@ -1,4 +1,4 @@
-// CVPreview.js - COMPACT WITH ZOOM (No Fullscreen)
+// CVPreview.js - COMPLETE CODE WITH PRINT SUPPORT
 import React, { useState } from 'react';
 import { ZoomIn, ZoomOut } from 'lucide-react';
 import AtlanticBlueTemplate from './templates/AtlanticBlueTemplate';
@@ -20,7 +20,7 @@ function CVPreview({
   interestsData,
   languagesData,
   template = 'atlantic-blue',
-  customizeSettings = { // ✅ AJOUTER UNE VALEUR PAR DÉFAUT
+  customizeSettings = {
     typography: {
       body_font: 'source-sans-pro',
       heading_font: 'source-sans-pro',
@@ -41,7 +41,7 @@ function CVPreview({
   },
   cvId
 }) {
-  console.log('🔍 CVPreview - customizeSettings:', customizeSettings); // ✅ AJOUTER
+  console.log('🔍 CVPreview - customizeSettings:', customizeSettings);
   
   const [zoom, setZoom] = useState(50); // Default 50% to fit viewport
 
@@ -121,7 +121,7 @@ function CVPreview({
   return (
     <div className="w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200 flex flex-col" style={{ height: 'calc(100vh - 100px)' }}>
       {/* Preview Header - Compact */}
-      <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-4 py-3 border-b border-gray-200 flex-shrink-0">
+      <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-4 py-3 border-b border-gray-200 flex-shrink-0 no-print">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-gray-800">CV Preview</h3>
           <div className="flex items-center gap-2">
@@ -165,21 +165,24 @@ function CVPreview({
 
       {/* Template Container - Vertical scroll only, flex-grow to fill space */}
       <div 
-        className="bg-gray-50 overflow-y-auto overflow-x-hidden flex justify-center py-6 pb-8 flex-grow"
+        className="bg-gray-50 overflow-y-auto overflow-x-hidden flex justify-center py-6 pb-8 flex-grow print-area"
       >
         <div 
+          className="cv-scale-wrapper"
           style={{ 
             transform: `scale(${zoom / 100})`,
             transformOrigin: 'top center',
             transition: 'transform 0.2s ease'
           }}
         >
-          {renderTemplate()}
+          <div className="cv-template-container">
+            {renderTemplate()}
+          </div>
         </div>
       </div>
 
       {/* Preview Footer - Compact, always visible */}
-      <div className="bg-gray-50 px-4 py-2 border-t border-gray-200 flex-shrink-0">
+      <div className="bg-gray-50 px-4 py-2 border-t border-gray-200 flex-shrink-0 no-print">
         <p className="text-xs text-gray-500 text-center">
           ✨ This is a live preview. Changes are saved automatically.
         </p>

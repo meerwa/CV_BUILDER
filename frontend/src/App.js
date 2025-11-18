@@ -5,7 +5,9 @@ import Login from './Login';
 import Signup from './Signup';
 import Dashboard from './components/Dashboard';
 import Home from './pages/Home';
-import PublicCVView from './pages/PublicCVView.js';  // ✅ AJOUTER CETTE LIGNE
+import PublicCVView from './pages/PublicCVView.js'; 
+// Dans src/App.js ou src/index.js
+import './styles/print.css'; // ✅ AJOUTER CETTE LIGNE
 
 // 🔒 Protected Route
 const ProtectedRoute = ({ children, token }) => {

@@ -616,25 +616,207 @@ const handleAddSection = (sectionId) => {
 
   const handleBackToHome = () => navigate('/home');
 
-  const handleDownload = async () => {
-    try {
-      console.log('📥 Downloading CV...');
-      const blob = await cvAPI.download(currentCV.id);
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${cvName}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      console.log('✅ CV downloaded');
-    } catch (error) {
-      console.error('❌ Error downloading CV:', error);
-      alert('Failed to download CV');
-    }
-  };
+// Dashboard.js - handleDownload CORRIGÉ (remplace la fonction actuelle)
 
+const handleDownload = () => {
+  try {
+    console.log('📥 Preparing to print...');
+    
+    // Récupérer toutes les pages CV
+    const cvPages = document.querySelectorAll('.cv-page');
+    
+    if (!cvPages || cvPages.length === 0) {
+      alert('CV not found. Please wait for the page to load.');
+      return;
+    }
+
+    console.log(`✅ Found ${cvPages.length} page(s)`);
+
+    // Créer une nouvelle fenêtre
+    const printWindow = window.open('', '_blank', 'width=900,height=800');
+    
+    if (!printWindow) {
+      alert('Please allow pop-ups to download your CV');
+      return;
+    }
+
+    // Collecter tous les styles
+    let allStyles = '';
+    
+    // 1. Récupérer les styles inline
+    document.querySelectorAll('style').forEach(style => {
+      allStyles += style.textContent + '\n';
+    });
+
+    // 2. Récupérer les stylesheets
+    Array.from(document.styleSheets).forEach(sheet => {
+      try {
+        if (sheet.cssRules) {
+          Array.from(sheet.cssRules).forEach(rule => {
+            allStyles += rule.cssText + '\n';
+          });
+        }
+      } catch (e) {
+        // Cross-origin sheets - skip
+      }
+    });
+
+    // Construire le HTML de toutes les pages
+    let pagesHtml = '';
+    cvPages.forEach((page) => {
+      pagesHtml += page.outerHTML;
+    });
+
+    // Créer le document HTML complet
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>${cvName || 'CV'}</title>
+        
+        <!-- Google Fonts -->
+        <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&family=Karla:wght@400;600;700&family=Mulish:wght@400;600;700&family=Work+Sans:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Lato:wght@400;700&family=Titillium+Web:wght@400;600;700&family=Barlow:wght@400;600;700&family=Jost:wght@400;600;700&family=Fira+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;500;700&family=Asap:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+        
+        <style>
+          /* ==================== RESET ==================== */
+          * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+          }
+
+          /* ==================== PAGE SETUP ==================== */
+          @page {
+            size: A4 portrait;
+            margin: 0;
+          }
+
+          body {
+            margin: 0;
+            padding: 0;
+            background: white;
+            font-family: 'Source Sans Pro', Arial, sans-serif;
+          }
+
+          /* ==================== CV PAGES ==================== */
+          .cv-page {
+            width: 21cm !important;
+            height: 29.7cm !important;
+            min-height: 29.7cm !important;
+            max-width: 21cm !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            page-break-after: always;
+            page-break-inside: avoid;
+            overflow: visible !important;
+            position: relative;
+            background: white;
+          }
+
+          .cv-page:last-child {
+            page-break-after: auto;
+          }
+
+          /* ==================== PREVENT BREAKS ==================== */
+          .break-inside-avoid {
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
+
+          /* ==================== IMAGES ==================== */
+          img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+          }
+
+          .rounded-full {
+            border-radius: 9999px !important;
+          }
+
+          /* ==================== ALL ORIGINAL STYLES ==================== */
+          ${allStyles}
+
+          /* ==================== PRINT OVERRIDES ==================== */
+          @media print {
+            body {
+              margin: 0 !important;
+              padding: 0 !important;
+            }
+
+            .cv-page {
+              box-shadow: none !important;
+              margin: 0 auto !important;
+            }
+
+            /* Force colors */
+            * {
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+              color-adjust: exact !important;
+            }
+
+            /* Hide buttons */
+            button {
+              display: none !important;
+            }
+          }
+
+          /* ==================== SCREEN VIEW ==================== */
+          @media screen {
+            body {
+              background: #f5f5f5;
+              padding: 20px;
+            }
+
+            .cv-page {
+              margin-bottom: 20px !important;
+              box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important;
+            }
+
+            .cv-page:last-child {
+              margin-bottom: 0 !important;
+            }
+          }
+        </style>
+      </head>
+      <body>
+        ${pagesHtml}
+        
+        <script>
+          // Auto-print when loaded
+          window.onload = function() {
+            console.log('✅ Window loaded, preparing to print...');
+            setTimeout(function() {
+              console.log('🖨️ Opening print dialog...');
+              window.print();
+            }, 500);
+          };
+
+          // Optional: close after print
+          window.onafterprint = function() {
+            console.log('✅ Print dialog closed');
+            // Uncomment to auto-close: window.close();
+          };
+        </script>
+      </body>
+      </html>
+    `;
+
+    // Écrire dans la nouvelle fenêtre
+    printWindow.document.open();
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+
+    console.log('✅ Print window opened successfully');
+
+  } catch (error) {
+    console.error('❌ Error:', error);
+    alert(`Failed to open print dialog: ${error.message}`);
+  }
+};
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">

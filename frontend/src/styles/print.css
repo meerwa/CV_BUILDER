@@ -1,0 +1,22 @@
+/* src/styles/print.css */
+/* Fichier optionnel - la solution popup n'en a pas vraiment besoin */
+
+@media print {
+  /* Configuration page A4 */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  /* Force l'impression des couleurs */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* Assure que les images rondes restent rondes */
+  .rounded-full {
+    border-radius: 9999px !important;
+  }
+}
