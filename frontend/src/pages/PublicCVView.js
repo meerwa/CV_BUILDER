@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Download, ArrowLeft, AlertCircle } from 'lucide-react';
+import { Download, AlertCircle } from 'lucide-react';
 import axios from 'axios';
 import CVPreview from '../components/CVPreview';
 
@@ -15,9 +15,7 @@ function PublicCVView() {
   const [downloading, setDownloading] = useState(false);
 
   // ==================== EFFECTS ====================
-  // ==================== EFFECTS ====================
   useEffect(() => {
-    // ✅ CORRIGÉ: Flag pour éviter les appels multiples
     let isMounted = true;
     
     const fetchCV = async () => {
@@ -27,7 +25,6 @@ function PublicCVView() {
         setLoading(true);
         setError(null);
         
-        // Créer une instance axios sans les intercepteurs
         const publicApi = axios.create({
           baseURL: 'http://127.0.0.1:8000/api',
           headers: {
@@ -37,7 +34,6 @@ function PublicCVView() {
         
         const response = await publicApi.get(`/share/${token}/`);
         
-        // ✅ Vérifier que le composant est toujours monté avant d'updater l'état
         if (isMounted) {
           console.log('✅ Public CV loaded:', response.data);
           setCvData(response.data);
@@ -61,74 +57,211 @@ function PublicCVView() {
       }
     };
     
-    // ✅ Appeler la fonction
     fetchCV();
     
-    // ✅ Cleanup function pour éviter les memory leaks
     return () => {
       isMounted = false;
     };
-  }, [token]); // ✅ Ajouter le dependency array avec UNIQUEMENT token
+  }, [token]);
 
   // ==================== FUNCTIONS ====================
-  const loadPublicCV = async () => {
+  const handleDownload = () => {
     try {
-      setLoading(true);
-      setError(null);
+      console.log('📥 Preparing to print...');
       
-      // Créer une instance axios sans les intercepteurs
-      const publicApi = axios.create({
-        baseURL: 'http://127.0.0.1:8000/api',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      // Get all CV pages
+      const cvPages = document.querySelectorAll('.cv-page');
       
-      const response = await publicApi.get(`/share/${token}/`);
-      console.log('✅ Public CV loaded:', response.data);
-      setCvData(response.data);
-    } catch (err) {
-      console.error('❌ Error loading public CV:', err);
-      
-      if (err.response?.status === 404) {
-        setError('CV not found or link has expired');
-      } else if (err.response?.status === 403) {
-        setError('This public link has been deactivated');
-      } else {
-        setError('Failed to load CV. Please try again later.');
+      if (!cvPages || cvPages.length === 0) {
+        alert('CV not found. Please wait for the page to load.');
+        return;
       }
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const handleDownload = async () => {
-    try {
-      setDownloading(true);
+      console.log(`✅ Found ${cvPages.length} page(s)`);
+
+      // Create new window
+      const printWindow = window.open('', '_blank', 'width=900,height=800');
       
-      // Créer une instance axios sans les intercepteurs
-      const publicApi = axios.create({
-        baseURL: 'http://127.0.0.1:8000/api',
+      if (!printWindow) {
+        alert('Please allow pop-ups to download your CV');
+        return;
+      }
+
+      // Collect all styles
+      let allStyles = '';
+      
+      // 1. Get inline styles
+      document.querySelectorAll('style').forEach(style => {
+        allStyles += style.textContent + '\n';
       });
-      
-      const blob = await publicApi.get(`/cvs/${cvData.id}/download/`, {
-        responseType: 'blob',
-      }).then(res => res.data);
-      
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${cvData.title}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      console.log('✅ CV downloaded');
-    } catch (err) {
-      console.error('❌ Error downloading CV:', err);
-      alert('Failed to download CV');
-    } finally {
-      setDownloading(false);
+
+      // 2. Get stylesheets
+      Array.from(document.styleSheets).forEach(sheet => {
+        try {
+          if (sheet.cssRules) {
+            Array.from(sheet.cssRules).forEach(rule => {
+              allStyles += rule.cssText + '\n';
+            });
+          }
+        } catch (e) {
+          // Cross-origin sheets - skip
+        }
+      });
+
+      // Build HTML for all pages
+      let pagesHtml = '';
+      cvPages.forEach((page) => {
+        pagesHtml += page.outerHTML;
+      });
+
+      // Create complete HTML document
+      const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>${cvData?.title || 'CV'}</title>
+          
+          <!-- Google Fonts -->
+          <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&family=Karla:wght@400;600;700&family=Mulish:wght@400;600;700&family=Work+Sans:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Lato:wght@400;700&family=Titillium+Web:wght@400;600;700&family=Barlow:wght@400;600;700&family=Jost:wght@400;600;700&family=Fira+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;500;700&family=Asap:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+          
+          <style>
+            /* ==================== RESET ==================== */
+            * {
+              margin: 0;
+              padding: 0;
+              box-sizing: border-box;
+            }
+
+            /* ==================== PAGE SETUP ==================== */
+            @page {
+              size: A4 portrait;
+              margin: 0;
+            }
+
+            body {
+              margin: 0;
+              padding: 0;
+              background: white;
+              font-family: 'Source Sans Pro', Arial, sans-serif;
+            }
+
+            /* ==================== CV PAGES ==================== */
+            .cv-page {
+              width: 21cm !important;
+              height: 29.7cm !important;
+              min-height: 29.7cm !important;
+              max-width: 21cm !important;
+              margin: 0 auto !important;
+              padding: 0 !important;
+              box-shadow: none !important;
+              page-break-after: always;
+              page-break-inside: avoid;
+              overflow: visible !important;
+              position: relative;
+              background: white;
+            }
+
+            .cv-page:last-child {
+              page-break-after: auto;
+            }
+
+            /* ==================== PREVENT BREAKS ==================== */
+            .break-inside-avoid {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
+
+            /* ==================== IMAGES ==================== */
+            img {
+              max-width: 100%;
+              height: auto;
+              display: block;
+            }
+
+            .rounded-full {
+              border-radius: 9999px !important;
+            }
+
+            /* ==================== ALL ORIGINAL STYLES ==================== */
+            ${allStyles}
+
+            /* ==================== PRINT OVERRIDES ==================== */
+            @media print {
+              body {
+                margin: 0 !important;
+                padding: 0 !important;
+              }
+
+              .cv-page {
+                box-shadow: none !important;
+                margin: 0 auto !important;
+              }
+
+              /* Force colors */
+              * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+              }
+
+              /* Hide buttons */
+              button {
+                display: none !important;
+              }
+            }
+
+            /* ==================== SCREEN VIEW ==================== */
+            @media screen {
+              body {
+                background: #f5f5f5;
+                padding: 20px;
+              }
+
+              .cv-page {
+                margin-bottom: 20px !important;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important;
+              }
+
+              .cv-page:last-child {
+                margin-bottom: 0 !important;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          ${pagesHtml}
+          
+          <script>
+            // Auto-print when loaded
+            window.onload = function() {
+              console.log('✅ Window loaded, preparing to print...');
+              setTimeout(function() {
+                console.log('🖨️ Opening print dialog...');
+                window.print();
+              }, 500);
+            };
+
+            // Optional: close after print
+            window.onafterprint = function() {
+              console.log('✅ Print dialog closed');
+              // Uncomment to auto-close: window.close();
+            };
+          </script>
+        </body>
+        </html>
+      `;
+
+      // Write to new window
+      printWindow.document.open();
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+
+      console.log('✅ Print window opened successfully');
+
+    } catch (error) {
+      console.error('❌ Error:', error);
+      alert(`Failed to open print dialog: ${error.message}`);
     }
   };
 
@@ -152,7 +285,12 @@ function PublicCVView() {
           <AlertCircle size={48} className="mx-auto text-red-500 mb-4" />
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Oops!</h2>
           <p className="text-gray-600 mb-6">{error}</p>
-          
+          <button
+            onClick={() => navigate('/')}
+            className="w-full px-6 py-3 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold rounded-xl hover:from-pink-600 hover:to-rose-600 transition-all"
+          >
+            Back to Home
+          </button>
         </div>
       </div>
     );
@@ -169,8 +307,6 @@ function PublicCVView() {
       <div className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
         <div className="max-w-[1920px] mx-auto px-8 h-[72px] flex items-center justify-between">
           <div className="flex items-center gap-4">
-            
-            
             <div className="h-8 w-px bg-gray-200"></div>
             
             <div>

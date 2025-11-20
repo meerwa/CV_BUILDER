@@ -11,9 +11,9 @@ import Certificates from './Certificates';
 import Interests from './Interests';
 import Languages from './Languages';
 import CVPreview from './CVPreview';
-import Customize from './Customize'; // ✅ AJOUTER CETTE LIGNE
+import Customize from './Customize';
 import Links from './Links';
-import { cvAPI } from '../services/api';
+import { cvAPI, authAPI } from '../services/api';
 
 // ==================== ADD CONTENT MODAL ====================
 const AddContentModal = ({ isOpen, onClose, onAddSection, visibleSections }) => {
@@ -258,6 +258,12 @@ function Dashboard({ setToken }) {
   const [showCVNameModal, setShowCVNameModal] = useState(false);
   const [showAddContentModal, setShowAddContentModal] = useState(false);
   
+  // ✅ NEW: User Data from Database
+  const [userData, setUserData] = useState({
+    username: '',
+    email: ''
+  });
+  
   // CV Data
   const [currentCV, setCurrentCV] = useState(null);
   const [cvName, setCvName] = useState('Resume 1');
@@ -335,26 +341,32 @@ function Dashboard({ setToken }) {
     entries: [],
     entries_order: []
   });
-// ✅ AJOUTER CETTE STATE
-const [customizeSettings, setCustomizeSettings] = useState({
-  typography: {
-    body_font: 'source-sans-pro',
-    heading_font: 'source-sans-pro',
-    body_size: 11,
-    heading_size: 16,
-    line_height: 1.5
-  },
-  colors: {
-    primary: '#1e3a5f',
-    secondary: '#ffffff',
-    text: '#333333',
-    accent: '#ff69b4'
-  },
-  layout: {
-    columns: 'two',
-    sidebar_width: '35'
-  }
-});
+
+  const [customizeSettings, setCustomizeSettings] = useState({
+    typography: {
+      body_font: 'source-sans-pro',
+      heading_font: 'source-sans-pro',
+      body_size: 11,
+      heading_size: 16,
+      line_height: 1.5
+    },
+    colors: {
+      primary: '#1e3a5f',
+      secondary: '#ffffff',
+      text: '#333333',
+      accent: '#ff69b4'
+    },
+    layout: {
+      columns: 'two',
+      sidebar_width: '35'
+    }
+  });
+
+  // ✅ NEW: Load User Data on Mount
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
   useEffect(() => {
     if (id) {
       loadCV(id);
@@ -371,6 +383,23 @@ const [customizeSettings, setCustomizeSettings] = useState({
       return () => clearTimeout(timer);
     }
   }, [personalData, fieldsOrder, currentCV, loading]);
+
+  // ✅ NEW: Load User Data Function
+  const loadUserData = async () => {
+    try {
+      const user = await authAPI.getUser();
+      setUserData({
+        username: user.username || '',
+        email: user.email || ''
+      });
+      console.log('✅ User data loaded:', user);
+    } catch (error) {
+      console.error('❌ Error loading user data:', error);
+      if (error.response?.status === 401) {
+        handleLogout();
+      }
+    }
+  };
 
   const loadCV = async (cvId) => {
     try {
@@ -508,13 +537,14 @@ const [customizeSettings, setCustomizeSettings] = useState({
           loadedSections.push('languages');
         }
       }
-if (cvDetails.customize_settings) {
-  setCustomizeSettings(cvDetails.customize_settings);
-  console.log('✅ Customize settings loaded:', cvDetails.customize_settings);
-} else {
-  // Utiliser les valeurs par défaut
-  console.log('ℹ️ Using default customize settings');
-}
+
+      if (cvDetails.customize_settings) {
+        setCustomizeSettings(cvDetails.customize_settings);
+        console.log('✅ Customize settings loaded:', cvDetails.customize_settings);
+      } else {
+        console.log('ℹ️ Using default customize settings');
+      }
+
       setVisibleSections(loadedSections);
       
     } catch (error) {
@@ -581,29 +611,25 @@ if (cvDetails.customize_settings) {
     }
   };
 
-  // Dans Dashboard.js
+  const handleAddSection = (sectionId) => {
+    console.log('📝 Adding section:', sectionId);
+    if (!visibleSections.includes(sectionId)) {
+      const newVisibleSections = [...visibleSections, sectionId];
+      setVisibleSections(newVisibleSections);
+      
+      setShowAddContentModal(false);
+      
+      setTimeout(() => {
+        window.scrollTo({ 
+          top: document.body.scrollHeight, 
+          behavior: 'smooth' 
+        });
+      }, 100);
+    } else {
+      setShowAddContentModal(false);
+    }
+  };
 
-const handleAddSection = (sectionId) => {
-  console.log('📝 Adding section:', sectionId);
-  if (!visibleSections.includes(sectionId)) {
-    const newVisibleSections = [...visibleSections, sectionId];
-    setVisibleSections(newVisibleSections);
-    
-    // ✅ Fermer le modal
-    setShowAddContentModal(false);
-    
-    // ✅ Scroll vers le bas pour voir la nouvelle section
-    setTimeout(() => {
-      window.scrollTo({ 
-        top: document.body.scrollHeight, 
-        behavior: 'smooth' 
-      });
-    }, 100);
-  } else {
-    // ✅ Si déjà ajoutée, juste fermer le modal
-    setShowAddContentModal(false);
-  }
-};
   const toggleProfile = () => setProfileOpen(!profileOpen);
 
   const handleLogout = () => {
@@ -615,207 +641,184 @@ const handleAddSection = (sectionId) => {
 
   const handleBackToHome = () => navigate('/home');
 
-// Dashboard.js - handleDownload CORRIGÉ (remplace la fonction actuelle)
-
-const handleDownload = () => {
-  try {
-    console.log('📥 Preparing to print...');
-    
-    // Récupérer toutes les pages CV
-    const cvPages = document.querySelectorAll('.cv-page');
-    
-    if (!cvPages || cvPages.length === 0) {
-      alert('CV not found. Please wait for the page to load.');
-      return;
-    }
-
-    console.log(`✅ Found ${cvPages.length} page(s)`);
-
-    // Créer une nouvelle fenêtre
-    const printWindow = window.open('', '_blank', 'width=900,height=800');
-    
-    if (!printWindow) {
-      alert('Please allow pop-ups to download your CV');
-      return;
-    }
-
-    // Collecter tous les styles
-    let allStyles = '';
-    
-    // 1. Récupérer les styles inline
-    document.querySelectorAll('style').forEach(style => {
-      allStyles += style.textContent + '\n';
-    });
-
-    // 2. Récupérer les stylesheets
-    Array.from(document.styleSheets).forEach(sheet => {
-      try {
-        if (sheet.cssRules) {
-          Array.from(sheet.cssRules).forEach(rule => {
-            allStyles += rule.cssText + '\n';
-          });
-        }
-      } catch (e) {
-        // Cross-origin sheets - skip
+  const handleDownload = () => {
+    try {
+      console.log('📥 Preparing to print...');
+      
+      const cvPages = document.querySelectorAll('.cv-page');
+      
+      if (!cvPages || cvPages.length === 0) {
+        alert('CV not found. Please wait for the page to load.');
+        return;
       }
-    });
 
-    // Construire le HTML de toutes les pages
-    let pagesHtml = '';
-    cvPages.forEach((page) => {
-      pagesHtml += page.outerHTML;
-    });
+      console.log(`✅ Found ${cvPages.length} page(s)`);
 
-    // Créer le document HTML complet
-    const htmlContent = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8">
-        <title>${cvName || 'CV'}</title>
-        
-        <!-- Google Fonts -->
-        <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&family=Karla:wght@400;600;700&family=Mulish:wght@400;600;700&family=Work+Sans:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Lato:wght@400;700&family=Titillium+Web:wght@400;600;700&family=Barlow:wght@400;600;700&family=Jost:wght@400;600;700&family=Fira+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;500;700&family=Asap:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-        
-        <style>
-          /* ==================== RESET ==================== */
-          * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+      const printWindow = window.open('', '_blank', 'width=900,height=800');
+      
+      if (!printWindow) {
+        alert('Please allow pop-ups to download your CV');
+        return;
+      }
+
+      let allStyles = '';
+      
+      document.querySelectorAll('style').forEach(style => {
+        allStyles += style.textContent + '\n';
+      });
+
+      Array.from(document.styleSheets).forEach(sheet => {
+        try {
+          if (sheet.cssRules) {
+            Array.from(sheet.cssRules).forEach(rule => {
+              allStyles += rule.cssText + '\n';
+            });
           }
+        } catch (e) {
+          // Cross-origin sheets - skip
+        }
+      });
 
-          /* ==================== PAGE SETUP ==================== */
-          @page {
-            size: A4 portrait;
-            margin: 0;
-          }
+      let pagesHtml = '';
+      cvPages.forEach((page) => {
+        pagesHtml += page.outerHTML;
+      });
 
-          body {
-            margin: 0;
-            padding: 0;
-            background: white;
-            font-family: 'Source Sans Pro', Arial, sans-serif;
-          }
-
-          /* ==================== CV PAGES ==================== */
-          .cv-page {
-            width: 21cm !important;
-            height: 29.7cm !important;
-            min-height: 29.7cm !important;
-            max-width: 21cm !important;
-            margin: 0 auto !important;
-            padding: 0 !important;
-            box-shadow: none !important;
-            page-break-after: always;
-            page-break-inside: avoid;
-            overflow: visible !important;
-            position: relative;
-            background: white;
-          }
-
-          .cv-page:last-child {
-            page-break-after: auto;
-          }
-
-          /* ==================== PREVENT BREAKS ==================== */
-          .break-inside-avoid {
-            page-break-inside: avoid;
-            break-inside: avoid;
-          }
-
-          /* ==================== IMAGES ==================== */
-          img {
-            max-width: 100%;
-            height: auto;
-            display: block;
-          }
-
-          .rounded-full {
-            border-radius: 9999px !important;
-          }
-
-          /* ==================== ALL ORIGINAL STYLES ==================== */
-          ${allStyles}
-
-          /* ==================== PRINT OVERRIDES ==================== */
-          @media print {
-            body {
-              margin: 0 !important;
-              padding: 0 !important;
-            }
-
-            .cv-page {
-              box-shadow: none !important;
-              margin: 0 auto !important;
-            }
-
-            /* Force colors */
+      const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>${cvName || 'CV'}</title>
+          
+          <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&family=Karla:wght@400;600;700&family=Mulish:wght@400;600;700&family=Work+Sans:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Lato:wght@400;700&family=Titillium+Web:wght@400;600;700&family=Barlow:wght@400;600;700&family=Jost:wght@400;600;700&family=Fira+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;500;700&family=Asap:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+          
+          <style>
             * {
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-              color-adjust: exact !important;
+              margin: 0;
+              padding: 0;
+              box-sizing: border-box;
             }
 
-            /* Hide buttons */
-            button {
-              display: none !important;
+            @page {
+              size: A4 portrait;
+              margin: 0;
             }
-          }
 
-          /* ==================== SCREEN VIEW ==================== */
-          @media screen {
             body {
-              background: #f5f5f5;
-              padding: 20px;
+              margin: 0;
+              padding: 0;
+              background: white;
+              font-family: 'Source Sans Pro', Arial, sans-serif;
             }
 
             .cv-page {
-              margin-bottom: 20px !important;
-              box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important;
+              width: 21cm !important;
+              height: 29.7cm !important;
+              min-height: 29.7cm !important;
+              max-width: 21cm !important;
+              margin: 0 auto !important;
+              padding: 0 !important;
+              box-shadow: none !important;
+              page-break-after: always;
+              page-break-inside: avoid;
+              overflow: visible !important;
+              position: relative;
+              background: white;
             }
 
             .cv-page:last-child {
-              margin-bottom: 0 !important;
+              page-break-after: auto;
             }
-          }
-        </style>
-      </head>
-      <body>
-        ${pagesHtml}
-        
-        <script>
-          // Auto-print when loaded
-          window.onload = function() {
-            console.log('✅ Window loaded, preparing to print...');
-            setTimeout(function() {
-              console.log('🖨️ Opening print dialog...');
-              window.print();
-            }, 500);
-          };
 
-          // Optional: close after print
-          window.onafterprint = function() {
-            console.log('✅ Print dialog closed');
-            // Uncomment to auto-close: window.close();
-          };
-        </script>
-      </body>
-      </html>
-    `;
+            .break-inside-avoid {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
 
-    // Écrire dans la nouvelle fenêtre
-    printWindow.document.open();
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
+            img {
+              max-width: 100%;
+              height: auto;
+              display: block;
+            }
 
-    console.log('✅ Print window opened successfully');
+            .rounded-full {
+              border-radius: 9999px !important;
+            }
 
-  } catch (error) {
-    console.error('❌ Error:', error);
-    alert(`Failed to open print dialog: ${error.message}`);
-  }
-};
+            ${allStyles}
+
+            @media print {
+              body {
+                margin: 0 !important;
+                padding: 0 !important;
+              }
+
+              .cv-page {
+                box-shadow: none !important;
+                margin: 0 auto !important;
+              }
+
+              * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+              }
+
+              button {
+                display: none !important;
+              }
+            }
+
+            @media screen {
+              body {
+                background: #f5f5f5;
+                padding: 20px;
+              }
+
+              .cv-page {
+                margin-bottom: 20px !important;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important;
+              }
+
+              .cv-page:last-child {
+                margin-bottom: 0 !important;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          ${pagesHtml}
+          
+          <script>
+            window.onload = function() {
+              console.log('✅ Window loaded, preparing to print...');
+              setTimeout(function() {
+                console.log('🖨️ Opening print dialog...');
+                window.print();
+              }, 500);
+            };
+
+            window.onafterprint = function() {
+              console.log('✅ Print dialog closed');
+            };
+          </script>
+        </body>
+        </html>
+      `;
+
+      printWindow.document.open();
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+
+      console.log('✅ Print window opened successfully');
+
+    } catch (error) {
+      console.error('❌ Error:', error);
+      alert(`Failed to open print dialog: ${error.message}`);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -847,16 +850,12 @@ const handleDownload = () => {
         <div className="max-w-[1920px] mx-auto px-8 h-[72px] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button
-              onClick={() => navigate('/home')}
-              className={`flex items-center gap-2.5 px-5 py-2.5 rounded-xl font-semibold transition-all ${
-                activeTab === 'overview' 
-                  ? 'text-gray-800 bg-gray-100' 
-                  : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
-              }`}
-            >
-              <Grid3x3 size={20} />
-              <span>Overview</span>
-            </button>
+  onClick={handleBackToHome}  // ← Utilise la fonction existante
+  className="flex items-center gap-2.5 px-5 py-2.5 rounded-xl font-semibold transition-all text-gray-500 hover:text-gray-800 hover:bg-gray-50"
+>
+  <Grid3x3 size={20} />
+  <span>Overview</span>
+</button>
 
             <button
               onClick={() => setActiveTab('content')}
@@ -928,8 +927,8 @@ const handleDownload = () => {
               {profileOpen && (
                 <div className="absolute top-full right-0 mt-3 w-72 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden z-50">
                   <div className="p-5 border-b border-gray-100">
-                    <p className="font-bold text-gray-900 text-lg">{personalData.fullName || 'User'}</p>
-                    <p className="text-sm text-gray-500 mt-1">{personalData.email || 'email@example.com'}</p>
+                    <p className="font-bold text-gray-900 text-lg">{userData.username || 'User'}</p>
+                    <p className="text-sm text-gray-500 mt-1">{userData.email || 'email@example.com'}</p>
                   </div>
                   <div className="p-2">
                     <button
@@ -953,155 +952,156 @@ const handleDownload = () => {
           </div>
         </div>
       </div>
-{/* Main Content Area */}
-<div className="max-w-[1920px] mx-auto p-8">
-  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-    
-    {/* ==================== LEFT PANEL ==================== */}
-    <div className="space-y-6">
-      {/* ==================== CONTENT TAB ==================== */}
-      {activeTab === 'content' && (
-        <>
-          <PersonalInfo 
-            personalData={personalData}
-            setPersonalData={setPersonalData}
-            fieldsOrder={fieldsOrder}
-            setFieldsOrder={setFieldsOrder}
-            cvId={currentCV?.id}
-          />
+
+      {/* Main Content Area */}
+      <div className="max-w-[1920px] mx-auto p-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           
-          {visibleSections.includes('profile') && (
-            <Profile
+          {/* ==================== LEFT PANEL ==================== */}
+          <div className="space-y-6">
+            {/* ==================== CONTENT TAB ==================== */}
+            {activeTab === 'content' && (
+              <>
+                <PersonalInfo 
+                  personalData={personalData}
+                  setPersonalData={setPersonalData}
+                  fieldsOrder={fieldsOrder}
+                  setFieldsOrder={setFieldsOrder}
+                  cvId={currentCV?.id}
+                />
+                
+                {visibleSections.includes('profile') && (
+                  <Profile
+                    profileData={profileData}
+                    setProfileData={setProfileData}
+                    cvId={currentCV?.id}
+                  />
+                )}
+                
+                {visibleSections.includes('education') && (
+                  <Education
+                    educationData={educationData}
+                    setEducationData={setEducationData}
+                    cvId={currentCV?.id}
+                  />
+                )}
+
+                {visibleSections.includes('experience') && (
+                  <Experience
+                    experienceData={experienceData}
+                    setExperienceData={setExperienceData}
+                    cvId={currentCV?.id}
+                  />
+                )}
+
+                {visibleSections.includes('skills') && (
+                  <Skills
+                    skillsData={skillsData}
+                    setSkillsData={setSkillsData}
+                    cvId={currentCV?.id}
+                  />
+                )}
+
+                {visibleSections.includes('projects') && (
+                  <Projects
+                    projectsData={projectsData}
+                    setProjectsData={setProjectsData}
+                    cvId={currentCV?.id}
+                  />
+                )}
+
+                {visibleSections.includes('certificates') && (
+                  <Certificates
+                    certificatesData={certificatesData}
+                    setCertificatesData={setCertificatesData}
+                    cvId={currentCV?.id}
+                  />
+                )}
+
+                {visibleSections.includes('interests') && (
+                  <Interests
+                    interestsData={interestsData}
+                    setInterestsData={setInterestsData}
+                    cvId={currentCV?.id}
+                  />
+                )}
+
+                {visibleSections.includes('languages') && (
+                  <Languages
+                    languagesData={languagesData}
+                    setLanguagesData={setLanguagesData}
+                    cvId={currentCV?.id}
+                  />
+                )}
+
+                {/* Add Content Button */}
+                <button
+                  onClick={() => setShowAddContentModal(true)}
+                  className="w-full flex items-center justify-center gap-2.5 px-6 py-4 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold rounded-xl shadow-lg shadow-pink-500/30 hover:shadow-xl transition-all"
+                >
+                  <Plus size={20} />
+                  <span>Add Content</span>
+                </button>
+              </>
+            )}
+
+            {/* ==================== CUSTOMIZE TAB ==================== */}
+            {activeTab === 'customize' && (
+              <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
+                <Customize 
+                  cvId={currentCV?.id}
+                  customizeSettings={customizeSettings}
+                  visibleSections={visibleSections}
+                  onSettingsUpdate={(newSettings) => {
+                    setCustomizeSettings(newSettings);
+                    console.log('✅ Customize settings updated in Dashboard:', newSettings);
+                  }}
+                />
+              </div>
+            )}
+
+            {/* ==================== LINKS TAB ==================== */}
+            {activeTab === 'links' && (
+              <Links cvId={currentCV?.id} />
+            )}
+          </div>
+
+          {/* ==================== RIGHT PANEL - CV PREVIEW ==================== */}
+          <div className="lg:sticky lg:top-24 h-fit">
+            <CVPreview 
+              personalData={personalData}
+              fieldsOrder={fieldsOrder}
               profileData={profileData}
-              setProfileData={setProfileData}
-              cvId={currentCV?.id}
-            />
-          )}
-          
-          {visibleSections.includes('education') && (
-            <Education
               educationData={educationData}
-              setEducationData={setEducationData}
-              cvId={currentCV?.id}
-            />
-          )}
-
-          {visibleSections.includes('experience') && (
-            <Experience
               experienceData={experienceData}
-              setExperienceData={setExperienceData}
-              cvId={currentCV?.id}
-            />
-          )}
-
-          {visibleSections.includes('skills') && (
-            <Skills
               skillsData={skillsData}
-              setSkillsData={setSkillsData}
-              cvId={currentCV?.id}
-            />
-          )}
-
-          {visibleSections.includes('projects') && (
-            <Projects
               projectsData={projectsData}
-              setProjectsData={setProjectsData}
-              cvId={currentCV?.id}
-            />
-          )}
-
-          {visibleSections.includes('certificates') && (
-            <Certificates
               certificatesData={certificatesData}
-              setCertificatesData={setCertificatesData}
-              cvId={currentCV?.id}
-            />
-          )}
-
-          {visibleSections.includes('interests') && (
-            <Interests
               interestsData={interestsData}
-              setInterestsData={setInterestsData}
-              cvId={currentCV?.id}
-            />
-          )}
-
-          {visibleSections.includes('languages') && (
-            <Languages
               languagesData={languagesData}
-              setLanguagesData={setLanguagesData}
+              template={template}
+              customizeSettings={customizeSettings}
               cvId={currentCV?.id}
             />
-          )}
+          </div>
 
-          {/* Add Content Button */}
-          <button
-            onClick={() => setShowAddContentModal(true)}
-            className="w-full flex items-center justify-center gap-2.5 px-6 py-4 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold rounded-xl shadow-lg shadow-pink-500/30 hover:shadow-xl transition-all"
-          >
-            <Plus size={20} />
-            <span>Add Content</span>
-          </button>
-        </>
-      )}
-
-      {/* ==================== CUSTOMIZE TAB ==================== */}
-      {activeTab === 'customize' && (
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
-          <Customize 
-            cvId={currentCV?.id}
-            customizeSettings={customizeSettings}
-            visibleSections={visibleSections} // ✅ AJOUTER CETTE LIGNE
-            onSettingsUpdate={(newSettings) => {
-              setCustomizeSettings(newSettings);
-              console.log('✅ Customize settings updated in Dashboard:', newSettings);
-            }}
-          />
         </div>
-      )}
+      </div>
 
-      {/* ==================== LINKS TAB (PLACEHOLDER) ==================== */}
-{activeTab === 'links' && (
-  <Links cvId={currentCV?.id} />
-)}
-    </div>
-
-    {/* ==================== RIGHT PANEL - CV PREVIEW ==================== */}
-    <div className="lg:sticky lg:top-24 h-fit">
-      <CVPreview 
-        personalData={personalData}
-        fieldsOrder={fieldsOrder}
-        profileData={profileData}
-        educationData={educationData}
-        experienceData={experienceData}
-        skillsData={skillsData}
-        projectsData={projectsData}
-        certificatesData={certificatesData}
-        interestsData={interestsData}
-        languagesData={languagesData}
-        template={template}
-        customizeSettings={customizeSettings}
-        cvId={currentCV?.id}
+      {/* Modals */}
+      <CVNameEditModal
+        isOpen={showCVNameModal}
+        onClose={() => setShowCVNameModal(false)}
+        currentName={cvName}
+        onSave={handleSaveCVName}
       />
-    </div>
 
-  </div>
-</div>
-
-{/* Modals */}
-<CVNameEditModal
-  isOpen={showCVNameModal}
-  onClose={() => setShowCVNameModal(false)}
-  currentName={cvName}
-  onSave={handleSaveCVName}
-/>
-
-<AddContentModal
-  isOpen={showAddContentModal}
-  onClose={() => setShowAddContentModal(false)}
-  onAddSection={handleAddSection}
-  visibleSections={visibleSections}
-/>
+      <AddContentModal
+        isOpen={showAddContentModal}
+        onClose={() => setShowAddContentModal(false)}
+        onAddSection={handleAddSection}
+        visibleSections={visibleSections}
+      />
     </div>
   );
 }

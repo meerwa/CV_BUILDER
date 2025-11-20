@@ -181,7 +181,7 @@ class ProfileSectionSerializer(serializers.ModelSerializer):
         fields = ['id', 'heading', 'order', 'entries', 'entries_order']
         read_only_fields = ['id']
     
-    # ✅ FIX: Allow heading to be updated
+    #  FIX: Allow heading to be updated
     def update(self, instance, validated_data):
         instance.heading = validated_data.get('heading', instance.heading)
         instance.order = validated_data.get('order', instance.order)
