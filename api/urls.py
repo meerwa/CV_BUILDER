@@ -4,7 +4,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_nested import routers
 from .views import (
     # Auth views
-    RegisterView, LoginView, GoogleLoginView, UserView, share_cv_view, 
+    RegisterView, LoginView, GoogleLoginView, UserView, share_cv_view, share_cv_download_view,
 
     # CV ViewSet
     CVViewSet,
@@ -67,6 +67,7 @@ urlpatterns = [
     path('resumes/<int:pk>/delete/', CVViewSet.as_view({'delete': 'destroy'}), name='resumes-delete'),
     path('resumes/<int:pk>/download/', CVViewSet.as_view({'get': 'download'}), name='resumes-download'),
     path('share/<str:token>/', share_cv_view, name='share-cv'),
+    path('share/<str:token>/download/', share_cv_download_view, name='share-cv-download'),
 
 ]
 

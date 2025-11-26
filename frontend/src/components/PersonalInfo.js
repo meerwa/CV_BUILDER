@@ -41,8 +41,7 @@ function PersonalInfo({ personalData, setPersonalData, fieldsOrder, setFieldsOrd
       if (!cvId) return;
       
       try {
-        const response = await cvAPI.getPersonalInfo(cvId);
-        const data = response.data;
+        const data = await cvAPI.getPersonalInfo(cvId);
         
         setPersonalData({
           fullName: data.full_name || '',

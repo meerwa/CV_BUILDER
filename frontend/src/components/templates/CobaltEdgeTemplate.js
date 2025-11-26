@@ -1,5 +1,5 @@
 // src/components/templates/CobaltEdgeTemplate.js - WITH SECTION CUSTOMIZER INTEGRATION
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Globe, Github, Flag, Calendar, Car, Heart, User, Briefcase, GraduationCap, Wrench, FolderOpen, Award, Languages as LanguagesIcon } from 'lucide-react';
 import { 
   A4_DIMENSIONS, 
@@ -7,6 +7,23 @@ import {
   paginateSections,
   formatDate 
 } from '../../utils/paginationcobaltedge';
+
+const DEFAULT_SECTION_SETTINGS = {
+  order: ['profile', 'experience', 'education', 'skills', 'projects', 'certificates', 'languages', 'interests'],
+  visibility: {
+    profile: true,
+    experience: true,
+    education: true,
+    skills: true,
+    projects: true,
+    certificates: true,
+    languages: true,
+    interests: true
+  },
+  dividerStyle: 'line',
+  showIcons: true,
+  iconPosition: 'left'
+};
 
 function CobaltEdgeTemplate({
   personalData,
@@ -74,22 +91,24 @@ function CobaltEdgeTemplate({
   };
 
   // ✅ EXTRAIRE LES SETTINGS DE SECTIONS
-  const sectionSettings = customizeSettings?.sections || {
-    order: ['profile', 'experience', 'education', 'skills', 'projects', 'certificates', 'languages', 'interests'],
-    visibility: {
-      profile: true,
-      experience: true,
-      education: true,
-      skills: true,
-      projects: true,
-      certificates: true,
-      languages: true,
-      interests: true
-    },
-    dividerStyle: 'line',
-    showIcons: true,
-    iconPosition: 'left'
-  };
+  const sectionSettingsSignature = JSON.stringify(customizeSettings?.sections || {});
+  const sectionSettings = useMemo(() => {
+    let config = {};
+    try {
+      config = sectionSettingsSignature ? JSON.parse(sectionSettingsSignature) : {};
+    } catch (error) {
+      console.warn('CobaltEdge: failed to parse section settings, using defaults.', error);
+    }
+    return {
+      ...DEFAULT_SECTION_SETTINGS,
+      ...config,
+      order: config.order || DEFAULT_SECTION_SETTINGS.order,
+      visibility: {
+        ...DEFAULT_SECTION_SETTINGS.visibility,
+        ...(config.visibility || {})
+      }
+    };
+  }, [sectionSettingsSignature]);
 
 const getSpacing = () => {
   const spacingMap = {
